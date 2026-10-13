@@ -122,35 +122,35 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white flex overflow-x-hidden selection:bg-violet-500/20">
+    <div className="min-h-screen bg-[#0B0B0F] text-white flex overflow-x-hidden selection:bg-[#EA580C]/20">
       {/* Left Branding Hero */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center p-12 bg-[#0B0B0F] border-r border-[#272732]">
-        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#7C3AED]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#EAB308]/12 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#EA580C]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#F59E0B]/12 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-md text-center">
           <Link href="/" className="inline-block mb-6 hover:scale-105 transition-transform">
             <RitualisLogo size="hero" animated={true} />
           </Link>
-          <p className="text-[#9090A0] text-sm leading-relaxed mb-8 font-medium">
+          <p className="text-[#94A3B8] text-sm leading-relaxed mb-8 font-normal">
             The precision habit architecture designed for long-term consistency, streak momentum, and compound personal growth.
           </p>
 
           <div className="grid grid-cols-3 gap-3 text-left">
             <div className="p-3.5 rounded-2xl bg-[#121218] border border-[#272732]">
-              <span className="text-lg font-black text-[#7C3AED]">01</span>
-              <h4 className="text-xs font-bold text-white mt-1">Streaks</h4>
-              <p className="text-[10px] text-[#9090A0]">Daily momentum</p>
+              <span className="text-lg font-extrabold font-display font-numeric text-[#EA580C]">01</span>
+              <h4 className="text-xs font-bold text-white mt-1 font-display">Streaks</h4>
+              <p className="text-[10px] text-[#94A3B8]">Daily momentum</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-[#121218] border border-[#272732]">
-              <span className="text-lg font-black text-[#EAB308]">60+</span>
-              <h4 className="text-xs font-bold text-white mt-1">Badges</h4>
-              <p className="text-[10px] text-[#9090A0]">Tiered rewards</p>
+              <span className="text-lg font-extrabold font-display font-numeric text-[#F59E0B]">60+</span>
+              <h4 className="text-xs font-bold text-white mt-1 font-display">Badges</h4>
+              <p className="text-[10px] text-[#94A3B8]">Tiered rewards</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-[#121218] border border-[#272732]">
-              <span className="text-lg font-black text-[#A855F7]">AI</span>
-              <h4 className="text-xs font-bold text-white mt-1">Insights</h4>
-              <p className="text-[10px] text-[#9090A0]">Pattern intelligence</p>
+              <span className="text-lg font-extrabold font-display font-numeric text-[#10B981]">AI</span>
+              <h4 className="text-xs font-bold text-white mt-1 font-display">Insights</h4>
+              <p className="text-[10px] text-[#94A3B8]">Pattern intelligence</p>
             </div>
           </div>
         </div>
@@ -161,11 +161,11 @@ export default function LoginPage() {
         {successAnimation && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-[#121218] rounded-3xl p-8 border border-[#272732] shadow-2xl text-center max-w-xs w-full">
-              <div className="w-16 h-16 bg-[#7C3AED]/15 text-[#7C3AED] border border-[#7C3AED]/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-[#EA580C]/15 text-[#EA580C] border border-[#EA580C]/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <ShieldCheck className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-black font-heading mb-1">Authenticated</h3>
-              <p className="text-xs text-[#9090A0]">Entering your workspace...</p>
+              <h3 className="text-lg font-bold font-display text-white mb-1">Authenticated</h3>
+              <p className="text-xs text-[#94A3B8]">Entering your workspace...</p>
             </div>
           </div>
         )}
@@ -177,10 +177,10 @@ export default function LoginPage() {
           </Link>
 
           <div className="mb-6">
-            <h1 className="text-2xl font-black font-heading tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-white">
               Welcome Back
             </h1>
-            <p className="text-[#9090A0] text-xs sm:text-sm mt-1">
+            <p className="text-[#94A3B8] text-xs sm:text-sm mt-1 font-normal">
               Sign in to resume tracking your habits and streaks
             </p>
           </div>
@@ -193,14 +193,14 @@ export default function LoginPage() {
           )}
 
           {info && (
-            <div className="mb-4 p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-semibold flex items-center gap-2">
-              <div className="w-3.5 h-3.5 border-2 border-violet-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+            <div className="mb-4 p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-semibold flex items-center gap-2">
+              <div className="w-3.5 h-3.5 border-2 border-orange-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
               <span>{info}</span>
             </div>
           )}
 
           {resetSent && (
-            <div className="mb-4 p-3 rounded-xl bg-[#EAB308]/10 border border-[#EAB308]/30 text-yellow-300 text-xs font-semibold flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-amber-300 text-xs font-semibold flex items-center gap-2">
               <Check className="w-4 h-4 flex-shrink-0" />
               <span>Password reset link sent to your email.</span>
             </div>
@@ -253,7 +253,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@example.com"
                   required
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stone-500 outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all pl-9"
+                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stone-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9"
                 />
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-[11px] text-[#EAB308] hover:underline font-semibold transition-colors"
+                  className="text-[11px] text-[#F59E0B] hover:underline font-semibold transition-colors"
                 >
                   Forgot?
                 </button>
@@ -279,7 +279,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   required
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stone-500 outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all pl-9 pr-10"
+                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stone-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9 pr-10"
                 />
                 <button
                   type="button"
@@ -294,7 +294,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-violet-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-5"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-orange-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-5"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -309,7 +309,7 @@ export default function LoginPage() {
 
           <p className="text-center text-xs text-[#9090A0] mt-6">
             Don't have an account?{" "}
-            <Link href="/register" className="text-[#EAB308] hover:underline font-bold transition-colors">
+            <Link href="/register" className="text-[#F59E0B] hover:underline font-bold transition-colors">
               Create one now
             </Link>
           </p>

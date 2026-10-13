@@ -26,7 +26,7 @@ const sizeMap = {
  * - The Celestial Orbit Arc (Latin 'Ritualis'): An eternal cycle representing recurring, sacred daily practice.
  * - The Inner Sacred Flame: The spark of human will, burning consistency, and daily momentum.
  * - The Keystone Diamond at Zenith: The pinnacle of character and mastery forged through discipline.
- * - Colors: Royal Amethyst (#7C3AED / #A855F7) interwoven with Gilded Aurum Gold (#EAB308 / #F59E0B).
+ * - Colors: Terracotta Copper (#EA580C / #C2410C) interwoven with Forest Jade (#10B981) and Gilded Amber (#F59E0B).
  */
 export default function RitualisLogo({
   size = "md",
@@ -37,7 +37,7 @@ export default function RitualisLogo({
 }: LogoProps) {
   const cfg = sizeMap[size];
   const uniqueId = React.useId();
-  const gradAmethyst = `ritualis-amethyst-${uniqueId}`;
+  const gradTerracotta = `ritualis-terracotta-${uniqueId}`;
   const gradGold = `ritualis-gold-${uniqueId}`;
   const gradAura = `ritualis-aura-${uniqueId}`;
   const gradDiamond = `ritualis-diamond-${uniqueId}`;
@@ -48,13 +48,13 @@ export default function RitualisLogo({
       <div className={`relative ${cfg.box} flex-shrink-0 flex items-center justify-center`}>
         {/* Ambient Backlight Glow */}
         <div
-          className={`absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-[#7C3AED]/40 via-[#A855F7]/25 to-[#EAB308]/30 blur-md opacity-60 group-hover:opacity-100 transition-opacity duration-500 ${
+          className={`absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-[#EA580C]/40 via-[#F59E0B]/25 to-[#10B981]/30 blur-md opacity-60 group-hover:opacity-100 transition-opacity duration-500 ${
             animated ? "animate-pulse" : ""
           }`}
         />
 
         {/* Crisp Surface Vessel */}
-        <div className="relative w-full h-full rounded-xl sm:rounded-2xl bg-[#0B0B0F] border border-[#272732] group-hover:border-[#7C3AED]/60 p-1.5 flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-105">
+        <div className="relative w-full h-full rounded-xl sm:rounded-2xl bg-[#0D0E10] border border-[#23262D] group-hover:border-[#EA580C]/60 p-1.5 flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-105">
           <svg
             viewBox="0 0 48 48"
             fill="none"
@@ -62,48 +62,48 @@ export default function RitualisLogo({
             className="w-full h-full"
           >
             <defs>
-              {/* Royal Amethyst Gradient */}
-              <linearGradient id={gradAmethyst} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#C084FC" />
-                <stop offset="45%" stopColor="#7C3AED" />
-                <stop offset="100%" stopColor="#4C1D95" />
+              {/* Burnished Terracotta Copper Gradient */}
+              <linearGradient id={gradTerracotta} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#F07A50" />
+                <stop offset="45%" stopColor="#EA580C" />
+                <stop offset="100%" stopColor="#9A3412" />
               </linearGradient>
 
-              {/* Luminous Gilded Gold Gradient */}
+              {/* Luminous Honey Ochre Gradient */}
               <linearGradient id={gradGold} x1="20" y1="8" x2="38" y2="44" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FEF08A" />
-                <stop offset="40%" stopColor="#FACC15" />
-                <stop offset="75%" stopColor="#EAB308" />
+                <stop offset="40%" stopColor="#FBBF24" />
+                <stop offset="75%" stopColor="#F59E0B" />
                 <stop offset="100%" stopColor="#B45309" />
               </linearGradient>
 
               {/* Diamond Apex Gradient */}
               <linearGradient id={gradDiamond} x1="20" y1="4" x2="28" y2="12" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="50%" stopColor="#FEF08A" />
-                <stop offset="100%" stopColor="#EAB308" />
+                <stop offset="50%" stopColor="#34D399" />
+                <stop offset="100%" stopColor="#059669" />
               </linearGradient>
 
               {/* Radial Energy Glow */}
               <radialGradient id={gradAura} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#EAB308" stopOpacity="0.9" />
-                <stop offset="60%" stopColor="#7C3AED" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.9" />
+                <stop offset="60%" stopColor="#EA580C" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
               </radialGradient>
             </defs>
 
             {/* 1. The Celestial Orbit (Sacred Enso - Recurring Daily Discipline) */}
             <path
               d="M24 6C13.5066 6 5 14.5066 5 25C5 35.4934 13.5066 44 24 44C32.85 44 40.3 37.95 42.4 29.5"
-              stroke={`url(#${gradAmethyst})`}
+              stroke={`url(#${gradTerracotta})`}
               strokeWidth="3.4"
               strokeLinecap="round"
-              className="transition-all duration-500 group-hover:stroke-[#C084FC]"
+              className="transition-all duration-500 group-hover:stroke-[#F07A50]"
             />
 
             {/* Subtle orbital tracker tick marks */}
-            <circle cx="24" cy="44" r="1.5" fill="#EAB308" opacity="0.85" />
-            <circle cx="5" cy="25" r="1.5" fill="#A855F7" opacity="0.85" />
+            <circle cx="24" cy="44" r="1.5" fill="#F59E0B" opacity="0.85" />
+            <circle cx="5" cy="25" r="1.5" fill="#10B981" opacity="0.85" />
 
             {/* 2. The Inner Sacred Flame (The Will & Daily Momentum) */}
             {/* Outer Flame Contour */}
@@ -131,7 +131,7 @@ export default function RitualisLogo({
             />
 
             {/* Dynamic Sparkle Center */}
-            <circle cx="24" cy="9.5" r="1.2" fill="#7C3AED" />
+            <circle cx="24" cy="9.5" r="1.2" fill="#EA580C" />
           </svg>
         </div>
       </div>
@@ -139,13 +139,13 @@ export default function RitualisLogo({
       {/* ━━━━━ WORDMARK & MEANINGFUL TAGLINE ━━━━━ */}
       {showText && (
         <div className="flex flex-col">
-          <span className={`font-black font-heading tracking-tight text-white leading-none ${cfg.text} ${textClassName}`}>
+          <span className={`font-extrabold font-display tracking-tight text-white leading-none ${cfg.text} ${textClassName}`}>
             Ritual
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C084FC] via-[#A855F7] to-[#EAB308]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F07A50] via-[#EA580C] to-[#F59E0B]">
               is
             </span>
           </span>
-          <span className={`font-bold tracking-widest text-[#EAB308]/90 uppercase mt-0.5 ${cfg.subText}`}>
+          <span className={`font-bold tracking-[0.14em] text-[#10B981] uppercase mt-0.5 ${cfg.subText}`}>
             Elevate Every Day
           </span>
         </div>

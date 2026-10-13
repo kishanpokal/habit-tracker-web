@@ -55,10 +55,10 @@ export default function RegisterPage() {
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
     if (score <= 1) return { text: "Basic", color: "bg-[#71717A]", width: "20%" };
-    if (score <= 2) return { text: "Fair", color: "bg-[#A855F7]", width: "40%" };
-    if (score <= 3) return { text: "Good", color: "bg-[#7C3AED]", width: "60%" };
-    if (score <= 4) return { text: "Strong", color: "bg-[#EAB308]", width: "80%" };
-    return { text: "Unbreakable", color: "bg-[#FACC15]", width: "100%" };
+    if (score <= 2) return { text: "Fair", color: "bg-[#EA580C]", width: "40%" };
+    if (score <= 3) return { text: "Good", color: "bg-[#F59E0B]", width: "60%" };
+    if (score <= 4) return { text: "Strong", color: "bg-[#10B981]", width: "80%" };
+    return { text: "Unbreakable", color: "bg-[#059669]", width: "100%" };
   };
 
   const handleRegister = async () => {
@@ -118,11 +118,11 @@ export default function RegisterPage() {
   const strength = getPasswordStrength();
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white flex overflow-x-hidden selection:bg-violet-500/20">
+    <div className="min-h-screen bg-[#0B0B0F] text-white flex overflow-x-hidden selection:bg-[#EA580C]/20">
       {/* ━━━━━ LEFT PANEL (Desktop) ━━━━━ */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center p-12 bg-[#0B0B0F] border-r border-[#272732]">
-        <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-[#7C3AED]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-[#EAB308]/12 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-[#EA580C]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-[#F59E0B]/12 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-md text-center">
           <Link href="/" className="inline-block mb-6 hover:scale-105 transition-transform">
@@ -136,11 +136,11 @@ export default function RegisterPage() {
             {[
               "Real-time streak analytics & consistency index",
               "Interactive daily reflection journal with mood pulse tracking",
-              "60+ unlockable achievement badges across 5 rarity tiers",
+              "75 unlockable achievement badges across 5 rarity tiers",
               "100% private and synchronized across all your devices",
             ].map((f) => (
               <div key={f} className="flex items-center gap-3 p-3 rounded-xl bg-[#121218] border border-[#272732] text-xs font-semibold text-stone-300">
-                <CheckCircle2 className="w-4 h-4 text-[#EAB308] flex-shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
                 <span>{f}</span>
               </div>
             ))}
@@ -153,16 +153,16 @@ export default function RegisterPage() {
         {successAnimation && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-[#121218] rounded-3xl p-8 border border-[#272732] shadow-2xl text-center max-w-sm w-full">
-              <div className="w-16 h-16 bg-[#7C3AED]/15 text-[#7C3AED] border border-[#7C3AED]/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-[#EA580C]/15 text-[#EA580C] border border-[#EA580C]/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <ShieldCheck className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-black font-heading mb-1 text-white">Account Created!</h3>
+              <h3 className="text-xl font-black font-display mb-1 text-white">Account Created!</h3>
               <p className="text-xs text-[#9090A0] mb-5 leading-relaxed">
                 A verification link has been sent to your email. Please verify your email, then sign in.
               </p>
               <Link
                 href="/login"
-                className="w-full py-2.5 px-4 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl font-black text-xs inline-block transition-transform hover:scale-105 shadow-lg shadow-violet-500/25"
+                className="w-full py-2.5 px-4 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl font-black text-xs inline-block transition-transform hover:scale-105 shadow-lg shadow-orange-500/25"
               >
                 Proceed to Sign In →
               </Link>
@@ -177,10 +177,10 @@ export default function RegisterPage() {
           </Link>
 
           <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight font-heading text-white">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">
               Create Account
             </h2>
-            <p className="text-[#9090A0] text-xs sm:text-sm mt-1">
+            <p className="text-[#94A3B8] text-xs sm:text-sm mt-1 font-normal">
               Start your habit journey in less than 30 seconds
             </p>
           </div>
@@ -193,8 +193,8 @@ export default function RegisterPage() {
           )}
 
           {info && (
-            <div className="mb-4 p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-semibold flex items-center gap-2">
-              <div className="w-3.5 h-3.5 border-2 border-violet-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+            <div className="mb-4 p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-semibold flex items-center gap-2">
+              <div className="w-3.5 h-3.5 border-2 border-orange-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
               <span>{info}</span>
             </div>
           )}
@@ -229,7 +229,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@domain.com"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all pl-9"
+                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9"
                 />
                 <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all pl-9 pr-10"
+                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9 pr-10"
                 />
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <button
@@ -276,13 +276,13 @@ export default function RegisterPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all pl-9"
+                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9"
                   onKeyDown={(e) => e.key === "Enter" && handleRegister()}
                 />
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
               {confirmPassword && password !== confirmPassword && (
-                <p className="text-[10px] text-[#FACC15] mt-1 font-semibold">Passwords do not match</p>
+                <p className="text-[10px] text-[#F59E0B] mt-1 font-semibold">Passwords do not match</p>
               )}
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function RegisterPage() {
           <button
             onClick={handleRegister}
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg shadow-violet-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg shadow-orange-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -307,7 +307,7 @@ export default function RegisterPage() {
 
           <p className="text-center text-xs text-[#9090A0] mt-6">
             Already have an account?{" "}
-            <Link href="/login" className="text-[#EAB308] hover:underline font-bold transition-colors">
+            <Link href="/login" className="text-[#F59E0B] hover:underline font-bold transition-colors">
               Sign in →
             </Link>
           </p>

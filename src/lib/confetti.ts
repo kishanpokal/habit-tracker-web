@@ -17,14 +17,14 @@ interface ConfettiParticle {
 }
 
 const RITUALIS_CONFETTI_COLORS = [
-  "#7C3AED", // Royal Amethyst
-  "#A855F7", // Vivid Purple
-  "#C084FC", // Soft Amethyst
-  "#EAB308", // Gilded Gold
-  "#FACC15", // Brilliant Aurum
-  "#FEF08A", // Luminous Gold Spark
-  "#EC4899", // Rose Radiance
-  "#10B981", // Emerald Victory
+  "#EA580C", // Terracotta Copper
+  "#F59E0B", // Honey Amber
+  "#10B981", // Forest Jade
+  "#D9531E", // Rust Ochre
+  "#059669", // Deep Emerald
+  "#FBBF24", // Luminous Gold Spark
+  "#F07A50", // Soft Terracotta
+  "#CA8A04", // Antique Bronze
   "#FFFFFF", // Pure Light
 ];
 

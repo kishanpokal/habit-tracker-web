@@ -35,17 +35,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toastIcons = {
-    success: <CheckCircle2 className="w-4 h-4 text-[#EAB308]" />,
-    error: <AlertCircle className="w-4 h-4 text-[#A855F7]" />,
-    info: <Info className="w-4 h-4 text-[#7C3AED]" />,
-    warning: <AlertTriangle className="w-4 h-4 text-[#EAB308]" />,
+    success: <CheckCircle2 className="w-4 h-4 text-[#10B981]" />,
+    error: <AlertCircle className="w-4 h-4 text-[#EA580C]" />,
+    info: <Info className="w-4 h-4 text-[#F59E0B]" />,
+    warning: <AlertTriangle className="w-4 h-4 text-[#F59E0B]" />,
   };
 
   const toastBorders = {
-    success: "border-[#EAB308]/30",
-    error: "border-[#A855F7]/30",
-    info: "border-[#7C3AED]/30",
-    warning: "border-[#EAB308]/30",
+    success: "border-[#10B981]/30",
+    error: "border-[#EA580C]/30",
+    info: "border-[#F59E0B]/30",
+    warning: "border-[#F59E0B]/30",
   };
 
   return (

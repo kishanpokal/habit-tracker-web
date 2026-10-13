@@ -9,7 +9,7 @@ export default function RootEntryPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#7C3AED]/20 border-t-[#EAB308] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#EA580C]/20 border-t-[#F59E0B] rounded-full animate-spin" />
       </div>
     );
   }

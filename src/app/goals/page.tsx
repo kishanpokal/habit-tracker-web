@@ -39,12 +39,12 @@ type Goal = {
 };
 
 const GOAL_CATEGORIES = [
-  { key: "health", label: "🏋️ Health", color: "from-[#7C3AED] to-[#6D28D9]" },
-  { key: "career", label: "💼 Career", color: "from-[#EAB308] to-[#CA8A04]" },
-  { key: "learning", label: "📚 Learning", color: "from-[#A855F7] to-[#7C3AED]" },
-  { key: "fitness", label: "🏃 Fitness", color: "from-[#FACC15] to-[#EAB308]" },
-  { key: "finance", label: "💰 Finance", color: "from-[#CA8A04] to-[#EAB308]" },
-  { key: "personal", label: "🌟 Personal", color: "from-[#6D28D9] to-[#7C3AED]" },
+  { key: "health", label: "🏋️ Health", color: "from-[#EA580C] to-[#C2410C]" },
+  { key: "career", label: "💼 Career", color: "from-[#F59E0B] to-[#D97706]" },
+  { key: "learning", label: "📚 Learning", color: "from-[#10B981] to-[#059669]" },
+  { key: "fitness", label: "🏃 Fitness", color: "from-[#EA580C] to-[#F59E0B]" },
+  { key: "finance", label: "💰 Finance", color: "from-[#CA8A04] to-[#F59E0B]" },
+  { key: "personal", label: "🌟 Personal", color: "from-[#059669] to-[#10B981]" },
 ];
 
 export default function GoalsPage() {
@@ -124,18 +124,18 @@ export default function GoalsPage() {
   if (!user || loading) {
     return (
       <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-violet-500/20 border-t-[#7C3AED] rounded-full animate-spin" />
+        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-violet-500/20">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-[#EA580C]/20">
       <TopNav />
       <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
 
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] rounded-2xl sm:rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg shadow-violet-500/25">
+        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] rounded-2xl sm:rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg shadow-orange-500/25">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 flex items-center justify-between flex-wrap gap-4">
             <div>
@@ -143,9 +143,9 @@ export default function GoalsPage() {
                 <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
                   <Target className="w-5 h-5 text-white" />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black font-heading tracking-tight">Milestone Goals</h1>
+                <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Milestone Goals</h1>
               </div>
-              <p className="text-white/90 text-xs sm:text-sm font-medium">
+              <p className="text-white/90 text-xs sm:text-sm font-medium font-numeric">
                 {activeCount} active targets · {doneCount} completed objectives
               </p>
             </div>
@@ -162,18 +162,18 @@ export default function GoalsPage() {
         {/* Add Goal Form */}
         {showAdd && (
           <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold font-heading text-stone-900 dark:text-white">Define Target Objective</h3>
+            <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white">Define Target Objective</h3>
             <input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What do you want to accomplish?"
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm font-bold outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
             />
             <textarea
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="Why is this important to your growth?"
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#7C3AED] resize-none min-h-[60px] text-stone-800 dark:text-stone-200"
+              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#EA580C] resize-none min-h-[60px] text-stone-800 dark:text-stone-200"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -218,7 +218,7 @@ export default function GoalsPage() {
               <button
                 type="button"
                 onClick={() => setNewMilestones([...newMilestones, ""])}
-                className="text-xs text-[#7C3AED] dark:text-[#EAB308] font-bold hover:underline"
+                className="text-xs text-[#EA580C] dark:text-[#F59E0B] font-bold hover:underline"
               >
                 + Add another milestone
               </button>
@@ -227,7 +227,7 @@ export default function GoalsPage() {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={handleAdd}
-                className="flex-1 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:opacity-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all active:scale-[0.99]"
+                className="flex-1 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all active:scale-[0.99]"
               >
                 Create Target
               </button>
@@ -253,7 +253,7 @@ export default function GoalsPage() {
               onClick={() => setFilter(f.key)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 filter === f.key
-                  ? "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-xs"
+                  ? "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-xs"
                   : "bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] text-stone-600 dark:text-[#9090A0]"
               }`}
             >
@@ -288,7 +288,7 @@ export default function GoalsPage() {
                 key={goal.id}
                 className={`bg-white dark:bg-[#121218] rounded-2xl border shadow-xs transition-all p-5 ${
                   goal.completed
-                    ? "border-[#EAB308]/40 bg-[#EAB308]/5"
+                    ? "border-[#F59E0B]/40 bg-[#F59E0B]/5"
                     : "border-stone-200/80 dark:border-[#272732]"
                 }`}
               >
@@ -296,9 +296,9 @@ export default function GoalsPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       {goal.completed ? (
-                        <Award className="w-4 h-4 text-[#EAB308] flex-shrink-0" />
+                        <Award className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
                       ) : (
-                        <TrendingUp className="w-4 h-4 text-[#7C3AED] flex-shrink-0" />
+                        <TrendingUp className="w-4 h-4 text-[#EA580C] flex-shrink-0" />
                       )}
                       <h3 className={`text-sm sm:text-base font-bold ${goal.completed ? "line-through text-stone-400" : "text-stone-900 dark:text-white"}`}>
                         {goal.title}
@@ -314,9 +314,9 @@ export default function GoalsPage() {
                       {daysLeft !== null && (
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
                           daysLeft < 0
-                            ? "bg-violet-500/15 text-[#7C3AED] dark:text-[#C084FC]"
+                            ? "bg-orange-500/15 text-[#EA580C] dark:text-[#F07A50]"
                             : daysLeft <= 7
-                            ? "bg-[#EAB308]/15 text-[#EAB308]"
+                            ? "bg-[#F59E0B]/15 text-[#F59E0B]"
                             : "bg-stone-100 dark:bg-[#1A1A22] text-stone-500"
                         }`}>
                           <Calendar className="w-3 h-3" />
@@ -328,7 +328,7 @@ export default function GoalsPage() {
 
                   <button
                     onClick={() => deleteGoal(goal.id)}
-                    className="text-stone-400 hover:text-[#7C3AED] transition-colors p-1"
+                    className="text-stone-400 hover:text-[#EA580C] transition-colors p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -339,12 +339,12 @@ export default function GoalsPage() {
                   <div className="mb-3">
                     <div className="flex justify-between text-[10px] font-bold text-stone-400 mb-1">
                       <span>{doneM}/{totalM} milestones reached</span>
-                      <span className="text-[#7C3AED] dark:text-[#EAB308] font-black">{progress}%</span>
+                      <span className="text-[#EA580C] dark:text-[#F59E0B] font-black">{progress}%</span>
                     </div>
                     <div className="h-2 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          goal.completed ? "bg-[#EAB308]" : "bg-gradient-to-r from-[#7C3AED] to-[#EAB308]"
+                          goal.completed ? "bg-[#F59E0B]" : "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
                         }`}
                         style={{ width: `${progress}%` }}
                       />
@@ -362,9 +362,9 @@ export default function GoalsPage() {
                         className="w-full flex items-center gap-2.5 text-left p-2 rounded-xl hover:bg-stone-50 dark:hover:bg-[#1A1A22]/60 transition-colors group"
                       >
                         {m.done ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#EAB308] flex-shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
                         ) : (
-                          <Circle className="w-4 h-4 text-stone-300 dark:text-stone-600 group-hover:text-[#7C3AED] flex-shrink-0 transition-colors" />
+                          <Circle className="w-4 h-4 text-stone-300 dark:text-stone-600 group-hover:text-[#EA580C] flex-shrink-0 transition-colors" />
                         )}
                         <span className={`text-xs font-medium ${m.done ? "line-through text-stone-400" : "text-stone-700 dark:text-stone-300"}`}>
                           {m.text}

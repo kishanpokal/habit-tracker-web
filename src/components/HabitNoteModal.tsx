@@ -56,13 +56,13 @@ export default function HabitNoteModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
       <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] p-5 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] p-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <FileText className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-base font-black font-heading leading-tight">Daily Micro-Reflection</h3>
+              <h3 className="text-base font-black font-display leading-tight">Daily Micro-Reflection</h3>
               <p className="text-white/80 text-[11px] font-medium">{habitName} • {date}</p>
             </div>
           </div>
@@ -86,11 +86,11 @@ export default function HabitNoteModal({
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g., Felt energized, pushed through last 5 minutes, finished Chapter 3..."
               maxLength={240}
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm text-stone-900 dark:text-white outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 transition-all resize-none"
+              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm text-stone-900 dark:text-white outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all resize-none"
             />
             <div className="flex justify-between items-center mt-1 text-[11px] text-stone-400 dark:text-[#9090A0]">
               <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#EAB308]" />
+                <Sparkles className="w-3 h-3 text-[#F59E0B]" />
                 Micro-reflections reinforce neural habits
               </span>
               <span>{note.length}/240</span>
@@ -107,7 +107,7 @@ export default function HabitNoteModal({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold shadow-md shadow-violet-500/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-md shadow-orange-500/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{saving ? "Saving..." : "Save Note"}</span>

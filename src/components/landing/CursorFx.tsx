@@ -85,10 +85,10 @@ export default function CursorFx() {
           height: isClicking ? 20 : isHoveringInteractive ? 40 : 26,
           borderRadius: "9999px",
           border: isHoveringInteractive
-            ? "1.5px solid rgba(168, 85, 247, 0.75)"
-            : "1px solid rgba(124, 58, 237, 0.35)",
+            ? "1.5px solid rgba(234, 88, 12, 0.8)"
+            : "1px solid rgba(234, 88, 12, 0.4)",
           backgroundColor: isHoveringInteractive
-            ? "rgba(124, 58, 237, 0.08)"
+            ? "rgba(234, 88, 12, 0.12)"
             : "transparent",
         }}
       />
@@ -101,8 +101,8 @@ export default function CursorFx() {
           width: isClicking ? 5 : isHoveringInteractive ? 3 : 4,
           height: isClicking ? 5 : isHoveringInteractive ? 3 : 4,
           borderRadius: "9999px",
-          backgroundColor: isHoveringInteractive ? "#EAB308" : "#FFFFFF",
-          boxShadow: "0 0 6px rgba(124, 58, 237, 0.4)",
+          backgroundColor: isHoveringInteractive ? "#F59E0B" : "#FFFFFF",
+          boxShadow: "0 0 6px rgba(234, 88, 12, 0.5)",
         }}
       />
     </>

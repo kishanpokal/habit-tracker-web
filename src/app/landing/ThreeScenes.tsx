@@ -115,7 +115,7 @@ function StreakLines() {
         const geo = new THREE.BufferGeometry().setFromPoints([l.start, l.end]);
         return (
           <lineSegments key={i} geometry={geo}>
-            <lineBasicMaterial color="#22d3ee" transparent opacity={0.3} />
+            <lineBasicMaterial color="#EA580C" transparent opacity={0.3} />
           </lineSegments>
         );
       })}
@@ -169,11 +169,11 @@ function FloatingOrb({
     <mesh ref={ref} position={[x, y, z]}>
       <sphereGeometry args={[0.08, 16, 16]} />
       <meshStandardMaterial
-        emissive="#22d3ee"
+        emissive="#F59E0B"
         emissiveIntensity={3}
-        color="#22d3ee"
+        color="#F59E0B"
       />
-      <pointLight color="#22d3ee" intensity={2} distance={3} />
+      <pointLight color="#F59E0B" intensity={2} distance={3} />
     </mesh>
   );
 }
@@ -211,13 +211,13 @@ function HeroSceneInner({ isMobile }: { isMobile: boolean }) {
     color: string;
   }[] = useMemo(
     () => [
-      { args: [1.5, 0.04, 16, 100], position: [-1.5, 0.8, -1], rotSpeed: [0.003, 0.005], color: "#6366f1" },
-      { args: [2.2, 0.03, 16, 100], position: [1.8, -0.5, 0.5], rotSpeed: [0.004, 0.003], color: "#a855f7" },
-      { args: [1.0, 0.035, 16, 100], position: [0.5, 1.5, -2], rotSpeed: [0.005, 0.002], color: "#6366f1" },
-      { args: [1.8, 0.025, 16, 100], position: [-2.0, -1.2, 1], rotSpeed: [0.002, 0.006], color: "#22d3ee" },
-      { args: [0.8, 0.04, 16, 100], position: [2.5, 0.3, -1.5], rotSpeed: [0.006, 0.004], color: "#a855f7" },
-      { args: [2.5, 0.02, 16, 100], position: [0, 0, 0], rotSpeed: [0.001, 0.003], color: "#6366f1" },
-      { args: [1.3, 0.03, 16, 100], position: [-0.8, -1.8, 2], rotSpeed: [0.004, 0.005], color: "#22d3ee" },
+      { args: [1.5, 0.04, 16, 100], position: [-1.5, 0.8, -1], rotSpeed: [0.003, 0.005], color: "#EA580C" },
+      { args: [2.2, 0.03, 16, 100], position: [1.8, -0.5, 0.5], rotSpeed: [0.004, 0.003], color: "#F59E0B" },
+      { args: [1.0, 0.035, 16, 100], position: [0.5, 1.5, -2], rotSpeed: [0.005, 0.002], color: "#10B981" },
+      { args: [1.8, 0.025, 16, 100], position: [-2.0, -1.2, 1], rotSpeed: [0.002, 0.006], color: "#D9531E" },
+      { args: [0.8, 0.04, 16, 100], position: [2.5, 0.3, -1.5], rotSpeed: [0.006, 0.004], color: "#F59E0B" },
+      { args: [2.5, 0.02, 16, 100], position: [0, 0, 0], rotSpeed: [0.001, 0.003], color: "#EA580C" },
+      { args: [1.3, 0.03, 16, 100], position: [-0.8, -1.8, 2], rotSpeed: [0.004, 0.005], color: "#10B981" },
     ],
     []
   );
@@ -225,8 +225,8 @@ function HeroSceneInner({ isMobile }: { isMobile: boolean }) {
   return (
     <>
       <ambientLight intensity={0.4} />
-      <pointLight position={[5, 5, 5]} color="#6366f1" intensity={4} />
-      <pointLight position={[-5, -3, -5]} color="#a855f7" intensity={3} />
+      <pointLight position={[5, 5, 5]} color="#EA580C" intensity={4} />
+      <pointLight position={[-5, -3, -5]} color="#F59E0B" intensity={3} />
       <spotLight position={[0, 10, 0]} intensity={2} angle={0.3} penumbra={0.5} />
 
       {ringsData.map((r, i) => (
@@ -295,12 +295,12 @@ function RotatingShape({
 
 export function MiniCanvas({ shapeKey }: { shapeKey: string }) {
   const shapeMap: Record<string, { geometry: React.ReactNode; color: string; wireframe?: boolean }> = {
-    analytics: { geometry: <torusKnotGeometry args={[0.4, 0.15, 100, 16]} />, color: "#6366f1" },
-    streak: { geometry: <icosahedronGeometry args={[0.5, 0]} />, color: "#f59e0b" },
-    categories: { geometry: <octahedronGeometry args={[0.5, 0]} />, color: "#10b981" },
-    pwa: { geometry: <sphereGeometry args={[0.45, 16, 16]} />, color: "#22d3ee", wireframe: true },
-    darkmode: { geometry: <boxGeometry args={[0.6, 0.6, 0.6]} />, color: "#a855f7" },
-    export: { geometry: <tetrahedronGeometry args={[0.55, 0]} />, color: "#ec4899" },
+    analytics: { geometry: <torusKnotGeometry args={[0.4, 0.15, 100, 16]} />, color: "#EA580C" },
+    streak: { geometry: <icosahedronGeometry args={[0.5, 0]} />, color: "#F59E0B" },
+    categories: { geometry: <octahedronGeometry args={[0.5, 0]} />, color: "#10B981" },
+    pwa: { geometry: <sphereGeometry args={[0.45, 16, 16]} />, color: "#059669", wireframe: true },
+    darkmode: { geometry: <boxGeometry args={[0.6, 0.6, 0.6]} />, color: "#D9531E" },
+    export: { geometry: <tetrahedronGeometry args={[0.55, 0]} />, color: "#CA8A04" },
   };
 
   const config = shapeMap[shapeKey] || shapeMap.analytics;
@@ -336,8 +336,8 @@ function CtaTorusKnot() {
     <mesh ref={ref}>
       <torusKnotGeometry args={[1, 0.3, 200, 20]} />
       <meshStandardMaterial
-        color="#6366f1"
-        emissive="#a855f7"
+        color="#EA580C"
+        emissive="#C2410C"
         emissiveIntensity={0.5}
         roughness={0.3}
         metalness={0.7}
@@ -355,8 +355,8 @@ export function CtaCanvas() {
       gl={{ antialias: true, alpha: true }}
     >
       <ambientLight intensity={0.3} />
-      <pointLight position={[3, 3, 3]} color="#6366f1" intensity={4} />
-      <pointLight position={[-3, -2, -3]} color="#a855f7" intensity={2} />
+      <pointLight position={[3, 3, 3]} color="#EA580C" intensity={4} />
+      <pointLight position={[-3, -2, -3]} color="#F59E0B" intensity={2} />
       <CtaTorusKnot />
     </Canvas>
   );

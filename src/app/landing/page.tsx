@@ -41,26 +41,26 @@ const BENTO_FEATURES = [
     desc: "Weekday rhythm mapping, velocity trends, and consistency scoring — all computed in real time.",
     badge: "Intelligence",
     stat: "99.4% Accurate",
-    icon: <BarChart3 className="w-5 h-5 text-[#7C3AED]" />,
-    accentColor: "#7C3AED",
+    icon: <BarChart3 className="w-5 h-5 text-[#EA580C]" />,
+    accentColor: "#EA580C",
     className: "col-span-1 md:col-span-2",
   },
   {
     title: "Daily Journal",
-    desc: "Markdown editor with mood tracking and taggable entries for mindful reflection.",
+    desc: "Tactile reflection space with grounded mood tracking, typewriter stats, and mindful prompts.",
     badge: "Mindset",
-    stat: "Markdown Ready",
-    icon: <BookOpen className="w-5 h-5 text-[#EAB308]" />,
-    accentColor: "#EAB308",
+    stat: "Archival Craft",
+    icon: <BookOpen className="w-5 h-5 text-[#10B981]" />,
+    accentColor: "#10B981",
     className: "col-span-1",
   },
   {
-    title: "60+ Achievements",
-    desc: "Unlock badges from Bronze to Aurum as you build momentum and hit milestones.",
-    badge: "Gamification",
-    stat: "60+ Badges",
-    icon: <Award className="w-5 h-5 text-[#A855F7]" />,
-    accentColor: "#A855F7",
+    title: "75+ Achievements",
+    desc: "Forge badges from Raw Iron to Mythic Aurum as you build unstoppable momentum.",
+    badge: "Ascension",
+    stat: "75+ Badges",
+    icon: <Award className="w-5 h-5 text-[#F59E0B]" />,
+    accentColor: "#F59E0B",
     className: "col-span-1",
   },
   {
@@ -68,8 +68,8 @@ const BENTO_FEATURES = [
     desc: "Historical heatmaps, compounding counters, and daily chain tracking.",
     badge: "Discipline",
     stat: "Zero Broken Days",
-    icon: <Flame className="w-5 h-5 text-[#EAB308]" />,
-    accentColor: "#EAB308",
+    icon: <Flame className="w-5 h-5 text-[#EA580C]" />,
+    accentColor: "#EA580C",
     className: "col-span-1",
   },
   {
@@ -77,8 +77,8 @@ const BENTO_FEATURES = [
     desc: "Ultra-fast local cache. Works flawlessly in transit, on flights, anywhere.",
     badge: "Speed",
     stat: "100% Offline",
-    icon: <Zap className="w-5 h-5 text-[#38BDF8]" />,
-    accentColor: "#38BDF8",
+    icon: <Zap className="w-5 h-5 text-[#10B981]" />,
+    accentColor: "#10B981",
     className: "col-span-1 md:col-span-2",
   },
 ];
@@ -316,12 +316,12 @@ export default function LandingPage() {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen bg-[#0B0B0F] text-white selection:bg-[#7C3AED]/30 selection:text-white relative overflow-x-hidden"
+      className="min-h-screen bg-[#0B0B0F] text-white selection:bg-[#EA580C]/30 selection:text-white relative overflow-x-hidden"
     >
       {/* ━━━━━ SCROLL PROGRESS BAR ━━━━━ */}
       <div
         ref={progressBarRef}
-        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#7C3AED] via-[#A855F7] to-[#EAB308] z-50 origin-left"
+        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] z-50 origin-left"
         style={{ transform: "scaleX(0)" }}
       />
 
@@ -348,7 +348,7 @@ export default function LandingPage() {
             <button
               onClick={toggleSound}
               aria-label="Toggle Sound Effects"
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#121218] border border-[#272732] text-[#9090A0] hover:text-[#A855F7] hover:border-[#A855F7]/40 transition-all flex items-center gap-1.5 text-xs font-bold"
+              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#121218] border border-[#272732] text-[#9090A0] hover:text-[#F59E0B] hover:border-[#F59E0B]/40 transition-all flex items-center gap-1.5 text-xs font-bold"
             >
               {isMuted ? (
                 <>
@@ -357,8 +357,8 @@ export default function LandingPage() {
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-4 h-4 text-[#A855F7] animate-pulse" />
-                  <span className="hidden sm:inline text-[#A855F7]">Audio ON</span>
+                  <Volume2 className="w-4 h-4 text-[#F59E0B] animate-pulse" />
+                  <span className="hidden sm:inline text-[#F59E0B]">Audio ON</span>
                 </>
               )}
             </button>
@@ -366,7 +366,7 @@ export default function LandingPage() {
             {user ? (
               <Link
                 href="/dashboard"
-                className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] shadow-lg shadow-violet-500/25 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
+                className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] shadow-lg shadow-orange-600/25 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
               >
                 <span>Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -381,7 +381,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] shadow-lg shadow-violet-500/25 hover:brightness-110 active:scale-95 transition-all"
+                  className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] shadow-lg shadow-orange-600/25 hover:brightness-110 active:scale-95 transition-all"
                 >
                   Get Started
                 </Link>
@@ -400,21 +400,21 @@ export default function LandingPage() {
           {/* Badge */}
           <div
             data-hero-badge
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#121218]/80 border border-[#272732] text-xs font-bold text-[#A855F7] backdrop-blur-md"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#121218]/90 border border-[#272732] text-xs font-bold text-[#F59E0B] backdrop-blur-md shadow-xs"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7] animate-pulse" />
-            <span>Track habits, build momentum, stay consistent</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse" />
+            <span className="tracking-wide">Track habits, build momentum, stay consistent</span>
           </div>
 
-          {/* Heading — clean, lag-free typography */}
+          {/* Heading — high-contrast display typography */}
           <h1
             data-hero-heading
-            className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black font-heading tracking-tight leading-[1.05]"
+            className="display-hero text-balance text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-[1.04]"
           >
             <span className="block text-white">
               Build the chain.
             </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#A855F7] via-[#C084FC] to-[#EAB308]">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
               Every day compounds.
             </span>
           </h1>
@@ -422,7 +422,7 @@ export default function LandingPage() {
           {/* Subtitle */}
           <p
             data-hero-sub
-            className="text-sm sm:text-base md:text-lg text-[#9090A0] max-w-xl mx-auto font-medium leading-relaxed"
+            className="text-base sm:text-lg md:text-xl text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty"
           >
             Track streaks, analyze your rhythm, write reflections,
             and ascend through 60+ achievements — all in one place.
@@ -437,12 +437,12 @@ export default function LandingPage() {
               <Link
                 href={user ? "/dashboard" : "/login"}
                 onClick={() => setRedirectCancelled(true)}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#8B5CF6] to-[#6D28D9] text-white text-sm font-black shadow-xl shadow-violet-500/25 hover:scale-105 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 group relative"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#EA580C] via-[#F07A50] to-[#C2410C] text-white text-sm font-black shadow-xl shadow-orange-600/25 hover:scale-105 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 group relative"
               >
                 {!redirectCancelled && countdown > 0 ? (
                   <>
                     <span>{user ? `Entering Dashboard (${countdown}s)` : `Opening App (${countdown}s)`}</span>
-                    <span className="w-2 h-2 rounded-full bg-[#EAB308] animate-ping" />
+                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping" />
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </>
                 ) : (
@@ -456,7 +456,7 @@ export default function LandingPage() {
               <Link
                 href="#live-lab"
                 onClick={() => setRedirectCancelled(true)}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#121218] border border-[#272732] text-slate-200 text-sm font-bold hover:bg-[#1A1A22] hover:border-[#A855F7]/40 hover:text-white transition-all flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#121218] border border-[#272732] text-slate-200 text-sm font-bold hover:bg-[#1A1A22] hover:border-[#EA580C]/40 hover:text-white transition-all flex items-center justify-center gap-2"
               >
                 <span>See it in action</span>
               </Link>
@@ -484,14 +484,14 @@ export default function LandingPage() {
       {/* ━━━━━ LIVE INTERACTIVE SANDBOX ━━━━━ */}
       <section ref={labRef} id="live-lab" className="relative py-24 px-4 sm:px-6 lg:px-8 z-10">
         <div className="max-w-4xl mx-auto text-center mb-10">
-          <div data-lab-reveal className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EAB308]/10 text-[#EAB308] border border-[#EAB308]/20 text-[11px] font-black uppercase tracking-widest mb-3">
+          <div data-lab-reveal className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EAB308]/10 text-[#EAB308] border border-[#EAB308]/20 text-[11px] font-bold uppercase tracking-widest mb-3">
             <Flame className="w-3.5 h-3.5 fill-[#EAB308]" />
             <span>Interactive Demo</span>
           </div>
-          <h2 data-lab-reveal className="text-3xl sm:text-5xl font-black font-heading tracking-tight mb-3">
+          <h2 data-lab-reveal className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight mb-3 text-balance">
             Try it right now.
           </h2>
-          <p data-lab-reveal className="text-xs sm:text-sm text-[#9090A0] max-w-xl mx-auto">
+          <p data-lab-reveal className="text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty">
             Click any habit below to complete it. Watch the streak count, hear the audio feedback.
           </p>
         </div>
@@ -510,10 +510,10 @@ export default function LandingPage() {
       <section ref={bentoRef} className="relative py-28 px-4 sm:px-6 lg:px-8 z-10">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <h2 data-bento-header className="text-3xl sm:text-5xl font-black font-heading tracking-tight mb-3">
+            <h2 data-bento-header className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight mb-3 text-balance">
               Everything you need.
             </h2>
-            <p data-bento-header className="text-xs sm:text-sm text-[#9090A0] max-w-xl mx-auto">
+            <p data-bento-header className="text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty">
               Built to remove friction, celebrate streaks, and cultivate daily momentum.
             </p>
           </div>
@@ -536,28 +536,28 @@ export default function LandingPage() {
       {/* ━━━━━ FINAL CTA ━━━━━ */}
       <section ref={ctaRef} className="relative py-32 px-4 sm:px-6 lg:px-8 z-10 overflow-hidden text-center">
         {/* Soft radial glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-[#7C3AED]/15 via-[#EAB308]/10 to-transparent rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-[#EA580C]/15 via-[#10B981]/10 to-transparent rounded-full blur-[120px] pointer-events-none" />
 
         <div className="max-w-3xl mx-auto relative z-10 space-y-6">
           <div data-cta-logo className="inline-flex p-3 rounded-2xl bg-[#0B0B0F] border border-[#272732] shadow-2xl mb-2">
             <RitualisLogo size="lg" showText={false} animated={true} />
           </div>
 
-          <h2 data-cta-heading className="text-4xl sm:text-6xl font-black font-heading tracking-tight leading-tight">
+          <h2 data-cta-heading className="text-4xl sm:text-6xl font-extrabold font-display tracking-tight leading-tight text-balance">
             Start today.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#A855F7] via-[#C084FC] to-[#EAB308]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
               Build tomorrow.
             </span>
           </h2>
 
-          <p data-cta-sub className="text-sm sm:text-base text-[#9090A0] max-w-lg mx-auto font-medium">
+          <p data-cta-sub className="text-base sm:text-lg text-[#94A3B8] max-w-lg mx-auto font-normal leading-relaxed text-pretty">
             Join thousands building sacred consistency with Ritualis. Free forever, no credit card.
           </p>
 
           <div data-cta-button className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href={user ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#8B5CF6] to-[#EAB308] text-white text-sm font-black shadow-2xl shadow-violet-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] text-white text-sm font-black shadow-2xl shadow-orange-600/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
               <span>{user ? "Open Dashboard" : "Create Free Account"}</span>
               <ArrowRight className="w-4 h-4" />

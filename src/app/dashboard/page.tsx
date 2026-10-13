@@ -471,7 +471,7 @@ export default function DashboardPage() {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 font-sans selection:bg-[#7C3AED]/25 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 font-sans selection:bg-[#EA580C]/25 overflow-x-hidden">
       <TopNav />
 
       {/* Main Container - Optimized for Phone, Laptop, and TV */}
@@ -481,20 +481,20 @@ export default function DashboardPage() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/80 dark:bg-[#121218]/80 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-[#272732] backdrop-blur-xl shadow-xs">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#EAB308] bg-violet-500/10 px-2.5 py-0.5 rounded-full border border-violet-500/20">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#EA580C] dark:text-[#F59E0B] bg-orange-500/10 px-2.5 py-0.5 rounded-full border border-orange-500/20">
                 {getTimeGreeting()}
               </span>
               <span className="text-xs text-stone-400 font-medium">
                 {formatDate(today)}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight font-heading">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white">
               Welcome,{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] via-[#A855F7] to-[#EAB308]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
                 {user.displayName || user.email?.split("@")[0]}
               </span>
             </h1>
-            <p className="text-stone-500 dark:text-[#9090A0] text-xs sm:text-sm font-medium">
+            <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-sm font-normal mt-0.5">
               {view === "week" && `Week of ${formatDate(dateRange[0])} — ${formatDate(dateRange[dateRange.length - 1])}`}
               {view === "month" && new Date(dateRange[0] + "T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
               {view === "year" && `Year ${new Date(dateRange[0] + "T00:00:00").getFullYear()}`}
@@ -506,9 +506,9 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
             <button
               onClick={() => setShowWeeklyReview(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-violet-500/10 hover:bg-violet-500/20 text-[#7C3AED] dark:text-[#C084FC] border border-violet-500/25 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-orange-500/10 hover:bg-orange-500/20 text-[#EA580C] dark:text-[#F59E0B] border border-orange-500/25 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
             >
-              <Trophy className="w-4 h-4 text-[#EAB308]" />
+              <Trophy className="w-4 h-4 text-[#F59E0B]" />
               <span>Scorecard</span>
             </button>
 
@@ -516,7 +516,7 @@ export default function DashboardPage() {
               href="/habits"
               className="flex items-center gap-1.5 px-3.5 py-2.5 bg-stone-100 dark:bg-[#1A1A22] text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#7C3AED] dark:text-[#EAB308]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#EA580C] dark:text-[#F59E0B]" />
               <span>Manage Rituals</span>
             </Link>
 
@@ -524,13 +524,13 @@ export default function DashboardPage() {
               onClick={() => setShowTemplates(true)}
               className="flex items-center gap-1.5 px-3.5 py-2.5 bg-stone-100 dark:bg-[#1A1A22] text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
             >
-              <Layers className="w-4 h-4 text-[#EAB308]" />
+              <Layers className="w-4 h-4 text-[#F59E0B]" />
               <span>Templates</span>
             </button>
 
             <button
               onClick={() => setShowAddHabit(true)}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:opacity-95 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm shadow-violet-500/25 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm shadow-orange-600/25 transition-all active:scale-95"
             >
               <Plus className="w-4 h-4" />
               <span>New Ritual</span>
@@ -550,16 +550,16 @@ export default function DashboardPage() {
           const dayIndex = Math.floor(Date.now() / 86400000) % QUOTES.length;
           const q = QUOTES[dayIndex];
           return (
-            <div className="bg-gradient-to-r from-[#7C3AED]/10 to-[#EAB308]/10 rounded-2xl border border-[#7C3AED]/20 p-4 sm:p-4.5 flex items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-[#EA580C]/10 to-[#F59E0B]/10 rounded-2xl border border-[#EA580C]/20 p-4 sm:p-4.5 flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 italic font-medium leading-relaxed">
                   &ldquo;{q.text}&rdquo;
                 </p>
-                <p className="text-[11px] text-[#7C3AED] dark:text-[#EAB308] font-bold">
+                <p className="text-[11px] text-[#EA580C] dark:text-[#F59E0B] font-bold">
                   — {q.author}
                 </p>
               </div>
-              <Sparkles className="w-6 h-6 text-[#EAB308] flex-shrink-0 opacity-90" />
+              <Sparkles className="w-6 h-6 text-[#F59E0B] flex-shrink-0 opacity-90" />
             </div>
           );
         })()}
@@ -574,10 +574,10 @@ export default function DashboardPage() {
               {/* Day Selector */}
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black font-heading">
+                  <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
                     {selectedDate === today ? "Today" : formatDate(selectedDate)}
                   </h2>
-                  <p className="text-xs font-semibold text-stone-500 dark:text-[#9090A0] mt-0.5">
+                  <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
                     {todayCompletedCount} of {habits.length} rituals fulfilled
                   </p>
                 </div>
@@ -619,17 +619,17 @@ export default function DashboardPage() {
                       />
                       <defs>
                         <linearGradient id="ritualisGoldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#7C3AED" />
-                          <stop offset="60%" stopColor="#A855F7" />
-                          <stop offset="100%" stopColor="#EAB308" />
+                          <stop offset="0%" stopColor="#EA580C" />
+                          <stop offset="60%" stopColor="#F59E0B" />
+                          <stop offset="100%" stopColor="#10B981" />
                         </linearGradient>
                       </defs>
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-3xl sm:text-4xl font-black font-heading tracking-tight">
+                      <span className="text-3xl sm:text-4xl font-extrabold font-display font-numeric tracking-tight text-slate-900 dark:text-white">
                         {Math.round(todayProgressRate * 100)}%
                       </span>
-                      <span className="text-[10px] font-bold text-stone-400 dark:text-[#9090A0] uppercase tracking-widest mt-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest mt-0.5">
                         Fulfilled
                       </span>
                     </div>
@@ -640,13 +640,13 @@ export default function DashboardPage() {
               {/* ROUTINE STACKING TABS (Morning / Afternoon / Evening) */}
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 dark:text-[#9090A0]">
+                  <span className="text-eyebrow text-slate-500 dark:text-zinc-400">
                     Routine Stacking
                   </span>
                   {filteredHabits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
                     <button
                       onClick={completeCurrentRoutine}
-                      className="text-[10px] font-bold text-[#7C3AED] dark:text-[#EAB308] hover:underline flex items-center gap-1"
+                      className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] hover:underline flex items-center gap-1"
                     >
                       <CheckCheck className="w-3 h-3" />
                       Complete Block
@@ -669,7 +669,7 @@ export default function DashboardPage() {
                         onClick={() => setActiveRoutine(tab.id as any)}
                         className={`py-1.5 px-1 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all ${
                           active
-                            ? "bg-white dark:bg-[#121218] text-[#7C3AED] dark:text-[#EAB308] shadow-xs"
+                            ? "bg-white dark:bg-[#121218] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
                             : "text-stone-500 dark:text-[#9090A0] hover:text-stone-800"
                         }`}
                       >
@@ -688,7 +688,7 @@ export default function DashboardPage() {
                     <p className="text-xs font-semibold text-stone-500 mb-2">No rituals in this routine window</p>
                     <button
                       onClick={() => setShowAddHabit(true)}
-                      className="text-xs font-bold text-[#7C3AED] dark:text-[#EAB308] hover:underline"
+                      className="text-xs font-bold text-[#EA580C] dark:text-[#F59E0B] hover:underline"
                     >
                       + Forge a new ritual
                     </button>
@@ -713,7 +713,7 @@ export default function DashboardPage() {
                           done
                             ? "bg-[#EAB308]/10 border-[#EAB308]/30 dark:border-[#EAB308]/25 shadow-xs"
                             : isFrozen
-                            ? "bg-violet-500/10 border-[#7C3AED]/30"
+                            ? "bg-orange-500/10 border-[#EA580C]/30"
                             : "bg-white dark:bg-[#121218] border-stone-100 dark:border-[#272732]/80 hover:border-stone-300 dark:hover:border-stone-700"
                         }`}
                       >
@@ -721,7 +721,7 @@ export default function DashboardPage() {
                           <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#EAB308]" />
                         )}
                         {isFrozen && (
-                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#7C3AED]" />
+                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#EA580C]" />
                         )}
 
                         <div className="flex items-center justify-between gap-2">
@@ -762,7 +762,7 @@ export default function DashboardPage() {
                                   </span>
                                 )}
                                 {isFrozen && (
-                                  <span className="text-[10px] font-bold text-[#7C3AED] dark:text-[#C084FC] flex items-center gap-0.5">
+                                  <span className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] flex items-center gap-0.5">
                                     <Shield className="w-3 h-3" />
                                     Shielded
                                   </span>
@@ -786,7 +786,7 @@ export default function DashboardPage() {
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
-                                <span className="text-xs font-black min-w-[32px] text-center text-[#7C3AED] dark:text-[#EAB308]">
+                                <span className="text-xs font-black min-w-[32px] text-center text-[#EA580C] dark:text-[#F59E0B]">
                                   {currentVal}/{target}
                                 </span>
                                 <button
@@ -794,7 +794,7 @@ export default function DashboardPage() {
                                     e.stopPropagation();
                                     adjustCounter(h, selectedDate, 1);
                                   }}
-                                  className="w-6 h-6 rounded-md bg-[#7C3AED] text-white hover:brightness-110 flex items-center justify-center active:scale-90 transition-all"
+                                  className="w-6 h-6 rounded-md bg-[#EA580C] text-white hover:brightness-110 flex items-center justify-center active:scale-90 transition-all"
                                   title="Add"
                                 >
                                   <Plus className="w-3 h-3" />
@@ -827,8 +827,8 @@ export default function DashboardPage() {
                                 }}
                                 className={`p-1.5 rounded-lg transition-colors ${
                                   isFrozen
-                                    ? "text-[#7C3AED] bg-violet-500/15"
-                                    : "text-stone-400 hover:text-[#7C3AED] hover:bg-stone-100 dark:hover:bg-[#1A1A22]"
+                                    ? "text-[#EA580C] bg-orange-500/15"
+                                    : "text-stone-400 hover:text-[#EA580C] hover:bg-stone-100 dark:hover:bg-[#1A1A22]"
                                 }`}
                                 title={isFrozen ? "Remove streak shield" : "Activate Streak Shield"}
                               >
@@ -856,7 +856,7 @@ export default function DashboardPage() {
                         {isNumeric && (
                           <div className="mt-2 w-full bg-stone-100 dark:bg-[#1A1A22] h-1.5 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-[#7C3AED] to-[#EAB308] transition-all duration-300"
+                              className="h-full bg-gradient-to-r from-[#EA580C] to-[#F59E0B] transition-all duration-300"
                               style={{ width: `${Math.min(100, (currentVal / target) * 100)}%` }}
                             />
                           </div>
@@ -873,10 +873,10 @@ export default function DashboardPage() {
                   className="w-full flex items-center justify-between px-3.5 py-2.5 mt-4 rounded-xl bg-stone-50 dark:bg-[#1A1A22] hover:bg-stone-100 dark:hover:bg-[#272732] border border-stone-200/80 dark:border-[#272732] text-xs font-bold text-stone-700 dark:text-stone-200 transition-all group"
                 >
                   <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#EAB308]" />
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#F59E0B]" />
                     <span>Manage All Rituals</span>
                   </div>
-                  <span className="text-[11px] text-[#7C3AED] dark:text-[#EAB308] group-hover:translate-x-0.5 transition-transform">
+                  <span className="text-[11px] text-[#EA580C] dark:text-[#F59E0B] group-hover:translate-x-0.5 transition-transform">
                     {habits.length} practices →
                   </span>
                 </Link>
@@ -890,13 +890,13 @@ export default function DashboardPage() {
             {/* Micro-Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-                <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider">Consistency</span>
+                <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Consistency</span>
                 <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-2xl sm:text-3xl font-black font-heading text-stone-900 dark:text-white">{progressPercent}%</span>
+                  <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-slate-900 dark:text-white">{progressPercent}%</span>
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                     delta >= 0
-                      ? "bg-violet-50 dark:bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#EAB308]"
-                      : "bg-stone-100 dark:bg-[#1A1A22] text-stone-500 dark:text-[#9090A0]"
+                      ? "bg-orange-50 dark:bg-[#EA580C]/15 text-[#EA580C] dark:text-[#F59E0B]"
+                      : "bg-stone-100 dark:bg-[#1A1A22] text-slate-500 dark:text-zinc-400"
                   }`}>
                     {comparisonText}
                   </span>
@@ -904,28 +904,28 @@ export default function DashboardPage() {
               </div>
 
               <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-                <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider">Active Rituals</span>
-                <span className="text-2xl sm:text-3xl font-black font-heading text-stone-900 dark:text-white mt-2">{habits.length}</span>
+                <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Active Rituals</span>
+                <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-slate-900 dark:text-white mt-2">{habits.length}</span>
               </div>
 
               <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider">Streak Shields</span>
-                  <span className="text-[10px] font-bold text-[#7C3AED] dark:text-[#C084FC] bg-violet-500/10 px-1.5 py-0.5 rounded">Resets Mon</span>
+                  <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Streak Shields</span>
+                  <span className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] bg-orange-500/10 px-1.5 py-0.5 rounded">Resets Mon</span>
                 </div>
                 <div className="flex items-baseline gap-1 mt-2">
-                  <span className="text-2xl sm:text-3xl font-black font-heading text-[#7C3AED] dark:text-[#C084FC]">
+                  <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#EA580C] dark:text-[#F59E0B]">
                     {availableShields}
                   </span>
-                  <span className="text-xs font-bold text-stone-400">/2 this week</span>
+                  <span className="text-xs font-semibold text-slate-400 dark:text-zinc-500">/2 this week</span>
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-[#7C3AED] to-[#EAB308] rounded-2xl p-4 text-white shadow-xs flex flex-col justify-between">
-                <span className="text-xs font-bold text-purple-100 uppercase tracking-wider">Momentum</span>
-                <div className="flex items-center gap-1 mt-2">
+              <div className="bg-gradient-to-br from-[#EA580C] to-[#F59E0B] rounded-2xl p-4 text-white shadow-xs flex flex-col justify-between">
+                <span className="text-eyebrow text-orange-100">Momentum</span>
+                <div className="flex items-center gap-1.5 mt-2">
                   <Flame className="w-5 h-5 text-yellow-200 fill-yellow-200" />
-                  <span className="text-lg sm:text-xl font-black font-heading leading-tight">
+                  <span className="text-lg sm:text-xl font-extrabold font-display leading-tight">
                     {todayProgressRate >= 1 ? "100% Mastered" : todayProgressRate >= 0.5 ? "Flow Active" : "In Progress"}
                   </span>
                 </div>
@@ -942,7 +942,7 @@ export default function DashboardPage() {
                     onClick={() => setView(m)}
                     className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
                       view === m
-                        ? "bg-white dark:bg-[#1E1E28] text-[#7C3AED] dark:text-[#EAB308] shadow-xs"
+                        ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
                         : "text-stone-500 hover:text-stone-900 dark:text-[#9090A0]"
                     }`}
                   >
@@ -974,7 +974,7 @@ export default function DashboardPage() {
                   <button
                     onClick={() => setLayout("grid")}
                     className={`p-1.5 rounded-lg transition-all ${
-                      layout === "grid" ? "bg-white dark:bg-[#1E1E28] text-[#7C3AED] dark:text-[#EAB308] shadow-xs" : "text-stone-400 hover:text-stone-700"
+                      layout === "grid" ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs" : "text-stone-400 hover:text-stone-700"
                     }`}
                     title="Grid view"
                   >
@@ -983,7 +983,7 @@ export default function DashboardPage() {
                   <button
                     onClick={() => setLayout("list")}
                     className={`p-1.5 rounded-lg transition-all ${
-                      layout === "list" ? "bg-white dark:bg-[#1E1E28] text-[#7C3AED] dark:text-[#EAB308] shadow-xs" : "text-stone-400 hover:text-stone-700"
+                      layout === "list" ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs" : "text-stone-400 hover:text-stone-700"
                     }`}
                     title="List view"
                   >
@@ -997,7 +997,7 @@ export default function DashboardPage() {
             <div className="w-full">
               {habits.length === 0 ? (
                 <div className="bg-white dark:bg-[#121218] rounded-3xl p-8 sm:p-14 text-center border border-stone-200/80 dark:border-[#272732] shadow-xs">
-                  <div className="w-16 h-16 rounded-2xl bg-violet-500/10 text-[#7C3AED] dark:text-[#EAB308] flex items-center justify-center mx-auto mb-4 border border-violet-500/20">
+                  <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
                     <Sparkles className="w-8 h-8" />
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black font-heading mb-2">Forge your daily practice</h3>
@@ -1006,7 +1006,7 @@ export default function DashboardPage() {
                   </p>
                   <button
                     onClick={() => setShowAddHabit(true)}
-                    className="px-6 py-3 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:opacity-95 text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-95"
+                    className="px-6 py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-95"
                   >
                     Forge Your First Ritual
                   </button>
@@ -1026,7 +1026,7 @@ export default function DashboardPage() {
                               return (
                                 <div key={d} className="flex-1 text-center">
                                   <div className={`py-1.5 px-2 rounded-xl transition-colors ${
-                                    isToday ? "bg-violet-500/10 text-[#7C3AED] dark:text-[#EAB308] font-bold" : ""
+                                    isToday ? "bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] font-bold" : ""
                                   }`}>
                                     <span className="text-[10px] uppercase font-bold text-stone-400 block">{getDayName(d)}</span>
                                     <span className={`text-base sm:text-lg font-black font-heading ${isToday ? "" : "text-stone-700 dark:text-stone-200"}`}>
@@ -1074,9 +1074,9 @@ export default function DashboardPage() {
                                             done
                                               ? "scale-102 shadow-xs text-white"
                                               : isFrozen
-                                              ? "bg-violet-500/20 border border-[#7C3AED] text-[#7C3AED] dark:text-[#C084FC]"
+                                              ? "bg-orange-500/20 border border-[#EA580C] text-[#EA580C] dark:text-[#F59E0B]"
                                               : "bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] hover:border-stone-400"
-                                          } ${isToday && !done && !isFrozen ? "ring-2 ring-violet-500/20 border-[#7C3AED]" : ""}`}
+                                          } ${isToday && !done && !isFrozen ? "ring-2 ring-orange-500/20 border-[#EA580C]" : ""}`}
                                           style={done ? { backgroundColor: h.color, borderColor: h.color } : {}}
                                           title={isFrozen ? "Streak Shield Active" : done ? "Completed" : "Not yet done"}
                                         >
@@ -1128,7 +1128,7 @@ export default function DashboardPage() {
                                   <div
                                     key={d}
                                     className="w-3.5 h-3.5 rounded-[3px] transition-colors"
-                                    style={{ backgroundColor: done ? h.color : isFrozen ? "#7C3AED" : undefined }}
+                                    style={{ backgroundColor: done ? h.color : isFrozen ? "#EA580C" : undefined }}
                                     title={`${formatDate(d)}${isFrozen ? " (Shielded)" : ""}`}
                                   >
                                     {!done && !isFrozen && <div className="w-full h-full bg-stone-100 dark:bg-[#1A1A22] rounded-[3px]" />}
@@ -1180,7 +1180,7 @@ export default function DashboardPage() {
       {/* Floating Action Button (Mobile Only) */}
       <button
         onClick={() => setShowAddHabit(true)}
-        className="sm:hidden fixed bottom-20 right-5 w-13 h-13 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-full shadow-lg shadow-violet-500/35 flex items-center justify-center active:scale-90 transition-transform z-30"
+        className="sm:hidden fixed bottom-20 right-5 w-13 h-13 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-full shadow-lg shadow-orange-600/35 flex items-center justify-center active:scale-90 transition-transform z-30"
         title="Forge Ritual"
       >
         <Plus className="w-6 h-6" />

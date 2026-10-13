@@ -89,7 +89,7 @@ export default function WeeklyReviewModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] shadow-2xl overflow-hidden my-auto flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] p-5 sm:p-6 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] p-5 sm:p-6 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <Trophy className="w-5 h-5 text-white" />
@@ -98,7 +98,7 @@ export default function WeeklyReviewModal({
               <span className="text-[10px] font-black uppercase tracking-widest text-[#FEF08A] bg-black/20 px-2 py-0.5 rounded-full">
                 Weekly Digest
               </span>
-              <h2 className="text-xl sm:text-2xl font-black font-heading mt-0.5">Your Ritual Scorecard</h2>
+              <h2 className="text-xl sm:text-2xl font-black font-display mt-0.5">Your Ritual Scorecard</h2>
             </div>
           </div>
           <button
@@ -112,9 +112,9 @@ export default function WeeklyReviewModal({
         {/* Content */}
         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto max-h-[80vh]">
           {/* Main Score Hero Card */}
-          <div className="bg-gradient-to-br from-[#7C3AED]/10 via-[#1A1A22]/50 to-[#EAB308]/10 rounded-2xl border border-[#7C3AED]/20 p-5 text-center relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#EA580C]/10 via-[#1A1A22]/50 to-[#F59E0B]/10 rounded-2xl border border-[#EA580C]/20 p-5 text-center relative overflow-hidden">
             <div className="relative z-10">
-              <span className="text-4xl sm:text-5xl font-black font-heading text-transparent bg-clip-text bg-gradient-to-r from-[#7C3AED] via-[#C084FC] to-[#EAB308]">
+              <span className="text-4xl sm:text-5xl font-black font-display text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F07A50] to-[#F59E0B]">
                 {stats.completionRate}%
               </span>
               <p className="text-xs font-bold text-stone-600 dark:text-stone-300 uppercase tracking-wider mt-1">
@@ -130,35 +130,35 @@ export default function WeeklyReviewModal({
           <div className="grid grid-cols-2 gap-3">
             <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A22] border border-stone-200/80 dark:border-[#272732] space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-stone-500 dark:text-[#9090A0]">
-                <Calendar className="w-3.5 h-3.5 text-[#7C3AED]" />
+                <Calendar className="w-3.5 h-3.5 text-[#EA580C]" />
                 <span>Peak Day</span>
               </div>
-              <p className="text-base font-black font-heading text-stone-900 dark:text-white">
+              <p className="text-base font-black font-display text-stone-900 dark:text-white">
                 {stats.bestDayName}
               </p>
-              <p className="text-[11px] text-[#7C3AED] dark:text-[#C084FC] font-semibold">
+              <p className="text-[11px] text-[#EA580C] dark:text-[#F07A50] font-semibold">
                 {stats.maxDayCompletions} rituals performed
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A22] border border-stone-200/80 dark:border-[#272732] space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-stone-500 dark:text-[#9090A0]">
-                <Zap className="w-3.5 h-3.5 text-[#EAB308]" />
+                <Zap className="w-3.5 h-3.5 text-[#F59E0B]" />
                 <span>Top Ritual</span>
               </div>
-              <p className="text-base font-black font-heading text-stone-900 dark:text-white truncate">
+              <p className="text-base font-black font-display text-stone-900 dark:text-white truncate">
                 {stats.topHabit?.name || "None yet"}
               </p>
-              <p className="text-[11px] text-[#EAB308] font-semibold">
+              <p className="text-[11px] text-[#F59E0B] font-semibold">
                 {stats.maxHabitCompletions > 0 ? `${stats.maxHabitCompletions}/7 days active` : "Start today"}
               </p>
             </div>
           </div>
 
           {/* Streak Shield Status */}
-          <div className="p-4 rounded-2xl bg-violet-500/5 dark:bg-[#7C3AED]/10 border border-[#7C3AED]/20 flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-orange-500/5 dark:bg-[#EA580C]/10 border border-[#EA580C]/20 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/20 text-[#7C3AED] dark:text-[#C084FC] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#EA580C]/20 text-[#EA580C] dark:text-[#F07A50] flex items-center justify-center">
                 <Shield className="w-5 h-5" />
               </div>
               <div>
@@ -168,14 +168,14 @@ export default function WeeklyReviewModal({
                 </p>
               </div>
             </div>
-            <span className="text-sm font-black font-heading text-[#7C3AED] dark:text-[#EAB308]">
+            <span className="text-sm font-black font-display text-[#EA580C] dark:text-[#F59E0B]">
               {streakFreezesAvailable} / 2 Left
             </span>
           </div>
 
           {/* Motivational Insight */}
           <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A22] border border-stone-200 dark:border-[#272732] space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#EAB308]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F59E0B]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Next Week&apos;s Focus Focus</span>
             </div>
@@ -191,7 +191,7 @@ export default function WeeklyReviewModal({
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="w-full py-3 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-violet-500/25 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-orange-500/25 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Ready for Tomorrow&apos;s Rituals</span>

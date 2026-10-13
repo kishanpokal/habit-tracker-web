@@ -47,23 +47,23 @@ export default function StreakShareModal({
 
     // 2. Ambient glows
     const radGlow1 = ctx.createRadialGradient(200, 250, 10, 200, 250, 350);
-    radGlow1.addColorStop(0, "rgba(124, 58, 237, 0.25)");
-    radGlow1.addColorStop(1, "rgba(124, 58, 237, 0)");
+    radGlow1.addColorStop(0, "rgba(234, 88, 12, 0.25)");
+    radGlow1.addColorStop(1, "rgba(234, 88, 12, 0)");
     ctx.fillStyle = radGlow1;
     ctx.fillRect(0, 0, w, h);
 
     const radGlow2 = ctx.createRadialGradient(650, 600, 10, 650, 600, 400);
-    radGlow2.addColorStop(0, "rgba(234, 179, 8, 0.18)");
-    radGlow2.addColorStop(1, "rgba(234, 179, 8, 0)");
+    radGlow2.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+    radGlow2.addColorStop(1, "rgba(245, 158, 11, 0)");
     ctx.fillStyle = radGlow2;
     ctx.fillRect(0, 0, w, h);
 
     // 3. Elegant border
-    ctx.strokeStyle = "rgba(124, 58, 237, 0.35)";
+    ctx.strokeStyle = "rgba(234, 88, 12, 0.35)";
     ctx.lineWidth = 3;
     ctx.strokeRect(30, 30, w - 60, h - 60);
 
-    ctx.strokeStyle = "rgba(234, 179, 8, 0.25)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
     ctx.lineWidth = 1;
     ctx.strokeRect(38, 38, w - 76, h - 76);
 
@@ -73,7 +73,7 @@ export default function StreakShareModal({
     ctx.font = "bold 32px sans-serif";
     ctx.fillText("R I T U A L I S", w / 2, 110);
 
-    ctx.fillStyle = "#EAB308";
+    ctx.fillStyle = "#F59E0B";
     ctx.font = "bold 13px sans-serif";
     ctx.fillText("E L E V A T E   E V E R Y   D A Y", w / 2, 138);
 
@@ -90,22 +90,22 @@ export default function StreakShareModal({
 
     // Glowing circle behind flame
     const circleGrad = ctx.createRadialGradient(centerX, centerY, 20, centerX, centerY, 120);
-    circleGrad.addColorStop(0, "rgba(234, 179, 8, 0.25)");
-    circleGrad.addColorStop(1, "rgba(124, 58, 237, 0.05)");
+    circleGrad.addColorStop(0, "rgba(245, 158, 11, 0.25)");
+    circleGrad.addColorStop(1, "rgba(234, 88, 12, 0.05)");
     ctx.fillStyle = circleGrad;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
     ctx.fill();
 
     // Golden streak circle border
-    ctx.strokeStyle = "#EAB308";
+    ctx.strokeStyle = "#F59E0B";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 90, 0, Math.PI * 2);
     ctx.stroke();
 
     // Flame graphic
-    ctx.fillStyle = "#EAB308";
+    ctx.fillStyle = "#F59E0B";
     ctx.font = "72px sans-serif";
     ctx.fillText("🔥", centerX, centerY + 24);
 
@@ -114,20 +114,20 @@ export default function StreakShareModal({
     ctx.font = "bold 64px sans-serif";
     ctx.fillText(`${streakCount} DAYS`, centerX, 520);
 
-    ctx.fillStyle = "#A855F7";
+    ctx.fillStyle = "#EA580C";
     ctx.font = "bold 18px sans-serif";
     ctx.fillText("UNBROKEN DAILY STREAK", centerX, 555);
 
     // 7. Habit Name Card
     ctx.fillStyle = "rgba(18, 18, 24, 0.9)";
-    ctx.strokeStyle = "rgba(124, 58, 237, 0.4)";
+    ctx.strokeStyle = "rgba(234, 88, 12, 0.4)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(100, 600, 600, 110, 20);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#EAB308";
+    ctx.fillStyle = "#F59E0B";
     ctx.font = "bold 14px sans-serif";
     ctx.fillText("SACRED RITUAL", centerX, 638);
 
@@ -177,13 +177,13 @@ export default function StreakShareModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
       <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] shadow-2xl overflow-hidden my-auto flex flex-col max-h-[95vh]">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] p-4 sm:p-5 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] p-4 sm:p-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <Share2 className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-base font-black font-heading leading-tight">Share Your Streak</h3>
+              <h3 className="text-base font-black font-display leading-tight">Share Your Streak</h3>
               <p className="text-white/80 text-[11px] font-medium">Inspire your circle with your daily discipline</p>
             </div>
           </div>
@@ -207,13 +207,13 @@ export default function StreakShareModal({
               onClick={handleCopy}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] hover:bg-stone-100 dark:hover:bg-[#272732] text-stone-700 dark:text-stone-200 text-xs font-bold transition-all active:scale-95"
             >
-              {copied ? <Check className="w-4 h-4 text-[#EAB308]" /> : <Sparkles className="w-4 h-4 text-[#7C3AED]" />}
+              {copied ? <Check className="w-4 h-4 text-[#F59E0B]" /> : <Sparkles className="w-4 h-4 text-[#EA580C]" />}
               <span>{copied ? "Copied Text!" : "Copy Text"}</span>
             </button>
             <button
               onClick={handleDownload}
               disabled={downloading}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white text-xs font-bold shadow-md shadow-violet-500/25 hover:brightness-110 transition-all active:scale-95 disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white text-xs font-bold shadow-md shadow-orange-500/25 hover:brightness-110 transition-all active:scale-95 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>{downloading ? "Saving..." : "Download PNG"}</span>

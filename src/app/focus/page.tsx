@@ -8,9 +8,9 @@ import { Play, Pause, RotateCcw, Coffee, Brain, Zap, Settings2, Sparkles } from 
 type TimerMode = "focus" | "shortBreak" | "longBreak";
 
 const MODES: Record<TimerMode, { label: string; minutes: number; color: string; icon: React.ReactNode; gradient: string }> = {
-  focus: { label: "Deep Focus", minutes: 25, color: "#7C3AED", icon: <Brain className="w-4 h-4" />, gradient: "from-[#7C3AED] to-[#6D28D9]" },
-  shortBreak: { label: "Short Break", minutes: 5, color: "#EAB308", icon: <Coffee className="w-4 h-4" />, gradient: "from-[#EAB308] to-[#CA8A04]" },
-  longBreak: { label: "Long Break", minutes: 15, color: "#A855F7", icon: <Zap className="w-4 h-4" />, gradient: "from-[#A855F7] to-[#7C3AED]" },
+  focus: { label: "Deep Focus", minutes: 25, color: "#EA580C", icon: <Brain className="w-4 h-4" />, gradient: "from-[#EA580C] to-[#C2410C]" },
+  shortBreak: { label: "Short Break", minutes: 5, color: "#F59E0B", icon: <Coffee className="w-4 h-4" />, gradient: "from-[#F59E0B] to-[#CA8A04]" },
+  longBreak: { label: "Long Break", minutes: 15, color: "#10B981", icon: <Zap className="w-4 h-4" />, gradient: "from-[#10B981] to-[#0D7B54]" },
 };
 
 export default function FocusTimerPage() {
@@ -91,7 +91,7 @@ export default function FocusTimerPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-violet-500/20">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-[#EA580C]/25">
       <TopNav />
 
       <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-4 sm:px-6 max-w-xl mx-auto space-y-6">
@@ -103,7 +103,7 @@ export default function FocusTimerPage() {
               onClick={() => switchMode(key)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 mode === key
-                  ? `bg-gradient-to-r ${cfg.gradient} text-white shadow-md shadow-violet-500/20`
+                  ? `bg-gradient-to-r ${cfg.gradient} text-white shadow-md shadow-orange-500/20`
                   : "bg-white dark:bg-[#121218] text-stone-600 dark:text-[#9090A0] border border-stone-200/80 dark:border-[#272732] hover:border-stone-300 dark:hover:border-stone-700"
               }`}
             >
@@ -134,11 +134,11 @@ export default function FocusTimerPage() {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-5xl sm:text-6xl font-black font-heading tabular-nums tracking-tight text-stone-900 dark:text-white">
+              <span className="text-5xl sm:text-6xl font-extrabold font-display font-numeric tracking-tight text-slate-900 dark:text-white">
                 {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
               </span>
-              <span className="text-xs font-bold text-stone-400 dark:text-[#9090A0] uppercase tracking-widest mt-2 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
+              <span className="text-eyebrow text-slate-400 dark:text-zinc-500 mt-2 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
                 {MODES[mode].label}
               </span>
             </div>
@@ -156,7 +156,7 @@ export default function FocusTimerPage() {
           </button>
           <button
             onClick={toggleTimer}
-            className="w-14 h-14 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white flex items-center justify-center shadow-lg shadow-violet-500/25 hover:shadow-violet-500/35 hover:scale-105 transition-all active:scale-95"
+            className="w-14 h-14 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white flex items-center justify-center shadow-lg shadow-orange-500/25 hover:shadow-orange-500/35 hover:scale-105 transition-all active:scale-95"
             title={isRunning ? "Pause" : "Start"}
           >
             {isRunning ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
@@ -187,7 +187,7 @@ export default function FocusTimerPage() {
                     setCustomMinutes((prev) => ({ ...prev, [key]: val }));
                     if (mode === key && !isRunning) setTimeLeft(val * 60);
                   }}
-                  className="w-18 rounded-lg border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#0B0B0F] px-3 py-1 text-xs text-center font-bold text-stone-900 dark:text-white outline-none focus:border-[#7C3AED]"
+                  className="w-18 rounded-lg border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#0B0B0F] px-3 py-1 text-xs text-center font-bold text-stone-900 dark:text-white outline-none focus:border-[#EA580C]"
                 />
               </div>
             ))}
@@ -197,15 +197,15 @@ export default function FocusTimerPage() {
         {/* Productivity Counters */}
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#7C3AED]">{sessions}</div>
+            <div className="text-2xl font-black font-heading text-[#EA580C]">{sessions}</div>
             <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Sessions</div>
           </div>
           <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#EAB308]">{Math.round(totalFocusTime)}</div>
+            <div className="text-2xl font-black font-heading text-[#F59E0B]">{Math.round(totalFocusTime)}</div>
             <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Min Focused</div>
           </div>
           <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#A855F7]">{sessions > 0 ? Math.floor(sessions / 4) : 0}</div>
+            <div className="text-2xl font-black font-heading text-[#10B981]">{sessions > 0 ? Math.floor(sessions / 4) : 0}</div>
             <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Full Cycles</div>
           </div>
         </div>

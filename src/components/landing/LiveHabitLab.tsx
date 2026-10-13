@@ -21,28 +21,28 @@ const INITIAL_HABITS: LiveHabit[] = [
     id: "habit-1",
     name: "Dawn Breathwork & Mindfulness",
     category: "Mindset",
-    icon: <Brain className="w-4 h-4 text-[#A855F7]" />,
+    icon: <Brain className="w-4 h-4 text-[#10B981]" />,
     streak: 14,
     completed: true,
-    color: "#7C3AED",
+    color: "#10B981",
   },
   {
     id: "habit-2",
     name: "Deep Architecture Sprint (90m)",
     category: "Focus",
-    icon: <Code2 className="w-4 h-4 text-[#EAB308]" />,
+    icon: <Code2 className="w-4 h-4 text-[#F59E0B]" />,
     streak: 31,
     completed: false,
-    color: "#EAB308",
+    color: "#F59E0B",
   },
   {
     id: "habit-3",
     name: "5km Twilight Run & Hydration",
     category: "Energy",
-    icon: <Dumbbell className="w-4 h-4 text-[#C084FC]" />,
+    icon: <Dumbbell className="w-4 h-4 text-[#EA580C]" />,
     streak: 9,
     completed: false,
-    color: "#C084FC",
+    color: "#EA580C",
   },
 ];
 
@@ -82,30 +82,30 @@ export default function LiveHabitLab() {
   return (
     <div ref={containerRef} className="relative w-full max-w-4xl mx-auto select-none">
       {/* Dynamic Specular Glass Container */}
-      <div className="relative rounded-3xl border border-[#272732] bg-[#121218]/90 backdrop-blur-2xl p-5 sm:p-8 shadow-2xl shadow-violet-950/20 overflow-hidden">
+      <div className="relative rounded-3xl border border-[#272732] bg-[#121218]/90 backdrop-blur-2xl p-5 sm:p-8 shadow-2xl shadow-orange-950/20 overflow-hidden">
         {/* Subtle Ambient Underglow */}
-        <div className="absolute top-0 right-1/4 w-72 h-72 bg-[#7C3AED]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-[#EAB308]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-72 h-72 bg-[#EA580C]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-[#10B981]/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#272732] pb-5 mb-6 relative z-10">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-[#EF4444]/80 shadow-xs" />
-              <div className="w-3 h-3 rounded-full bg-[#EAB308]/80 shadow-xs" />
+              <div className="w-3 h-3 rounded-full bg-[#F59E0B]/80 shadow-xs" />
               <div className="w-3 h-3 rounded-full bg-[#10B981]/80 shadow-xs" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-widest text-[#EAB308] font-heading">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#F59E0B] font-display">
                   Interactive Live Lab
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EAB308]/15 text-[#EAB308] font-bold border border-[#EAB308]/30 animate-pulse">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#F59E0B] font-bold border border-[#F59E0B]/30 animate-pulse">
                   Click to Test
                 </span>
               </div>
-              <p className="text-[11px] text-[#9090A0] font-medium">
-                Try completing a habit below to see 3D particle bursts and audio-visual feedback
+              <p className="text-xs text-[#94A3B8] font-normal mt-0.5">
+                Try completing a habit below to see particle bursts and audio-visual feedback
               </p>
             </div>
           </div>
@@ -113,15 +113,15 @@ export default function LiveHabitLab() {
           {/* Real-time Telemetry Stats */}
           <div className="flex items-center gap-3 bg-[#0B0B0F]/90 px-3.5 py-1.5 rounded-2xl border border-[#272732]">
             <div className="flex items-center gap-1.5">
-              <Flame className="w-4 h-4 text-[#EAB308] fill-[#EAB308]" />
-              <span className="text-xs font-bold text-white tabular-nums">
+              <Flame className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
+              <span className="text-xs font-bold text-white font-numeric">
                 {habits.reduce((acc, h) => acc + h.streak, 0)} Total Days
               </span>
             </div>
             <div className="w-[1px] h-3.5 bg-[#272732]" />
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#A855F7]" />
-              <span className="text-xs font-bold text-[#A855F7] tabular-nums">
+              <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
+              <span className="text-xs font-bold text-[#10B981] font-numeric">
                 {consistencyScore}% Flow
               </span>
             </div>
@@ -140,7 +140,7 @@ export default function LiveHabitLab() {
               tabIndex={0}
               className={`p-4 sm:p-5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 ${
                 habit.completed
-                  ? "bg-gradient-to-r from-[#7C3AED]/20 via-[#121218] to-[#121218] border-[#7C3AED]/50 shadow-md shadow-violet-500/10"
+                  ? "bg-gradient-to-r from-[#EA580C]/20 via-[#121218] to-[#121218] border-[#EA580C]/50 shadow-md shadow-orange-600/10"
                   : "bg-[#0B0B0F]/80 hover:bg-[#1A1A22] border-[#272732] hover:border-[#3A3A4A]"
               }`}
             >
@@ -149,8 +149,8 @@ export default function LiveHabitLab() {
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300"
                   style={{
-                    backgroundColor: habit.completed ? "rgba(124, 58, 237, 0.25)" : "rgba(255, 255, 255, 0.05)",
-                    border: `1px solid ${habit.completed ? "rgba(124, 58, 237, 0.4)" : "rgba(255, 255, 255, 0.1)"}`,
+                    backgroundColor: habit.completed ? "rgba(234, 88, 12, 0.25)" : "rgba(255, 255, 255, 0.05)",
+                    border: `1px solid ${habit.completed ? "rgba(234, 88, 12, 0.4)" : "rgba(255, 255, 255, 0.1)"}`,
                   }}
                 >
                   {habit.icon}
@@ -160,24 +160,24 @@ export default function LiveHabitLab() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h4
-                      className={`text-sm sm:text-base font-bold truncate transition-colors ${
+                      className={`text-sm sm:text-base font-bold font-display truncate transition-colors ${
                         habit.completed ? "text-white line-through opacity-70" : "text-white"
                       }`}
                     >
                       {habit.name}
                     </h4>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-[#9090A0]">
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-[#94A3B8]">
                       {habit.category}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="flex items-center gap-1 text-xs font-semibold text-[#EAB308]">
-                      <Flame className="w-3.5 h-3.5 fill-[#EAB308]" />
+                    <div className="flex items-center gap-1 text-xs font-bold text-[#F59E0B] font-numeric">
+                      <Flame className="w-3.5 h-3.5 fill-[#F59E0B]" />
                       <span>{habit.streak} Day Streak</span>
                     </div>
-                    <span className="text-[#9090A0] text-xs">•</span>
-                    <span className="text-xs text-[#9090A0] font-medium">Daily Target</span>
+                    <span className="text-zinc-600 text-xs">•</span>
+                    <span className="text-xs text-[#94A3B8] font-normal">Daily Target</span>
                   </div>
                 </div>
               </div>
@@ -187,8 +187,8 @@ export default function LiveHabitLab() {
                 <div
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
                     habit.completed
-                      ? "bg-gradient-to-tr from-[#7C3AED] to-[#EAB308] text-white shadow-lg shadow-violet-500/30 scale-105"
-                      : "bg-[#121218] border-2 border-[#272732] hover:border-[#EAB308]/60 text-transparent"
+                      ? "bg-gradient-to-tr from-[#EA580C] to-[#F59E0B] text-white shadow-lg shadow-orange-600/30 scale-105"
+                      : "bg-[#121218] border-2 border-[#272732] hover:border-[#EA580C]/60 text-transparent"
                   }`}
                 >
                   <Check
@@ -209,7 +209,7 @@ export default function LiveHabitLab() {
               initial={{ opacity: 0, y: 10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              className="mt-4 p-3 rounded-xl bg-gradient-to-r from-[#7C3AED]/30 to-[#EAB308]/20 border border-[#EAB308]/40 flex items-center justify-center gap-2 text-xs font-bold text-[#EAB308]"
+              className="mt-4 p-3 rounded-xl bg-gradient-to-r from-[#EA580C]/30 to-[#F59E0B]/20 border border-[#F59E0B]/40 flex items-center justify-center gap-2 text-xs font-bold text-[#F59E0B]"
             >
               <Sparkles className="w-4 h-4 animate-spin" />
               <span>{feedback}</span>
@@ -224,7 +224,7 @@ export default function LiveHabitLab() {
           </span>
           <div className="w-full sm:w-48 h-2 bg-[#0B0B0F] rounded-full overflow-hidden border border-[#272732]">
             <motion.div
-              className="h-full bg-gradient-to-r from-[#7C3AED] to-[#EAB308]"
+              className="h-full bg-gradient-to-r from-[#EA580C] to-[#10B981]"
               initial={{ width: 0 }}
               animate={{ width: `${consistencyScore}%` }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}

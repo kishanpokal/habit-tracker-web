@@ -68,24 +68,24 @@ function SimpleCleanHalo({
 
   return (
     <group ref={groupRef} position={[0, 0.2, 0]}>
-      {/* Primary Slender Amethyst Ring */}
+      {/* Primary Slender Terracotta Copper Ring */}
       <mesh ref={ringRef}>
         <torusGeometry args={[0.78, 0.028, 16, 64]} />
         <meshStandardMaterial
-          color="#A855F7"
-          emissive="#7C3AED"
+          color="#EA580C"
+          emissive="#C2410C"
           emissiveIntensity={1.2}
           roughness={0.2}
           metalness={0.8}
         />
       </mesh>
 
-      {/* Interlocking Delicate Gold Ring */}
+      {/* Interlocking Delicate Jade Emerald Ring */}
       <mesh ref={goldAccentRef} rotation={[Math.PI / 3, 0, 0]}>
         <torusGeometry args={[0.88, 0.022, 16, 64]} />
         <meshStandardMaterial
-          color="#FEF08A"
-          emissive="#EAB308"
+          color="#34D399"
+          emissive="#10B981"
           emissiveIntensity={1.8}
           roughness={0.15}
           metalness={0.9}
@@ -97,14 +97,14 @@ function SimpleCleanHalo({
         <octahedronGeometry args={[0.12, 0]} />
         <meshStandardMaterial
           color="#FFFFFF"
-          emissive="#EAB308"
+          emissive="#F59E0B"
           emissiveIntensity={3.0}
         />
       </mesh>
 
       {/* Soft Ambient Center Light */}
-      <pointLight color="#EAB308" intensity={1.8} distance={5} />
-      <pointLight color="#7C3AED" intensity={1.4} distance={6} position={[0, 1, 1]} />
+      <pointLight color="#F59E0B" intensity={1.8} distance={5} />
+      <pointLight color="#EA580C" intensity={1.4} distance={6} position={[0, 1, 1]} />
     </group>
   );
 }
@@ -119,15 +119,15 @@ function GentleMotes({ count = 40 }: { count?: number }) {
     const pos = new Float32Array(count * 3);
     const cols = new Float32Array(count * 3);
 
-    const gold = new THREE.Color("#EAB308");
-    const lavender = new THREE.Color("#C084FC");
+    const terracotta = new THREE.Color("#EA580C");
+    const jade = new THREE.Color("#10B981");
 
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 8;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 5;
       pos[i * 3 + 2] = (Math.random() - 0.5) * 4;
 
-      const c = i % 2 === 0 ? gold : lavender;
+      const c = i % 2 === 0 ? terracotta : jade;
       cols[i * 3] = c.r;
       cols[i * 3 + 1] = c.g;
       cols[i * 3 + 2] = c.b;
@@ -213,7 +213,7 @@ export default function ScrollWorldCanvas() {
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {/* Neat ambient radial glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-gradient-to-tr from-[#7C3AED]/15 via-[#EAB308]/10 to-transparent rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-gradient-to-tr from-[#EA580C]/15 via-[#F59E0B]/10 to-transparent rounded-full blur-[130px] pointer-events-none" />
 
       <Canvas
         camera={{ fov: 40, position: [0, 0.2, 4.8] }}

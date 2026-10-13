@@ -106,11 +106,11 @@ export default function TopNav() {
                     href={item.href}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
                       isActive
-                        ? "bg-white dark:bg-[#1A1A22] text-[#7C3AED] dark:text-[#EAB308] shadow-xs"
+                        ? "bg-white dark:bg-[#1A1A22] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
                         : "text-slate-500 hover:text-slate-900 dark:text-[#9090A0] dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#1A1A22]/50"
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#7C3AED] dark:text-[#EAB308]" : ""}`} />
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#EA580C] dark:text-[#F59E0B]" : ""}`} />
                     <span>{item.name}</span>
                   </Link>
                 );
@@ -127,7 +127,7 @@ export default function TopNav() {
                   className="p-2 rounded-xl bg-slate-100 dark:bg-[#121218] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1A1A22] border border-transparent dark:border-[#272732] transition-colors active:scale-95"
                 >
                   {resolvedTheme === "dark" ? (
-                    <Sun className="w-4 h-4 text-[#EAB308]" />
+                    <Sun className="w-4 h-4 text-[#F59E0B]" />
                   ) : (
                     <Moon className="w-4 h-4 text-slate-700" />
                   )}
@@ -139,7 +139,7 @@ export default function TopNav() {
                 href="/profile"
                 className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-slate-100/80 dark:bg-[#121218] hover:bg-slate-200 dark:hover:bg-[#1A1A22] transition-colors border border-slate-200/60 dark:border-[#272732]"
               >
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#7C3AED] to-[#EAB308] flex items-center justify-center text-white text-xs font-bold shadow-xs">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#EA580C] to-[#F59E0B] flex items-center justify-center text-white text-xs font-bold shadow-xs">
                   {userInitial}
                 </div>
                 <span className="hidden sm:inline text-xs font-bold text-slate-700 dark:text-slate-300 max-w-[90px] truncate">
@@ -172,13 +172,13 @@ export default function TopNav() {
                 href={item.href}
                 className={`flex flex-col items-center justify-center gap-1 w-14 h-12 rounded-xl transition-all active:scale-90 ${
                   isActive
-                    ? "text-[#7C3AED] dark:text-[#EAB308] font-bold"
+                    ? "text-[#EA580C] dark:text-[#F59E0B] font-bold"
                     : "text-slate-400 dark:text-[#9090A0] font-medium"
                 }`}
               >
                 <div
                   className={`p-1 rounded-lg transition-all ${
-                    isActive ? "bg-violet-500/15 dark:bg-violet-500/20" : ""
+                    isActive ? "bg-orange-500/15 dark:bg-orange-500/20" : ""
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -193,13 +193,13 @@ export default function TopNav() {
             onClick={() => setShowMore(!showMore)}
             className={`flex flex-col items-center justify-center gap-1 w-14 h-12 rounded-xl transition-all active:scale-90 ${
               showMore || moreItems.some((i) => pathname === i.href)
-                ? "text-[#7C3AED] dark:text-[#EAB308] font-bold"
+                ? "text-[#EA580C] dark:text-[#F59E0B] font-bold"
                 : "text-slate-400 dark:text-[#9090A0] font-medium"
             }`}
           >
             <div
               className={`p-1 rounded-lg transition-all ${
-                showMore ? "bg-violet-500/15 dark:bg-violet-500/20" : ""
+                showMore ? "bg-orange-500/15 dark:bg-orange-500/20" : ""
               }`}
             >
               <Menu className="w-4 h-4" />
@@ -237,11 +237,11 @@ export default function TopNav() {
                   onClick={() => setShowMore(false)}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     isActive
-                      ? "bg-violet-500/15 text-[#7C3AED] dark:text-[#EAB308]"
+                      ? "bg-orange-500/15 text-[#EA580C] dark:text-[#F59E0B]"
                       : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1A1A22]"
                   }`}
                 >
-                  <Icon className="w-4 h-4 text-[#7C3AED] dark:text-[#EAB308]" />
+                  <Icon className="w-4 h-4 text-[#EA580C] dark:text-[#F59E0B]" />
                   <span>{item.name}</span>
                 </Link>
               );
@@ -251,9 +251,9 @@ export default function TopNav() {
 
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#EAB308] hover:bg-slate-50 dark:hover:bg-[#1A1A22] transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#F59E0B] hover:bg-slate-50 dark:hover:bg-[#1A1A22] transition-colors"
             >
-              <LogOut className="w-4 h-4 text-[#7C3AED] dark:text-[#EAB308]" />
+              <LogOut className="w-4 h-4 text-[#EA580C] dark:text-[#F59E0B]" />
               <span>Sign Out</span>
             </button>
           </div>

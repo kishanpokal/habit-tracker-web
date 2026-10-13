@@ -99,7 +99,7 @@ export default async function Image() {
             Ritual
             <span
               style={{
-                backgroundImage: "linear-gradient(90deg, #C084FC, #A855F7, #EAB308)",
+                backgroundImage: "linear-gradient(90deg, #EA580C, #F59E0B, #10B981)",
                 backgroundClip: "text",
                 color: "transparent",
               }}

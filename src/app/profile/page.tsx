@@ -88,22 +88,22 @@ export default function ProfilePage() {
   const userInitial = user.displayName?.charAt(0) || user.email?.charAt(0) || "U";
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-slate-900 dark:text-white selection:bg-[#7C3AED]/20">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-slate-900 dark:text-white selection:bg-[#EA580C]/20">
       <TopNav />
 
       <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
         {/* Profile Card Header */}
         <div className="bg-white dark:bg-[#121218] rounded-3xl border border-stone-200/80 dark:border-[#272732] overflow-hidden shadow-xs">
-          <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] h-28 relative">
+          <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] h-28 relative">
             <div className="absolute -bottom-10 left-6">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#EAB308] flex items-center justify-center text-white text-2xl font-black font-heading shadow-xl ring-4 ring-white dark:ring-[#121218]">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#F59E0B] flex items-center justify-center text-white text-2xl font-black font-display shadow-xl ring-4 ring-white dark:ring-[#121218]">
                 {userInitial.toUpperCase()}
               </div>
             </div>
           </div>
 
           <div className="pt-14 pb-6 px-6">
-            <h1 className="text-xl sm:text-2xl font-black font-heading text-slate-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white">
               {user.displayName || user.email?.split("@")[0]}
             </h1>
             <div className="flex items-center gap-2 mt-1 text-xs text-slate-500 dark:text-[#9090A0]">
@@ -111,8 +111,8 @@ export default function ProfilePage() {
               <span>{user.email}</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#EAB308]" />
-              <span className="text-[11px] text-[#EAB308] font-bold">
+              <Shield className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span className="text-[11px] text-[#F59E0B] font-bold">
                 {user.emailVerified ? "Email verified" : "Email pending verification"}
               </span>
             </div>
@@ -124,8 +124,8 @@ export default function ProfilePage() {
           <div
             className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
               message.type === "success"
-                ? "bg-purple-50 dark:bg-[#7C3AED]/10 border-purple-200 dark:border-[#7C3AED]/30 text-purple-700 dark:text-[#A855F7]"
-                : "bg-yellow-50 dark:bg-[#EAB308]/10 border-yellow-200 dark:border-[#EAB308]/30 text-yellow-700 dark:text-[#EAB308]"
+                ? "bg-orange-50 dark:bg-[#EA580C]/10 border-orange-200 dark:border-[#EA580C]/30 text-orange-700 dark:text-[#F07A50]"
+                : "bg-yellow-50 dark:bg-[#F59E0B]/10 border-yellow-200 dark:border-[#F59E0B]/30 text-yellow-700 dark:text-[#F59E0B]"
             }`}
           >
             {message.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
@@ -136,7 +136,7 @@ export default function ProfilePage() {
         {/* Display Name Box */}
         <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-[#7C3AED]" />
+            <User className="w-4 h-4 text-[#EA580C]" />
             <h2 className="text-sm font-bold">Profile Identity</h2>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -145,12 +145,12 @@ export default function ProfilePage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your display name"
-              className="flex-1 rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#7C3AED]"
+              className="flex-1 rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
             />
             <button
               onClick={handleUpdateProfile}
               disabled={saving}
-              className="px-5 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white rounded-xl font-black text-xs shadow-md shadow-violet-500/20 transition-all active:scale-95 disabled:opacity-50"
+              className="px-5 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white rounded-xl font-black text-xs shadow-md shadow-orange-500/20 transition-all active:scale-95 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Identity"}
             </button>
@@ -161,7 +161,7 @@ export default function ProfilePage() {
         <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#7C3AED]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#EA580C]" />
               <h2 className="text-sm font-bold">Habit Management</h2>
             </div>
             <span className="text-xs font-bold text-slate-500 dark:text-[#9090A0]">
@@ -194,7 +194,7 @@ export default function ProfilePage() {
           <div className="pt-1">
             <Link
               href="/habits"
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white rounded-xl font-bold text-xs shadow-md shadow-violet-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white rounded-xl font-bold text-xs shadow-md shadow-orange-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
             >
               <span>Access & Manage Habit List</span>
               <ArrowRight className="w-4 h-4" />
@@ -206,7 +206,7 @@ export default function ProfilePage() {
         {isEmailUser && (
           <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
             <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-[#EAB308]" />
+              <Key className="w-4 h-4 text-[#F59E0B]" />
               <h2 className="text-sm font-bold">Security Credentials</h2>
             </div>
             <div className="space-y-2.5">
@@ -215,21 +215,21 @@ export default function ProfilePage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Current password"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#7C3AED]"
+                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
               />
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="New password (min 6 characters)"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#7C3AED]"
+                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
               />
               <input
                 type="password"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                 placeholder="Confirm new password"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#7C3AED]"
+                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
               />
               <button
                 onClick={handleChangePassword}

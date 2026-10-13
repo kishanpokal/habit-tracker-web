@@ -47,7 +47,7 @@ export function useHabits() {
       const data = snapshot.docs.map((doc) => ({
         id: doc.id,
         name: doc.data().name || "",
-        color: doc.data().color || "#7C3AED",
+        color: doc.data().color || "#EA580C",
         targetDays: doc.data().targetDays || 7,
         reminderTime: doc.data().reminderTime || null,
         notes: doc.data().notes || "",

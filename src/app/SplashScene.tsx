@@ -11,8 +11,8 @@ const STAGE_COLORS = [
   { primary: "#22d3ee", emissive: "#06b6d4", name: "CYAN_SPARK" },
   { primary: "#10b981", emissive: "#059669", name: "EMERALD_MOMENTUM" },
   { primary: "#f59e0b", emissive: "#d97706", name: "AMBER_CONSISTENCY" },
-  { primary: "#a855f7", emissive: "#7c3aed", name: "VIOLET_MASTERY" },
-  { primary: "#ec4899", emissive: "#db2777", name: "ROSE_LAUNCH" },
+  { primary: "#ea580c", emissive: "#c2410c", name: "COPPER_MASTERY" },
+  { primary: "#f07a50", emissive: "#d9531e", name: "TERRACOTTA_LAUNCH" },
 ];
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -258,9 +258,9 @@ function HyperdriveWarpStarfield({ count, progressRef }: { count: number; progre
 
     const palette = [
       new THREE.Color("#22d3ee"),
-      new THREE.Color("#6366f1"),
-      new THREE.Color("#a855f7"),
-      new THREE.Color("#ec4899"),
+      new THREE.Color("#ea580c"),
+      new THREE.Color("#f59e0b"),
+      new THREE.Color("#f07a50"),
       new THREE.Color("#ffffff"),
       new THREE.Color("#10b981"),
     ];
@@ -534,8 +534,8 @@ function SplashSceneInner({
       {/* Cinematic Studio Lights */}
       <ambientLight intensity={0.3} />
       <pointLight position={[0, 0, 4]} color="#22d3ee" intensity={6} distance={15} />
-      <pointLight position={[5, 4, 3]} color="#ec4899" intensity={5} distance={15} />
-      <pointLight position={[-5, -4, 3]} color="#a855f7" intensity={5} distance={15} />
+      <pointLight position={[5, 4, 3]} color="#f07a50" intensity={5} distance={15} />
+      <pointLight position={[-5, -4, 3]} color="#ea580c" intensity={5} distance={15} />
       <pointLight position={[0, -5, -2]} color="#10b981" intensity={4} distance={12} />
       <pointLight position={[0, 6, 0]} color="#f59e0b" intensity={4} distance={12} />
 

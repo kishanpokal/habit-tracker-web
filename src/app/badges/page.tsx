@@ -75,35 +75,35 @@ const RARITY_CONFIG: Record<
   },
   uncommon: {
     label: "Uncommon",
-    border: "border-[#7C3AED]/40 dark:border-[#7C3AED]/30",
-    bg: "bg-[#7C3AED]/10 dark:bg-[#7C3AED]/15",
-    text: "text-[#7C3AED] dark:text-[#C084FC]",
-    glow: "shadow-xs shadow-[#7C3AED]/15",
-    gradient: "from-stone-600 to-[#6D28D9]",
+    border: "border-emerald-500/40 dark:border-emerald-500/30",
+    bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
+    text: "text-emerald-700 dark:text-emerald-400",
+    glow: "shadow-xs shadow-emerald-500/15",
+    gradient: "from-emerald-700 to-teal-600",
   },
   rare: {
     label: "Rare",
-    border: "border-[#A855F7]/50 dark:border-[#A855F7]/40",
-    bg: "bg-[#A855F7]/10 dark:bg-[#A855F7]/20",
-    text: "text-[#7C3AED] dark:text-[#A855F7]",
-    glow: "shadow-sm shadow-[#7C3AED]/20",
-    gradient: "from-[#7C3AED] to-[#A855F7]",
+    border: "border-orange-500/50 dark:border-orange-500/40",
+    bg: "bg-orange-500/10 dark:bg-orange-500/15",
+    text: "text-orange-700 dark:text-orange-400",
+    glow: "shadow-sm shadow-orange-500/20",
+    gradient: "from-orange-600 to-amber-600",
   },
   epic: {
     label: "Epic",
-    border: "border-[#EAB308]/50 dark:border-[#EAB308]/40",
-    bg: "bg-[#EAB308]/10 dark:bg-[#EAB308]/15",
-    text: "text-[#EAB308] dark:text-[#FACC15]",
-    glow: "shadow-sm shadow-[#EAB308]/25",
-    gradient: "from-[#6D28D9] via-[#7C3AED] to-[#EAB308]",
+    border: "border-amber-500/50 dark:border-amber-500/40",
+    bg: "bg-amber-500/10 dark:bg-amber-500/15",
+    text: "text-amber-700 dark:text-amber-400",
+    glow: "shadow-sm shadow-amber-500/25",
+    gradient: "from-amber-600 via-orange-500 to-yellow-500",
   },
   legendary: {
     label: "Legendary",
-    border: "border-[#EAB308]/80 dark:border-[#EAB308]/70",
-    bg: "bg-[#EAB308]/15 dark:bg-[#EAB308]/20",
-    text: "text-[#EAB308] dark:text-[#FDE047]",
-    glow: "shadow-md shadow-[#EAB308]/30 ring-1 ring-[#EAB308]/40",
-    gradient: "from-[#CA8A04] via-[#EAB308] to-[#FACC15]",
+    border: "border-amber-400/80 dark:border-amber-400/70",
+    bg: "bg-amber-500/15 dark:bg-amber-500/20",
+    text: "text-amber-600 dark:text-amber-300",
+    glow: "shadow-md shadow-amber-500/30 ring-1 ring-amber-400/40",
+    gradient: "from-amber-500 via-orange-500 to-emerald-600",
   },
 };
 
@@ -720,6 +720,158 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     check: (d) => d.totalCompletions >= 150 && d.totalDaysActive >= 30,
     getProgress: (d) => ({ current: Math.min(d.totalCompletions, 150), target: 150, unit: "completions" }),
   },
+
+  // ── EXPANDED LORE & MASTERY ACHIEVEMENTS ──
+  {
+    id: "crucible_survivor",
+    name: "Crucible Survivor",
+    desc: "Forge a 21-day unbroken streak in any single discipline",
+    icon: <Flame className="w-5 h-5" />,
+    category: "Streaks",
+    rarity: "rare",
+    check: (d) => d.bestStreak >= 21,
+    getProgress: (d) => ({ current: Math.min(d.bestStreak, 21), target: 21, unit: "days" }),
+  },
+  {
+    id: "iron_will",
+    name: "Iron Will",
+    desc: "Endure and conquer a 40-day uninterrupted streak",
+    icon: <Shield className="w-5 h-5" />,
+    category: "Streaks",
+    rarity: "epic",
+    check: (d) => d.bestStreak >= 40,
+    getProgress: (d) => ({ current: Math.min(d.bestStreak, 40), target: 40, unit: "days" }),
+  },
+  {
+    id: "monk_mode",
+    name: "Monk Mode",
+    desc: "75 continuous days of sacred, uncompromising execution",
+    icon: <Crown className="w-5 h-5" />,
+    category: "Streaks",
+    rarity: "legendary",
+    check: (d) => d.bestStreak >= 75,
+    getProgress: (d) => ({ current: Math.min(d.bestStreak, 75), target: 75, unit: "days" }),
+  },
+  {
+    id: "stone_carver",
+    name: "Stone Carver",
+    desc: "Record 75 total habit checks stamped into stone",
+    icon: <Target className="w-5 h-5" />,
+    category: "Completions",
+    rarity: "uncommon",
+    check: (d) => d.totalCompletions >= 75,
+    getProgress: (d) => ({ current: Math.min(d.totalCompletions, 75), target: 75, unit: "checks" }),
+  },
+  {
+    id: "unbroken_vow",
+    name: "The Unbroken Vow",
+    desc: "Log 120 verified completions across your habit book",
+    icon: <Medal className="w-5 h-5" />,
+    category: "Completions",
+    rarity: "rare",
+    check: (d) => d.totalCompletions >= 120,
+    getProgress: (d) => ({ current: Math.min(d.totalCompletions, 120), target: 120, unit: "checks" }),
+  },
+  {
+    id: "deep_work_titan",
+    name: "Deep Architect",
+    desc: "350 total completed rituals logged with focus and purpose",
+    icon: <Gem className="w-5 h-5" />,
+    category: "Completions",
+    rarity: "epic",
+    check: (d) => d.totalCompletions >= 350,
+    getProgress: (d) => ({ current: Math.min(d.totalCompletions, 350), target: 350, unit: "checks" }),
+  },
+  {
+    id: "century_titan",
+    name: "Titan of Five Hundred",
+    desc: "500 verified habit completions — true generational momentum",
+    icon: <Crown className="w-5 h-5" />,
+    category: "Completions",
+    rarity: "legendary",
+    check: (d) => d.totalCompletions >= 500,
+    getProgress: (d) => ({ current: Math.min(d.totalCompletions, 500), target: 500, unit: "checks" }),
+  },
+  {
+    id: "spartan_standard",
+    name: "Spartan Standard",
+    desc: "Complete every single daily habit across 25 perfect days",
+    icon: <Shield className="w-5 h-5" />,
+    category: "Perfection",
+    rarity: "rare",
+    check: (d) => d.totalPerfectDays >= 25,
+    getProgress: (d) => ({ current: Math.min(d.totalPerfectDays, 25), target: 25, unit: "days" }),
+  },
+  {
+    id: "flawless_fortnight",
+    name: "Flawless Fortnight",
+    desc: "Sustain an unbroken 14-day run of 100% perfect days",
+    icon: <Sparkles className="w-5 h-5" />,
+    category: "Perfection",
+    rarity: "epic",
+    check: (d) => d.bestPerfectStreak >= 14,
+    getProgress: (d) => ({ current: Math.min(d.bestPerfectStreak, 14), target: 14, unit: "days" }),
+  },
+  {
+    id: "stoic_discipline",
+    name: "Stoic Equanimity",
+    desc: "40 total perfect days logged — undisturbed by chaos",
+    icon: <Star className="w-5 h-5" />,
+    category: "Perfection",
+    rarity: "epic",
+    check: (d) => d.totalPerfectDays >= 40,
+    getProgress: (d) => ({ current: Math.min(d.totalPerfectDays, 40), target: 40, unit: "days" }),
+  },
+  {
+    id: "dawn_raider",
+    name: "Dawn Raider",
+    desc: "Execute 35 habit completions before midday arrives",
+    icon: <Sun className="w-5 h-5" />,
+    category: "Activity",
+    rarity: "rare",
+    check: (d) => d.morningCompletions >= 35,
+    getProgress: (d) => ({ current: Math.min(d.morningCompletions, 35), target: 35, unit: "checks" }),
+  },
+  {
+    id: "alchemist_touch",
+    name: "Alchemist's Crucible",
+    desc: "Show up and act across 120 distinct calendar days",
+    icon: <Gem className="w-5 h-5" />,
+    category: "Activity",
+    rarity: "epic",
+    check: (d) => d.totalDaysActive >= 120,
+    getProgress: (d) => ({ current: Math.min(d.totalDaysActive, 120), target: 120, unit: "days" }),
+  },
+  {
+    id: "immovable_object",
+    name: "Immovable Object",
+    desc: "Demonstrate unshakable presence over 250 active calendar days",
+    icon: <Crown className="w-5 h-5" />,
+    category: "Activity",
+    rarity: "legendary",
+    check: (d) => d.totalDaysActive >= 250,
+    getProgress: (d) => ({ current: Math.min(d.totalDaysActive, 250), target: 250, unit: "days" }),
+  },
+  {
+    id: "polymath_mind",
+    name: "Polymath's Spectrum",
+    desc: "Cultivate balance by tracking habits across 5+ unique categories",
+    icon: <Brain className="w-5 h-5" />,
+    category: "Collection",
+    rarity: "rare",
+    check: (d) => d.categoriesUsed >= 5,
+    getProgress: (d) => ({ current: Math.min(d.categoriesUsed, 5), target: 5, unit: "categories" }),
+  },
+  {
+    id: "apex_ascendant",
+    name: "Apex Ascendant",
+    desc: "Mastery supreme: 400 total completions and a 45-day personal best streak",
+    icon: <Trophy className="w-5 h-5" />,
+    category: "Special",
+    rarity: "legendary",
+    check: (d) => d.totalCompletions >= 400 && d.bestStreak >= 45,
+    getProgress: (d) => ({ current: Math.min(d.totalCompletions, 400), target: 400, unit: "checks" }),
+  },
 ];
 
 const CATEGORIES = ["All", "Streaks", "Completions", "Collection", "Perfection", "Activity", "Special"] as const;
@@ -945,7 +1097,7 @@ export default function BadgesPage() {
   if (!user || loading) {
     return (
       <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-violet-500/20 border-t-[#7C3AED] rounded-full animate-spin" />
+        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
       </div>
     );
   }
@@ -953,15 +1105,15 @@ export default function BadgesPage() {
   const completionRatio = Math.round((earnedAll.length / BADGE_DEFINITIONS.length) * 100);
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 selection:bg-violet-500/25">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 selection:bg-orange-500/25">
       <TopNav />
 
       <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
 
         {/* ━━━━━ TROPHY SHOWCASE BANNER ━━━━━ */}
-        <div className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#EAB308] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-violet-500/25">
+        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-orange-600/25">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#EAB308]/20 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F59E0B]/20 rounded-full blur-2xl pointer-events-none" />
 
           <div className="relative z-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
@@ -970,7 +1122,7 @@ export default function BadgesPage() {
                   <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
                     <Trophy className="w-5 h-5 text-white" />
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-black font-heading tracking-tight">Achievements Gallery</h1>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Achievements Gallery</h1>
                 </div>
                 <p className="text-white/90 text-xs sm:text-sm font-medium">
                   {earnedAll.length} of {BADGE_DEFINITIONS.length} milestones unlocked across 5 rarity tiers.
@@ -984,7 +1136,7 @@ export default function BadgesPage() {
                   return (
                     <span
                       key={r}
-                      className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/25 backdrop-blur-md border border-white/10"
+                      className="px-2.5 py-1 rounded-lg text-eyebrow bg-black/25 backdrop-blur-md border border-white/10"
                     >
                       {r.slice(0, 3)}: {count}
                     </span>
@@ -1003,9 +1155,9 @@ export default function BadgesPage() {
                   <div className="absolute inset-0 bg-white/40 animate-shimmer" />
                 </div>
               </div>
-              <div className="flex items-center justify-between text-[11px] font-bold text-white/90">
+              <div className="flex items-center justify-between text-xs font-bold text-white/90">
                 <span>Total Level Progression</span>
-                <span>{completionRatio}% Complete</span>
+                <span className="font-numeric">{completionRatio}% Complete</span>
               </div>
             </div>
           </div>
@@ -1013,14 +1165,14 @@ export default function BadgesPage() {
 
         {/* ━━━━━ NEXT BADGE SPOTLIGHT ━━━━━ */}
         {nextClosestBadge && (
-          <div className="bg-white dark:bg-[#121218] border border-[#7C3AED]/30 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#121218] border border-[#EA580C]/30 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${RARITY_CONFIG[nextClosestBadge.rarity].gradient} flex items-center justify-center text-white flex-shrink-0 shadow-sm`}>
                 {nextClosestBadge.icon}
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-violet-500/10 text-[#7C3AED] dark:text-[#EAB308]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B]">
                     Next to unlock
                   </span>
                   <span className="text-[10px] font-bold text-stone-400 capitalize">{nextClosestBadge.rarity} tier</span>
@@ -1040,10 +1192,10 @@ export default function BadgesPage() {
                 <div className="w-full sm:w-48 space-y-1.5 flex-shrink-0">
                   <div className="flex justify-between text-[11px] font-bold text-stone-500 dark:text-[#9090A0]">
                     <span>{p.current} / {p.target} {p.unit}</span>
-                    <span className="text-[#7C3AED] dark:text-[#EAB308] font-black">{pct}%</span>
+                    <span className="text-[#EA580C] dark:text-[#F59E0B] font-black">{pct}%</span>
                   </div>
                   <div className="h-2 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#7C3AED] to-[#EAB308] rounded-full transition-all" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-gradient-to-r from-[#EA580C] to-[#10B981] rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -1054,12 +1206,12 @@ export default function BadgesPage() {
         {/* ━━━━━ SUMMARY METRICS ━━━━━ */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
           {[
-            { label: "Active Habits", value: badgeData.totalHabits, color: "text-[#7C3AED] dark:text-[#EAB308]" },
-            { label: "Check-ins", value: badgeData.totalCompletions, color: "text-[#EAB308]" },
-            { label: "Best Streak", value: `${badgeData.bestStreak}d`, color: "text-[#A855F7]" },
-            { label: "Perfect Days", value: badgeData.totalPerfectDays, color: "text-[#FACC15]" },
-            { label: "Days Active", value: badgeData.totalDaysActive, color: "text-[#7C3AED]" },
-            { label: "Categories", value: badgeData.categoriesUsed, color: "text-[#C084FC]" },
+            { label: "Active Habits", value: badgeData.totalHabits, color: "text-[#EA580C] dark:text-[#F59E0B]" },
+            { label: "Check-ins", value: badgeData.totalCompletions, color: "text-[#F59E0B]" },
+            { label: "Best Streak", value: `${badgeData.bestStreak}d`, color: "text-[#10B981]" },
+            { label: "Perfect Days", value: badgeData.totalPerfectDays, color: "text-[#F59E0B]" },
+            { label: "Days Active", value: badgeData.totalDaysActive, color: "text-[#EA580C]" },
+            { label: "Categories", value: badgeData.categoriesUsed, color: "text-[#10B981]" },
           ].map((s) => (
             <div
               key={s.label}
@@ -1082,7 +1234,7 @@ export default function BadgesPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   selectedCategory === cat
-                    ? "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-xs"
+                    ? "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-xs"
                     : "bg-white dark:bg-[#121218] text-stone-600 dark:text-[#9090A0] border border-stone-200/80 dark:border-[#272732] hover:bg-stone-50 dark:hover:bg-[#1A1A22]"
                 }`}
               >
@@ -1099,7 +1251,7 @@ export default function BadgesPage() {
         {earnedFiltered.length > 0 && (
           <div className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#EAB308]" />
+              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
               <span>Unlocked Milestones ({earnedFiltered.length})</span>
             </h2>
 
@@ -1123,7 +1275,7 @@ export default function BadgesPage() {
                       {badge.desc}
                     </p>
 
-                    <div className="mt-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EAB308]/10 text-[#EAB308] dark:text-[#FACC15] text-[10px] font-bold">
+                    <div className="mt-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F59E0B]/10 text-[#EA580C] dark:text-[#F59E0B] text-[10px] font-bold">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Unlocked</span>
                     </div>
@@ -1167,7 +1319,7 @@ export default function BadgesPage() {
                     <div className="w-full mt-auto space-y-1">
                       <div className="h-1.5 w-full bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#7C3AED] to-[#EAB308] rounded-full transition-all"
+                          className="h-full bg-gradient-to-r from-[#EA580C] to-[#10B981] rounded-full transition-all"
                           style={{ width: `${percent}%` }}
                         />
                       </div>
@@ -1230,10 +1382,10 @@ export default function BadgesPage() {
                     <span>{p.current} / {p.target} {p.unit}</span>
                   </div>
                   <div className="h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${isEarned ? 'bg-[#EAB308]' : 'bg-gradient-to-r from-[#7C3AED] to-[#EAB308]'}`} style={{ width: `${pct}%` }} />
+                    <div className={`h-full rounded-full transition-all ${isEarned ? 'bg-[#F59E0B]' : 'bg-gradient-to-r from-[#EA580C] to-[#10B981]'}`} style={{ width: `${pct}%` }} />
                   </div>
                   <div className="text-center">
-                    <span className={`text-[11px] font-bold ${isEarned ? 'text-[#EAB308] dark:text-[#FACC15]' : 'text-stone-400'}`}>
+                    <span className={`text-[11px] font-bold ${isEarned ? 'text-[#EA580C] dark:text-[#F59E0B]' : 'text-stone-400'}`}>
                       {isEarned ? "✓ Badge Earned and Validated" : `${100 - pct}% remaining to unlock`}
                     </span>
                   </div>
@@ -1243,7 +1395,7 @@ export default function BadgesPage() {
 
             <button
               onClick={() => setSelectedBadge(null)}
-              className="w-full py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-md shadow-violet-500/20"
+              className="w-full py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-md shadow-orange-600/20"
             >
               Close
             </button>

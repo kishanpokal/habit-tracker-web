@@ -59,13 +59,13 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
           className="bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto"
         >
           {/* Header */}
-          <div className="p-5 sm:p-6 bg-gradient-to-r from-violet-600/10 via-amber-500/10 to-violet-600/5 border-b border-stone-200/80 dark:border-[#272732] flex items-start justify-between gap-4">
+          <div className="p-5 sm:p-6 bg-gradient-to-r from-orange-600/10 via-amber-500/10 to-orange-600/5 border-b border-stone-200/80 dark:border-[#272732] flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#EAB308] flex items-center justify-center text-white shadow-md shadow-violet-500/20 flex-shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#F59E0B] flex items-center justify-center text-white shadow-md shadow-orange-500/20 flex-shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#EAB308]">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#EA580C] dark:text-[#F59E0B]">
                   Zero Jargon • Beginner Friendly
                 </span>
                 <h2 className="text-lg sm:text-xl font-black font-heading text-stone-900 dark:text-white">
@@ -103,7 +103,7 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
                   }}
                   className={`flex items-center gap-2 pb-3 px-2 text-xs font-bold border-b-2 transition-all ${
                     active
-                      ? "border-[#7C3AED] text-[#7C3AED] dark:text-white"
+                      ? "border-[#EA580C] text-[#EA580C] dark:text-white"
                       : "border-transparent text-stone-400 dark:text-[#9090A0] hover:text-stone-700 dark:hover:text-stone-200"
                   }`}
                 >
@@ -128,7 +128,7 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
 
                 <div className="grid gap-3">
                   <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] flex items-start gap-3.5">
-                    <div className="w-7 h-7 rounded-xl bg-violet-500/15 text-[#7C3AED] flex items-center justify-center font-black text-xs flex-shrink-0">
+                    <div className="w-7 h-7 rounded-xl bg-orange-500/15 text-[#EA580C] flex items-center justify-center font-black text-xs flex-shrink-0">
                       1
                     </div>
                     <div>
@@ -142,7 +142,7 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
                   </div>
 
                   <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] flex items-start gap-3.5">
-                    <div className="w-7 h-7 rounded-xl bg-amber-500/15 text-[#EAB308] flex items-center justify-center font-black text-xs flex-shrink-0">
+                    <div className="w-7 h-7 rounded-xl bg-amber-500/15 text-[#F59E0B] flex items-center justify-center font-black text-xs flex-shrink-0">
                       2
                     </div>
                     <div>
@@ -176,9 +176,9 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
                       onClose();
                       onOpenWizard();
                     }}
-                    className="w-full py-3 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-violet-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2"
                   >
-                    <Zap className="w-4 h-4 text-[#EAB308]" />
+                    <Zap className="w-4 h-4 text-[#F59E0B]" />
                     <span>Try It Right Now (1-Minute Quickstart Wizard)</span>
                   </button>
                 </div>
@@ -232,8 +232,8 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
             {/* TAB 3: SHARE WITH A FRIEND */}
             {activeTab === "share" && (
               <div className="space-y-4">
-                <div className="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-xs text-stone-700 dark:text-stone-300">
-                  <span className="font-bold text-[#7C3AED] dark:text-[#C084FC]">
+                <div className="p-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-xs text-stone-700 dark:text-stone-300">
+                  <span className="font-bold text-[#EA580C] dark:text-[#F59E0B]">
                     Share this with your friend right now!
                   </span>{" "}
                   It explains everything in plain English with zero confusion:
@@ -248,7 +248,7 @@ You DO NOT need to be positive 24/7, and you don't need complicated rituals. If 
                   className={`w-full py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-md flex items-center justify-center gap-2 ${
                     copied
                       ? "bg-emerald-600 text-white"
-                      : "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white hover:opacity-95 shadow-violet-500/25"
+                      : "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white hover:opacity-95 shadow-orange-500/25"
                   }`}
                 >
                   {copied ? (

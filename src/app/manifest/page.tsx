@@ -133,11 +133,11 @@ const VISION_PRESET_IMAGES = [
 ];
 
 const CATEGORY_COLORS: Record<string, { label: string; gradient: string; tag: string }> = {
-  confidence: { label: "Confidence", gradient: "from-[#7C3AED] to-[#A855F7]", tag: "bg-violet-500/15 text-violet-600 dark:text-violet-300" },
+  confidence: { label: "Confidence", gradient: "from-[#EA580C] to-[#C2410C]", tag: "bg-orange-500/15 text-orange-600 dark:text-orange-300" },
   wealth: { label: "Abundance", gradient: "from-[#EAB308] to-[#CA8A04]", tag: "bg-amber-500/15 text-amber-600 dark:text-amber-300" },
   vitality: { label: "Vitality", gradient: "from-emerald-500 to-teal-600", tag: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" },
   peace: { label: "Peace & Flow", gradient: "from-blue-500 to-indigo-600", tag: "bg-blue-500/15 text-blue-600 dark:text-blue-300" },
-  mastery: { label: "Mastery", gradient: "from-[#CA8A04] to-[#7C3AED]", tag: "bg-purple-500/15 text-purple-600 dark:text-purple-300" },
+  mastery: { label: "Mastery", gradient: "from-[#F59E0B] to-[#CA8A04]", tag: "bg-amber-500/15 text-amber-600 dark:text-amber-300" },
   lifestyle: { label: "Lifestyle", gradient: "from-pink-500 to-rose-600", tag: "bg-rose-500/15 text-rose-600 dark:text-rose-300" },
   relationships: { label: "Connection", gradient: "from-fuchsia-500 to-pink-500", tag: "bg-pink-500/15 text-pink-600 dark:text-pink-300" },
 };
@@ -863,7 +863,7 @@ service cloud.firestore {
   if (!user || loading) {
     return (
       <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-violet-500/20 border-t-[#7C3AED] rounded-full animate-spin" />
+        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
       </div>
     );
   }
@@ -872,7 +872,7 @@ service cloud.firestore {
   const totalToday369Reps = (today369.morning || 0) + (today369.afternoon || 0) + (today369.evening || 0);
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-violet-500/20">
+    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-[#EA580C]/25">
       <TopNav />
 
       <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
@@ -909,7 +909,7 @@ service cloud.firestore {
         )}
 
         {/* ━━━━━ HERO / BANNER ━━━━━ */}
-        <div className="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#EAB308] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl shadow-violet-500/20">
+        <div className="bg-gradient-to-br from-[#EA580C] via-[#C2410C] to-[#CA8A04] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl shadow-orange-500/20">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-10 -left-10 w-60 h-60 bg-[#EAB308]/20 rounded-full blur-2xl pointer-events-none" />
 
@@ -935,7 +935,7 @@ service cloud.firestore {
                   }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-stone-900 font-black text-xs hover:bg-stone-100 shadow-lg shadow-black/10 transition-all active:scale-95 cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 text-[#7C3AED]" />
+                  <Zap className="w-4 h-4 text-[#EA580C]" />
                   <span>Start in 60s (Beginner Wizard)</span>
                 </button>
 
@@ -999,7 +999,7 @@ service cloud.firestore {
                 }}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all whitespace-nowrap shadow-xs ${
                   isActive
-                    ? "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-violet-500/25"
+                    ? "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-orange-500/25"
                     : "bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] text-stone-600 dark:text-[#9090A0] hover:text-stone-900 dark:hover:text-white"
                 }`}
               >
@@ -1021,9 +1021,9 @@ service cloud.firestore {
         {activeTab === "affirmations" && (
           <div className="space-y-5">
             {/* Friendly 1-Sentence Explainer */}
-            <div className="bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-amber-500/10 border border-violet-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-amber-500/10 border border-orange-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-start sm:items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#7C3AED]/20 text-[#7C3AED] flex items-center justify-center flex-shrink-0 font-bold text-sm">
+                <div className="w-8 h-8 rounded-xl bg-[#EA580C]/20 text-[#EA580C] flex items-center justify-center flex-shrink-0 font-bold text-sm">
                   🗣️
                 </div>
                 <div>
@@ -1037,7 +1037,7 @@ service cloud.firestore {
               </div>
               <button
                 onClick={() => setShowGuideModal(true)}
-                className="text-xs font-bold text-[#7C3AED] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
+                className="text-xs font-bold text-[#EA580C] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
               >
                 Why this works ➔
               </button>
@@ -1062,7 +1062,7 @@ service cloud.firestore {
 
               <button
                 onClick={() => setShowAddAffirmation(!showAddAffirmation)}
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Affirmation</span>
@@ -1091,9 +1091,9 @@ service cloud.firestore {
                           setNewAffText(p.text);
                           setNewAffCat(p.category);
                         }}
-                        className="text-left text-xs p-2.5 rounded-xl border border-stone-200/80 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] hover:border-[#7C3AED] transition-colors flex-shrink-0 max-w-[240px]"
+                        className="text-left text-xs p-2.5 rounded-xl border border-stone-200/80 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] hover:border-[#EA580C] transition-colors flex-shrink-0 max-w-[240px]"
                       >
-                        <span className="text-[10px] font-bold text-[#7C3AED] uppercase block mb-1">{p.category}</span>
+                        <span className="text-[10px] font-bold text-[#EA580C] uppercase block mb-1">{p.category}</span>
                         <p className="line-clamp-2 text-stone-700 dark:text-stone-300">&ldquo;{p.text}&rdquo;</p>
                       </button>
                     ))}
@@ -1109,7 +1109,7 @@ service cloud.firestore {
                       value={newAffText}
                       onChange={(e) => setNewAffText(e.target.value)}
                       placeholder="e.g., I effortlessly sustain extraordinary focus and clarity in all my endeavors."
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-medium outline-none focus:border-[#7C3AED] resize-none min-h-[70px] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-medium outline-none focus:border-[#EA580C] resize-none min-h-[70px] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
@@ -1134,7 +1134,7 @@ service cloud.firestore {
                     <div className="flex items-end gap-2">
                       <button
                         onClick={handleAddAffirmation}
-                        className="flex-1 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
+                        className="flex-1 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
                       >
                         Save Affirmation
                       </button>
@@ -1161,7 +1161,7 @@ service cloud.firestore {
                       className={`relative bg-white dark:bg-[#121218] rounded-2xl border p-5 shadow-xs flex flex-col justify-between transition-all ${
                         practicedToday
                           ? "border-[#EAB308]/60 ring-1 ring-[#EAB308]/30 dark:border-[#EAB308]/40"
-                          : "border-stone-200/80 dark:border-[#272732] hover:border-[#7C3AED]/40"
+                          : "border-stone-200/80 dark:border-[#272732] hover:border-[#EA580C]/40"
                       }`}
                     >
                       <div className="space-y-3">
@@ -1197,7 +1197,7 @@ service cloud.firestore {
                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${
                             practicedToday
                               ? "bg-amber-500/15 text-[#EAB308] border border-[#EAB308]/30 hover:bg-amber-500/25"
-                              : "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-xs hover:opacity-95"
+                              : "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-xs hover:opacity-95"
                           }`}
                         >
                           {practicedToday ? (
@@ -1227,7 +1227,7 @@ service cloud.firestore {
                 </p>
                 <button
                   onClick={() => setShowAddAffirmation(true)}
-                  className="mt-4 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold"
+                  className="mt-4 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold"
                 >
                   Load or Write Affirmation
                 </button>
@@ -1240,7 +1240,7 @@ service cloud.firestore {
         {activeTab === "scripting" && (
           <div className="space-y-5">
             {/* Friendly 1-Sentence Explainer */}
-            <div className="bg-gradient-to-r from-amber-500/10 via-purple-500/5 to-violet-500/10 border border-amber-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-orange-500/10 border border-amber-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-start sm:items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[#EAB308]/20 text-[#EAB308] flex items-center justify-center flex-shrink-0 font-bold text-sm">
                   ✍️
@@ -1256,7 +1256,7 @@ service cloud.firestore {
               </div>
               <button
                 onClick={() => setShowGuideModal(true)}
-                className="text-xs font-bold text-[#7C3AED] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
+                className="text-xs font-bold text-[#EA580C] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
               >
                 Why this works ➔
               </button>
@@ -1272,7 +1272,7 @@ service cloud.firestore {
 
               <button
                 onClick={() => setShowAddScript(!showAddScript)}
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Script</span>
@@ -1291,7 +1291,7 @@ service cloud.firestore {
 
                 <div className="bg-stone-50 dark:bg-[#1A1A22] p-3 rounded-xl border border-stone-200/80 dark:border-[#272732]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[10px] font-bold text-[#7C3AED] uppercase tracking-wider">Need an idea? Try this prompt:</span>
+                    <span className="text-[10px] font-bold text-[#EA580C] uppercase tracking-wider">Need an idea? Try this prompt:</span>
                     <button
                       type="button"
                       onClick={() => setSelectedScriptPrompt((prev) => (prev + 1) % SCRIPTING_PROMPTS.length)}
@@ -1315,7 +1315,7 @@ service cloud.firestore {
                         value={newScriptTitle}
                         onChange={(e) => setNewScriptTitle(e.target.value)}
                         placeholder="e.g., The Day I Finally Reached My Fitness Goal"
-                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm font-bold outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                       />
                     </div>
 
@@ -1327,7 +1327,7 @@ service cloud.firestore {
                         value={newScriptDateAnchor}
                         onChange={(e) => setNewScriptDateAnchor(e.target.value)}
                         placeholder="e.g., December 31, 2026"
-                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                       />
                     </div>
                   </div>
@@ -1340,7 +1340,7 @@ service cloud.firestore {
                       value={newScriptSensory}
                       onChange={(e) => setNewScriptSensory(e.target.value)}
                       placeholder="e.g., Deeply Peaceful, Victorious, Grounded, and Grateful"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
@@ -1353,14 +1353,14 @@ service cloud.firestore {
                       onChange={(e) => setNewScriptContent(e.target.value)}
                       rows={6}
                       placeholder="I am sitting at my desk watching the morning sunlight filter through the window. It is done. The discipline we built over the last few months paid compounding dividends. I feel so light and relieved..."
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-medium outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-medium outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
                   <div className="flex gap-2 pt-2">
                     <button
                       onClick={handleAddScript}
-                      className="flex-1 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
+                      className="flex-1 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
                     >
                       Seal Future Memory
                     </button>
@@ -1418,7 +1418,7 @@ service cloud.firestore {
                   </p>
                   <button
                     onClick={() => setShowAddScript(true)}
-                    className="mt-4 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold"
+                    className="mt-4 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold"
                   >
                     Write Your First Script
                   </button>
@@ -1432,7 +1432,7 @@ service cloud.firestore {
         {activeTab === "vision" && (
           <div className="space-y-5">
             {/* Friendly 1-Sentence Explainer */}
-            <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-violet-500/10 border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-orange-500/10 border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-start sm:items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-sm">
                   🖼️
@@ -1464,7 +1464,7 @@ service cloud.firestore {
 
               <button
                 onClick={() => setShowAddVision(!showAddVision)}
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-xs hover:opacity-95 transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Vision Card</span>
@@ -1491,7 +1491,7 @@ service cloud.firestore {
                         value={newVisionTitle}
                         onChange={(e) => setNewVisionTitle(e.target.value)}
                         placeholder="e.g., Sovereign Remote Lifestyle"
-                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm font-bold outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                        className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                       />
                     </div>
 
@@ -1521,7 +1521,7 @@ service cloud.firestore {
                       value={newVisionDesc}
                       onChange={(e) => setNewVisionDesc(e.target.value)}
                       placeholder="e.g., Owning 100% of my time, generating high impact effortlessly"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
@@ -1536,7 +1536,7 @@ service cloud.firestore {
                           type="button"
                           onClick={() => setNewVisionImage(img.url)}
                           className={`relative h-16 rounded-xl overflow-hidden border-2 transition-all ${
-                            newVisionImage === img.url ? "border-[#7C3AED] ring-2 ring-[#7C3AED]/30 scale-95" : "border-transparent opacity-75 hover:opacity-100"
+                            newVisionImage === img.url ? "border-[#EA580C] ring-2 ring-[#EA580C]/30 scale-95" : "border-transparent opacity-75 hover:opacity-100"
                           }`}
                         >
                           <img src={img.url} alt={img.label} className="w-full h-full object-cover" />
@@ -1559,14 +1559,14 @@ service cloud.firestore {
                       value={newVisionHabit}
                       onChange={(e) => setNewVisionHabit(e.target.value)}
                       placeholder="e.g., 90m Deep Work Block before noon"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
                   <div className="flex gap-2 pt-2">
                     <button
                       onClick={handleAddVision}
-                      className="flex-1 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
+                      className="flex-1 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all"
                     >
                       Anchor to Vision Board
                     </button>
@@ -1651,7 +1651,7 @@ service cloud.firestore {
                 </p>
                 <button
                   onClick={() => setShowAddVision(true)}
-                  className="mt-4 px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold"
+                  className="mt-4 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold"
                 >
                   Create Vision Card
                 </button>
@@ -1716,7 +1716,7 @@ service cloud.firestore {
                       value={gratitude1}
                       onChange={(e) => setGratitude1(e.target.value)}
                       placeholder="e.g., Deep uninterrupted sleep and delicious morning coffee"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
@@ -1728,7 +1728,7 @@ service cloud.firestore {
                       value={gratitude2}
                       onChange={(e) => setGratitude2(e.target.value)}
                       placeholder="e.g., A friend who checked in or a trusted mentor"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
@@ -1740,13 +1740,13 @@ service cloud.firestore {
                       value={gratitude3}
                       onChange={(e) => setGratitude3(e.target.value)}
                       placeholder="e.g., Grateful in advance for reaching my consistency milestone this month"
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                     />
                   </div>
 
                   <button
                     onClick={handleSaveGratitude}
-                    className="w-full py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all mt-2"
+                    className="w-full py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-xs transition-all mt-2"
                   >
                     Anchor Daily Gratitudes
                   </button>
@@ -1757,10 +1757,10 @@ service cloud.firestore {
               <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#7C3AED]" />
+                    <Sparkles className="w-4 h-4 text-[#EA580C]" />
                     <h3 className="text-sm font-bold font-heading text-stone-900 dark:text-white">Synchronicity & Evidence Log</h3>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-[#7C3AED] dark:text-[#C084FC]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/15 text-[#EA580C] dark:text-[#F59E0B]">
                     {stats.totalProofs} Proofs Logged
                   </span>
                 </div>
@@ -1775,7 +1775,7 @@ service cloud.firestore {
                       onChange={(e) => setEvidenceNote(e.target.value)}
                       placeholder="e.g., A client messaged out of nowhere right after I wrote my financial intention!"
                       rows={3}
-                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200 resize-none"
+                      className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200 resize-none"
                     />
                   </div>
 
@@ -1820,7 +1820,7 @@ service cloud.firestore {
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                             entry.type === "gratitude"
                               ? "bg-amber-500/15 text-[#EAB308]"
-                              : "bg-violet-500/15 text-[#7C3AED] dark:text-[#C084FC]"
+                              : "bg-orange-500/15 text-[#EA580C] dark:text-[#F59E0B]"
                           }`}
                         >
                           {entry.type === "gratitude" ? "🙏 Daily Gratitude" : `✨ ${entry.evidenceCategory || "Proof"}`}
@@ -1865,7 +1865,7 @@ service cloud.firestore {
         {activeTab === "369" && (
           <div className="space-y-6">
             {/* Friendly 1-Sentence Explainer */}
-            <div className="bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-purple-500/10 border border-amber-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-start sm:items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[#EAB308]/20 text-[#EAB308] flex items-center justify-center flex-shrink-0 font-bold text-sm">
                   ⚡
@@ -1881,7 +1881,7 @@ service cloud.firestore {
               </div>
               <button
                 onClick={() => setShowGuideModal(true)}
-                className="text-xs font-bold text-[#7C3AED] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
+                className="text-xs font-bold text-[#EA580C] dark:text-[#FACC15] hover:underline whitespace-nowrap self-end sm:self-center cursor-pointer"
               >
                 Why this works ➔
               </button>
@@ -1906,7 +1906,7 @@ service cloud.firestore {
                       setTemp369Intention(threeSixNine.intention);
                       setEditing369Intention(!editing369Intention);
                     }}
-                    className="text-xs font-bold text-[#7C3AED] dark:text-[#EAB308] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#EA580C] dark:text-[#EAB308] hover:underline cursor-pointer"
                   >
                     {editing369Intention ? "Close" : "Edit Goal"}
                   </button>
@@ -1919,18 +1919,18 @@ service cloud.firestore {
                     value={temp369Intention}
                     onChange={(e) => setTemp369Intention(e.target.value)}
                     rows={2}
-                    className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-bold outline-none focus:border-[#7C3AED] text-stone-800 dark:text-stone-200"
+                    className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
                   />
                   <button
                     onClick={handleSave369Intention}
-                    className="px-4 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold cursor-pointer"
                   >
                     Save Goal
                   </button>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-gradient-to-r from-violet-500/10 via-amber-500/10 to-violet-500/5 border border-violet-500/20 text-center">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#EAB308] block mb-1">
+                <div className="p-4 rounded-xl bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-orange-500/5 border border-orange-500/20 text-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#EA580C] dark:text-[#EAB308] block mb-1">
                     Your Current Goal / Dream
                   </span>
                   <p className="text-base sm:text-lg font-bold text-stone-900 dark:text-white leading-relaxed">
@@ -1943,11 +1943,11 @@ service cloud.firestore {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-bold text-stone-500 dark:text-[#9090A0]">
                   <span>Today&apos;s Repetitions</span>
-                  <span className="text-[#7C3AED] dark:text-[#EAB308] font-black">{totalToday369Reps} / 18</span>
+                  <span className="text-[#EA580C] dark:text-[#EAB308] font-black">{totalToday369Reps} / 18</span>
                 </div>
                 <div className="h-2.5 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#7C3AED] to-[#EAB308] transition-all duration-500 rounded-full"
+                    className="h-full bg-gradient-to-r from-[#EA580C] to-[#F59E0B] transition-all duration-500 rounded-full"
                     style={{ width: `${Math.min((totalToday369Reps / 18) * 100, 100)}%` }}
                   />
                 </div>
@@ -2008,18 +2008,18 @@ service cloud.firestore {
               {/* Afternoon (6x) */}
               <div
                 className={`bg-white dark:bg-[#121218] rounded-2xl border p-5 shadow-xs flex flex-col justify-between transition-all ${
-                  today369.afternoon >= 6 ? "border-violet-500/50 bg-violet-500/5" : "border-stone-200/80 dark:border-[#272732]"
+                  today369.afternoon >= 6 ? "border-orange-500/50 bg-orange-500/5" : "border-stone-200/80 dark:border-[#272732]"
                 }`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <CloudSun className="w-4 h-4 text-[#7C3AED]" />
+                      <CloudSun className="w-4 h-4 text-[#EA580C]" />
                       <span className="text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200">
                         2. Midday Reset
                       </span>
                     </div>
-                    <span className="text-xs font-black text-[#7C3AED]">{today369.afternoon || 0} / 6</span>
+                    <span className="text-xs font-black text-[#EA580C]">{today369.afternoon || 0} / 6</span>
                   </div>
 
                   <p className="text-[11px] text-stone-400 dark:text-[#9090A0]">
@@ -2032,7 +2032,7 @@ service cloud.firestore {
                         key={num}
                         className={`h-8 rounded-lg flex items-center justify-center font-bold text-xs transition-all ${
                           (today369.afternoon || 0) >= num
-                            ? "bg-[#7C3AED] text-white shadow-xs"
+                            ? "bg-[#EA580C] text-white shadow-xs"
                             : "bg-stone-100 dark:bg-[#1A1A22] text-stone-400"
                         }`}
                       >
@@ -2046,7 +2046,7 @@ service cloud.firestore {
                   onClick={() => handleUpdate369Log("afternoon", 6)}
                   className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     today369.afternoon >= 6
-                      ? "bg-violet-500/15 text-[#7C3AED] border border-violet-500/30"
+                      ? "bg-orange-500/15 text-[#EA580C] border border-orange-500/30"
                       : "bg-stone-900 dark:bg-white text-white dark:text-stone-900"
                   }`}
                 >
@@ -2155,7 +2155,7 @@ service cloud.firestore {
                   setActiveImmerseCard(null);
                   addToast("success", "Sensory anchor integrated!");
                 }}
-                className="px-6 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#EAB308] text-white rounded-xl text-xs font-bold shadow-lg shadow-violet-500/30"
+                className="px-6 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#F59E0B] text-white rounded-xl text-xs font-bold shadow-lg shadow-orange-500/30"
               >
                 Complete Visual Meditation
               </button>
@@ -2189,7 +2189,7 @@ service cloud.firestore {
 
               <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
                 By default, your Firebase Firestore rules only whitelist `/habits`, `/goals`, and `/journal`. 
-                Adding the recursive wildcard <code className="text-[#7C3AED] dark:text-[#C084FC] font-bold">match /{`{allPaths=**}`}</code> allows all current and future subcollections for each authenticated user.
+                Adding the recursive wildcard <code className="text-[#EA580C] dark:text-[#F59E0B] font-bold">match /{`{allPaths=**}`}</code> allows all current and future subcollections for each authenticated user.
               </p>
 
               <div className="relative rounded-2xl bg-stone-950 p-4 font-mono text-[11px] text-stone-200 overflow-x-auto">
@@ -2219,14 +2219,14 @@ service cloud.firestore {
                 <ol className="list-decimal list-inside space-y-1 pl-1">
                   <li>Open <strong className="text-stone-800 dark:text-stone-200">Firebase Console</strong> &rarr; Your Project &rarr; <strong className="text-stone-800 dark:text-stone-200">Firestore Database</strong>.</li>
                   <li>Click the <strong className="text-stone-800 dark:text-stone-200">Rules</strong> tab at the top.</li>
-                  <li>Replace with the snippet above and click <strong className="text-[#7C3AED] dark:text-[#EAB308]">Publish</strong>.</li>
+                  <li>Replace with the snippet above and click <strong className="text-[#EA580C] dark:text-[#EAB308]">Publish</strong>.</li>
                 </ol>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setShowRuleModal(false)}
-                  className="w-full py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white rounded-xl text-xs font-bold"
+                  className="w-full py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold"
                 >
                   Got It, Continue
                 </button>

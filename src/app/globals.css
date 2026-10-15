@@ -8,6 +8,9 @@
   --font-display: var(--font-display), var(--font-outfit), var(--font-sans), sans-serif;
   --font-heading: var(--font-display), var(--font-sans), sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: var(--font-serif), Newsreader, Georgia, Cambria, "Times New Roman", serif;
+  --font-typewriter: var(--font-typewriter), "Courier Prime", "Special Elite", Courier, monospace;
+  --font-handwriting: var(--font-handwriting), Caveat, Kalam, "Brush Script MT", cursive;
 }
 
 @layer base {
@@ -272,53 +275,282 @@ main {
   animation: shimmer 2.2s infinite ease-in-out;
 }
 
-/* ━━━━━ PHYSICAL NOTEBOOK PAPER TEXTURES ━━━━━ */
+/* ━━━━━ FONT FAMILY UTILITIES ━━━━━ */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-typewriter {
+  font-family: var(--font-typewriter);
+}
+
+.font-handwriting {
+  font-family: var(--font-handwriting);
+}
+
+/* ━━━━━ CODEX RITUALIS: PHYSICAL TOME ARCHITECTURE ━━━━━ */
+:root {
+  --journal-line-height: 2.25rem; /* 36px */
+}
+
+/* Stacked Pages 3D Tome Thickness */
+.folio-tome-spread {
+  position: relative;
+  box-shadow: 
+    -4px 0 0 -1px #1a1816,
+    -4px 0 0 0 rgba(245, 158, 11, 0.18),
+    -8px 0 0 -2px #141210,
+    -8px 0 0 -1px rgba(245, 158, 11, 0.12),
+    -12px 0 0 -3px #0d0c0b,
+    -12px 0 0 -2px rgba(245, 158, 11, 0.08),
+    4px 0 0 -1px #1a1816,
+    4px 0 0 0 rgba(245, 158, 11, 0.18),
+    8px 0 0 -2px #141210,
+    8px 0 0 -1px rgba(245, 158, 11, 0.12),
+    12px 0 0 -3px #0d0c0b,
+    12px 0 0 -2px rgba(245, 158, 11, 0.08),
+    0 30px 75px -12px rgba(0, 0, 0, 0.95),
+    0 0 45px rgba(234, 88, 12, 0.1);
+}
+
+:root:not(.dark) .folio-tome-spread {
+  box-shadow: 
+    -4px 0 0 -1px #eae7de,
+    -4px 0 0 0 rgba(217, 83, 30, 0.14),
+    -8px 0 0 -2px #ded9cc,
+    -8px 0 0 -1px rgba(217, 83, 30, 0.09),
+    -12px 0 0 -3px #d3cdc0,
+    -12px 0 0 -2px rgba(217, 83, 30, 0.05),
+    4px 0 0 -1px #eae7de,
+    4px 0 0 0 rgba(217, 83, 30, 0.14),
+    8px 0 0 -2px #ded9cc,
+    8px 0 0 -1px rgba(217, 83, 30, 0.09),
+    12px 0 0 -3px #d3cdc0,
+    12px 0 0 -2px rgba(217, 83, 30, 0.05),
+    0 25px 60px -10px rgba(0, 0, 0, 0.28);
+}
+
+/* Deep Center Spine Gutter Crease & Curved Lighting */
+.folio-spine-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 64px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 25%,
+    rgba(0, 0, 0, 0.72) 48%,
+    rgba(245, 158, 11, 0.16) 50%,
+    rgba(0, 0, 0, 0.72) 52%,
+    rgba(0, 0, 0, 0.18) 75%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 25;
+}
+
+:root:not(.dark) .folio-spine-gutter {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.32) 48%,
+    rgba(217, 83, 30, 0.15) 50%,
+    rgba(0, 0, 0, 0.32) 52%,
+    rgba(0, 0, 0, 0.06) 75%,
+    transparent 100%
+  );
+}
+
+/* ━━━━━ TRUE INK-ON-PAPER BASELINE ALIGNED ENGINES ━━━━━ */
+.folio-recto-editor {
+  line-height: var(--journal-line-height) !important;
+  background-attachment: local !important;
+  padding-top: 0.35rem;
+}
+
+/* 1. Ruled Paper: Exact baseline resting rule */
+.paper-mode-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--journal-line-height) - 1px),
+    rgba(245, 158, 11, 0.13) calc(var(--journal-line-height) - 1px),
+    rgba(245, 158, 11, 0.13) var(--journal-line-height)
+  );
+  background-size: 100% var(--journal-line-height);
+  background-attachment: local;
+}
+
+:root:not(.dark) .paper-mode-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--journal-line-height) - 1px),
+    rgba(180, 83, 9, 0.16) calc(var(--journal-line-height) - 1px),
+    rgba(180, 83, 9, 0.16) var(--journal-line-height)
+  );
+}
+
+/* 2. Dot Grid: 24px x 36px aligned dot matrix */
+.paper-mode-dotgrid {
+  background-image: radial-gradient(circle, rgba(245, 158, 11, 0.22) 1.2px, transparent 1.2px);
+  background-size: 24px var(--journal-line-height);
+  background-attachment: local;
+}
+
+:root:not(.dark) .paper-mode-dotgrid {
+  background-image: radial-gradient(circle, rgba(180, 83, 9, 0.22) 1.2px, transparent 1.2px);
+}
+
+/* 3. Architect Grid: Engineering squares */
+.paper-mode-grid {
+  background-image: 
+    linear-gradient(to right, rgba(245, 158, 11, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 158, 11, 0.1) 1px, transparent 1px);
+  background-size: 24px var(--journal-line-height);
+  background-attachment: local;
+}
+
+:root:not(.dark) .paper-mode-grid {
+  background-image: 
+    linear-gradient(to right, rgba(180, 83, 9, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 83, 9, 0.12) 1px, transparent 1px);
+}
+
+/* 4. Blank Parchment */
+.paper-mode-blank {
+  background-image: none !important;
+}
+
+/* Legacy support aliases */
 .notebook-paper-ruled {
-  line-height: 32px !important;
+  line-height: var(--journal-line-height) !important;
   background-image: repeating-linear-gradient(
-    transparent,
-    transparent 31px,
-    rgba(148, 163, 184, 0.28) 31px,
-    rgba(148, 163, 184, 0.28) 32px
+    to bottom,
+    transparent 0,
+    transparent calc(var(--journal-line-height) - 1px),
+    rgba(245, 158, 11, 0.13) calc(var(--journal-line-height) - 1px),
+    rgba(245, 158, 11, 0.13) var(--journal-line-height)
   );
-  background-size: 100% 32px;
-  background-position: 0 8px;
+  background-size: 100% var(--journal-line-height);
+  background-attachment: local;
 }
 
-.dark .notebook-paper-ruled {
-  background-image: repeating-linear-gradient(
-    transparent,
-    transparent 31px,
-    rgba(234, 88, 12, 0.18) 31px,
-    rgba(234, 88, 12, 0.18) 32px
+/* ━━━━━ INK CURING / DRYING GLOW SWEEP ━━━━━ */
+@keyframes inkCureSweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.animate-ink-curing {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(245, 158, 11, 0.05) 30%,
+    rgba(234, 88, 12, 0.3) 50%,
+    rgba(251, 191, 36, 0.25) 55%,
+    transparent 75%
   );
+  pointer-events: none;
+  z-index: 30;
+  animation: inkCureSweep 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.notebook-paper-dotgrid {
-  line-height: 32px !important;
-  background-image: radial-gradient(circle, rgba(100, 116, 139, 0.35) 1.2px, transparent 1.2px);
-  background-size: 24px 32px;
-  background-position: 0 8px;
+/* ━━━━━ CODEX ARCHIVAL STAMP ANIMATION ━━━━━ */
+@keyframes stampPress {
+  0% {
+    transform: scale(1.4) rotate(-8deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.96) rotate(-2deg);
+    opacity: 0.95;
+  }
+  85% {
+    transform: scale(1.02) rotate(-3.5deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+    opacity: 0.85;
+  }
 }
 
-.dark .notebook-paper-dotgrid {
-  background-image: radial-gradient(circle, rgba(245, 158, 11, 0.25) 1.2px, transparent 1.2px);
+.animate-codex-stamp {
+  animation: stampPress 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-.notebook-paper-graph {
-  line-height: 32px !important;
-  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
-  background-size: 24px 32px;
-  background-position: 0 8px;
+/* ━━━━━ INTERACTIVE PAGE-CORNER CURL ━━━━━ */
+.page-corner-curl-left {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(20, 18, 16, 0.95) 45%, transparent 50%);
+  box-shadow: 2px -2px 6px rgba(0, 0, 0, 0.45);
+  border-top-right-radius: 4px;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  z-index: 25;
 }
 
-.dark .notebook-paper-graph {
-  background-image: linear-gradient(to right, rgba(234, 88, 12, 0.14) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(234, 88, 12, 0.14) 1px, transparent 1px);
+.page-corner-curl-left:hover {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.38) 0%, rgba(40, 32, 24, 0.98) 45%, transparent 50%);
+  box-shadow: 4px -4px 14px rgba(0, 0, 0, 0.7);
 }
 
-.notebook-paper-blank {
-  line-height: 32px !important;
-  background-image: none;
+.page-corner-curl-right {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(-135deg, rgba(245, 158, 11, 0.2) 0%, rgba(20, 18, 16, 0.95) 45%, transparent 50%);
+  box-shadow: -2px -2px 6px rgba(0, 0, 0, 0.45);
+  border-top-left-radius: 4px;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  z-index: 25;
+}
+
+.page-corner-curl-right:hover {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(-135deg, rgba(245, 158, 11, 0.38) 0%, rgba(40, 32, 24, 0.98) 45%, transparent 50%);
+  box-shadow: -4px -4px 14px rgba(0, 0, 0, 0.7);
+}
+
+/* ━━━━━ ILLUMINATED DROP CAP ━━━━━ */
+.drop-cap-lead::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 3.35rem;
+  line-height: 2.85rem;
+  padding-top: 4px;
+  padding-right: 10px;
+  padding-bottom: 2px;
+  font-weight: 700;
+  color: #F59E0B;
+  text-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
 }

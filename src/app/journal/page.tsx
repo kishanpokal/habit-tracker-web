@@ -36,18 +36,21 @@ import {
   Star,
 } from "lucide-react";
 
-/* ─── Visceral Mood Definitions (Terracotta, Forest Jade & Honey Harmony) ─── */
+/* ─── Simple & Clear Mood Definitions ─── */
 const MOODS = [
-  { key: "ignited", label: "Ignited", emoji: "🔥", color: "from-[#EA580C] to-[#F59E0B]", bg: "bg-orange-500/15 border-orange-500", text: "text-[#EA580C]", glow: "rgba(234, 88, 12, 0.45)" },
-  { key: "grounded", label: "Grounded", emoji: "🌿", color: "from-[#059669] to-[#10B981]", bg: "bg-emerald-500/15 border-emerald-500", text: "text-[#10B981]", glow: "rgba(16, 185, 129, 0.45)" },
-  { key: "triumphant", label: "Triumphant", emoji: "☀️", color: "from-[#F59E0B] to-[#FBBF24]", bg: "bg-amber-500/15 border-amber-500", text: "text-[#F59E0B]", glow: "rgba(245, 158, 11, 0.5)" },
-  { key: "stoic", label: "Stoic", emoji: "🗿", color: "from-stone-500 to-stone-700", bg: "bg-stone-500/15 border-stone-400", text: "text-stone-400", glow: "rgba(168, 162, 158, 0.35)" },
-  { key: "weathered", label: "Weathered", emoji: "🌫️", color: "from-zinc-500 to-zinc-700", bg: "bg-zinc-500/15 border-zinc-400", text: "text-zinc-400", glow: "rgba(113, 113, 122, 0.35)" },
-  { key: "crucible", label: "Crucible", emoji: "🌋", color: "from-red-600 to-orange-700", bg: "bg-red-500/15 border-red-500", text: "text-red-400", glow: "rgba(239, 68, 68, 0.45)" },
+  { key: "ignited", label: "Motivated", emoji: "🔥", color: "from-[#EA580C] to-[#F59E0B]", bg: "bg-orange-500/15 border-orange-500", text: "text-[#EA580C]", glow: "rgba(234, 88, 12, 0.45)" },
+  { key: "grounded", label: "Calm", emoji: "🌿", color: "from-[#059669] to-[#10B981]", bg: "bg-emerald-500/15 border-emerald-500", text: "text-[#10B981]", glow: "rgba(16, 185, 129, 0.45)" },
+  { key: "triumphant", label: "Happy", emoji: "☀️", color: "from-[#F59E0B] to-[#FBBF24]", bg: "bg-amber-500/15 border-amber-500", text: "text-[#F59E0B]", glow: "rgba(245, 158, 11, 0.5)" },
+  { key: "stoic", label: "Okay", emoji: "😐", color: "from-stone-500 to-stone-700", bg: "bg-stone-500/15 border-stone-400", text: "text-stone-400", glow: "rgba(168, 162, 158, 0.35)" },
+  { key: "weathered", label: "Tired", emoji: "🥱", color: "from-zinc-500 to-zinc-700", bg: "bg-zinc-500/15 border-zinc-400", text: "text-zinc-400", glow: "rgba(113, 113, 122, 0.35)" },
+  { key: "crucible", label: "Stressed", emoji: "🌧️", color: "from-red-600 to-orange-700", bg: "bg-red-500/15 border-red-500", text: "text-red-400", glow: "rgba(239, 68, 68, 0.45)" },
 ];
 
 /* ─── Backward Compatibility & Mood Normalization ─── */
 const MOOD_ALIASES: Record<string, string> = {
+  // Happy / Great
+  happy: "triumphant",
+  triumphant: "triumphant",
   ecstatic: "triumphant",
   amazing: "triumphant",
   great: "triumphant",
@@ -55,38 +58,47 @@ const MOOD_ALIASES: Record<string, string> = {
   fantastic: "triumphant",
   superb: "triumphant",
 
+  // Motivated / Energized
+  motivated: "ignited",
   energized: "ignited",
+  ignited: "ignited",
   good: "ignited",
   excited: "ignited",
-  motivated: "ignited",
   productive: "ignited",
   high: "ignited",
 
-  content: "grounded",
-  happy: "grounded",
-  peaceful: "grounded",
+  // Calm / Peaceful
   calm: "grounded",
+  peaceful: "grounded",
+  grounded: "grounded",
   relaxed: "grounded",
+  content: "grounded",
   satisfied: "grounded",
   grateful: "grounded",
   serene: "grounded",
 
-  neutral: "stoic",
+  // Okay / Neutral
   okay: "stoic",
+  neutral: "stoic",
+  stoic: "stoic",
   fine: "stoic",
   normal: "stoic",
   average: "stoic",
   meh: "stoic",
 
-  fatigued: "weathered",
+  // Tired / Low energy
   tired: "weathered",
+  weathered: "weathered",
+  fatigued: "weathered",
   low: "weathered",
   exhausted: "weathered",
   sleepy: "weathered",
   drained: "weathered",
   burnout: "weathered",
 
+  // Stressed / Rough
   stressed: "crucible",
+  crucible: "crucible",
   rough: "crucible",
   bad: "crucible",
   anxious: "crucible",
@@ -103,22 +115,22 @@ const EMOJI_MOOD_MAP: Record<string, string> = {
   "💪": "ignited",
   "🌿": "grounded",
   "🌱": "grounded",
-  "😊": "grounded",
-  "🙂": "grounded",
   "😌": "grounded",
   "☀️": "triumphant",
+  "😊": "triumphant",
+  "🙂": "triumphant",
   "🌟": "triumphant",
   "⭐": "triumphant",
   "✨": "triumphant",
-  "🗿": "stoic",
   "😐": "stoic",
+  "🗿": "stoic",
   "😶": "stoic",
-  "🌫️": "weathered",
   "🥱": "weathered",
+  "🌫️": "weathered",
   "😴": "weathered",
   "😔": "weathered",
-  "🌋": "crucible",
   "🌧️": "crucible",
+  "🌋": "crucible",
   "😞": "crucible",
   "😫": "crucible",
   "😡": "crucible",
@@ -155,13 +167,13 @@ export const getMoodInfo = (rawMood?: string | null) => {
 };
 
 const WRITING_PROMPTS = [
-  "Raw truth: Where did you encounter genuine friction today, and did you hold the line?",
-  "Field report: What single action built real momentum vs. what was just performative noise?",
-  "Crucible test: What was the hardest task or moment you faced today, and how did you respond?",
-  "Grounded craft: Name one detail of your craft or work that you executed with authentic pride.",
-  "Unvarnished inventory: What drained your energy today that you must eliminate tomorrow?",
-  "Quiet gratitude: Who showed up for you with zero expectation, and how did it change your posture?",
-  "The sacred vow: What is the non-negotiable standard you refuse to drop tomorrow?",
+  "What went well today, and what made you feel good?",
+  "What was the most challenging part of your day, and how did you handle it?",
+  "What is one small win or progress you are proud of today?",
+  "What drained your energy today, and how can you do better tomorrow?",
+  "Who helped or supported you today, and why are you grateful for them?",
+  "What is the most important thing you want to achieve tomorrow?",
+  "How are you feeling right now, and what is on your mind?",
 ];
 
 type PaperMode = "ruled" | "dotgrid" | "grid" | "blank";
@@ -336,7 +348,7 @@ export default function JournalPage() {
   };
 
   const handleDeleteEntry = async (date: string) => {
-    if (!user || !confirm(`Delete journal reflection for ${date}?`)) return;
+    if (!user || !confirm(`Delete journal entry for ${date}?`)) return;
     try {
       await deleteDoc(doc(db, "users", user.uid, "journal", date));
       if (selectedDate === date) {
@@ -512,16 +524,16 @@ export default function JournalPage() {
                   <BookOpen className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Daily Field Journal</h1>
-                  <span className="text-[10px] font-mono tracking-widest text-amber-200 uppercase">ARCHIVAL NOTEBOOK // UNVARNISHED THOUGHT</span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Daily Journal</h1>
+                  <span className="text-[10px] font-mono tracking-widest text-amber-200 uppercase">DAILY NOTES & REFLECTIONS</span>
                 </div>
               </div>
               <p className="text-white/90 text-xs sm:text-sm font-medium flex items-center gap-3 mt-1">
-                <span>{entries.length} reflections etched</span>
+                <span>{entries.length} entries written</span>
                 <span>•</span>
                 <span className="flex items-center gap-1 font-bold text-amber-200 font-numeric">
                   <Flame className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
-                  {streakDays}-day unbroken writing chain
+                  {streakDays}-day writing streak
                 </span>
               </p>
             </div>
@@ -540,7 +552,7 @@ export default function JournalPage() {
                     ? "bg-amber-400 text-stone-900 border-amber-300"
                     : "bg-black/25 hover:bg-black/40 text-white border-white/20"
                 }`}
-                title={soundActive ? "Codex Soundscapes: Enabled (Pen & Paper Synthesis)" : "Codex Soundscapes: Muted"}
+                title={soundActive ? "Typing sound: On" : "Typing sound: Muted"}
               >
                 {soundActive ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 opacity-75" />}
                 <span className="hidden sm:inline">{soundActive ? "Sound ON" : "Sound"}</span>
@@ -550,10 +562,10 @@ export default function JournalPage() {
                 type="button"
                 onClick={() => setIsBookOpen(true)}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 border border-white/20 text-xs font-bold text-white transition-all backdrop-blur-md active:scale-95 shadow-sm"
-                title="Open Archival Book Spread (Esc to close)"
+                title="Open full book view (Esc to close)"
               >
                 <BookOpen className="w-3.5 h-3.5 text-amber-300" />
-                <span>Open Codex Tome</span>
+                <span>Open Book View</span>
               </button>
 
               <div className="flex items-center gap-2 bg-black/25 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20">
@@ -595,12 +607,12 @@ export default function JournalPage() {
             <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 sm:p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider block">
-                  Current Internal State // Wax Impression
+                  How are you feeling today?
                 </span>
                 {mood && (
                   <span className="text-xs font-bold text-[#EA580C] dark:text-[#F59E0B] flex items-center gap-1.5 font-display">
                     <span>{getMoodInfo(mood)?.emoji}</span>
-                    <span>{getMoodInfo(mood)?.label} State</span>
+                    <span>Feeling {getMoodInfo(mood)?.label}</span>
                   </span>
                 )}
               </div>
@@ -733,7 +745,7 @@ export default function JournalPage() {
                 {/* Center Badge: Archival Tome Label */}
                 <div className="hidden sm:flex items-center gap-2">
                   <span className="text-[11px] font-mono font-bold tracking-widest text-[#F59E0B] uppercase">
-                    CODEX RITUALIS // BASELINE ALIGNED
+                    DAILY JOURNAL NOTEBOOK
                   </span>
                 </div>
 
@@ -783,7 +795,7 @@ export default function JournalPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#F59E0B] uppercase tracking-widest">STATE:</span>
+                      <span className="font-bold text-[#F59E0B] uppercase tracking-widest">MOOD:</span>
                       <span className="font-semibold">{mood ? `${getMoodInfo(mood)?.emoji} ${getMoodInfo(mood)?.label}` : "—"}</span>
                     </div>
                     <div className="hidden sm:flex items-center gap-2">
@@ -805,14 +817,14 @@ export default function JournalPage() {
                           setIsBookOpen(true);
                         }
                       }}
-                      placeholder="Click or start typing to open full archival book pages..."
+                      placeholder="Click or start typing to write your journal entry..."
                       className={`w-full min-h-[300px] sm:min-h-[360px] bg-transparent outline-none p-1 sm:p-2 text-sm sm:text-base leading-[2.25rem] resize-none transition-all placeholder:text-stone-400/80 dark:placeholder:text-stone-600 folio-recto-editor ${getPaperClass(paperMode)} ${getFontClass(fontMode)} cursor-pointer`}
                     />
                   </div>
 
                   {/* Notebook Bottom Page Stamp */}
                   <div className="pt-3 mt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between text-[10px] font-mono text-stone-400 select-none">
-                    <span className="tracking-widest uppercase">RITUALIS ARCHIVAL FIELD LOG // CODEX VI</span>
+                    <span className="tracking-widest uppercase">DAILY JOURNAL</span>
                     <span className="tabular-nums font-numeric">{stats.words} words • {stats.chars} characters</span>
                   </div>
                 </div>
@@ -824,13 +836,13 @@ export default function JournalPage() {
               <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider block">
-                    🌿 Grounded Gratitudes
+                    🌿 3 Things I&apos;m Grateful For
                   </span>
                   <button
                     type="button"
                     onClick={() => {
                       if (!gratitude.trim()) {
-                        setGratitude("1. Quiet moment before dawn\n2. Meaningful challenge overcome\n3. Physical strength & clarity");
+                        setGratitude("1. A good moment today\n2. Something that made me smile\n3. Progress on my goals");
                       } else {
                         setGratitude((prev) => prev + "\n- ");
                       }
@@ -847,14 +859,14 @@ export default function JournalPage() {
                     setGratitude(e.target.value);
                     codexAudio.playTypingSound(fontMode === "typewriter" ? "typewriter" : "pen");
                   }}
-                  placeholder="1. Quiet moment before dawn&#10;2. Meaningful challenge overcome&#10;3. Physical strength & clarity"
+                  placeholder="1. A good moment today&#10;2. Something that made me smile&#10;3. Progress on my goals"
                   className="w-full min-h-[105px] rounded-xl border border-stone-200/80 dark:border-[#272732] bg-[#FAF8F5] dark:bg-[#14151D] paper-mode-ruled folio-recto-editor p-3 text-xs sm:text-sm text-stone-800 dark:text-stone-200 outline-none focus:ring-2 focus:ring-orange-500/20 transition-all resize-none placeholder:text-stone-400 font-serif italic"
                 />
               </div>
 
               <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 shadow-xs space-y-2.5">
                 <span className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider block">
-                  🏷️ Field Tags // Archival Labels
+                  🏷️ Tags
                 </span>
                 <div className="flex gap-1.5">
                   <input
@@ -862,7 +874,7 @@ export default function JournalPage() {
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddTag())}
-                    placeholder="e.g. deepwork, stoic, milestone"
+                    placeholder="e.g. work, health, goals"
                     className="flex-1 rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3 py-1.5 text-xs outline-none focus:border-[#EA580C] font-mono"
                   />
                   <button
@@ -870,7 +882,7 @@ export default function JournalPage() {
                     onClick={handleAddTag}
                     className="px-3.5 py-1.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition-transform"
                   >
-                    Stamp
+                    Add
                   </button>
                 </div>
 
@@ -898,16 +910,16 @@ export default function JournalPage() {
                 {saving ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Etching ink into codex...</span>
+                    <span>Saving entry...</span>
                   </>
                 ) : saveStatus === "saved" ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                    <span>Reflection Etched & Sealed in Codex!</span>
+                    <span>Journal Entry Saved!</span>
                   </>
                 ) : (
                   <>
-                    <span>Etch Journal Reflection</span>
+                    <span>Save Journal Entry</span>
                   </>
                 )}
               </button>
@@ -928,7 +940,7 @@ export default function JournalPage() {
           <div className="lg:col-span-4 space-y-4">
             <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 sm:p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold font-heading">Past Reflections</h3>
+                <h3 className="text-sm font-bold font-heading">Past Entries</h3>
                 <span className="text-xs text-stone-400 font-semibold">{filteredEntries.length} found</span>
               </div>
 
@@ -938,7 +950,7 @@ export default function JournalPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search reflections..."
+                  placeholder="Search entries..."
                   className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] pl-8 pr-3 py-2 text-xs outline-none focus:border-[#EA580C] font-mono"
                 />
                 <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -985,7 +997,7 @@ export default function JournalPage() {
               {/* Entry List */}
               <div className="space-y-2 max-h-[480px] overflow-y-auto custom-scrollbar pr-1">
                 {filteredEntries.length === 0 ? (
-                  <p className="text-center text-xs text-stone-400 py-8">No reflections matching criteria.</p>
+                  <p className="text-center text-xs text-stone-400 py-8">No entries found.</p>
                 ) : (
                   filteredEntries.map((e) => {
                     const moodItem = getMoodInfo(e.mood);
@@ -1025,13 +1037,13 @@ export default function JournalPage() {
                                 {moodItem.label}
                               </span>
                             )}
-                            <span className="text-sm" title={moodItem?.label || "Reflection"}>
+                            <span className="text-sm" title={moodItem?.label || "Entry"}>
                               {moodItem?.emoji || "📝"}
                             </span>
                           </div>
                         </div>
                         <p className="text-[11px] text-stone-500 dark:text-[#9090A0] line-clamp-2 leading-relaxed font-serif italic">
-                          {e.content || "Empty reflection"}
+                          {e.content || "Empty entry"}
                         </p>
                       </div>
                     );
@@ -1054,7 +1066,7 @@ export default function JournalPage() {
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#F59E0B]" />
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#F59E0B]">
-                  CODEX RITUALIS // OPEN FOLIO
+                  DAILY JOURNAL // BOOK VIEW
                 </span>
                 <span className="hidden sm:inline text-stone-500 text-xs">•</span>
                 <span className="hidden sm:inline font-mono text-xs text-stone-300 font-semibold">{formattedDateString}</span>
@@ -1075,7 +1087,7 @@ export default function JournalPage() {
                     ? "bg-amber-500/25 border-amber-400/50 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
                     : "bg-[#14161C] border-[#2B2F38] text-stone-400 hover:text-stone-200"
                 }`}
-                title={soundActive ? "Codex Soundscapes: Active (Synthesized Web Audio)" : "Codex Soundscapes: Muted"}
+                title={soundActive ? "Typing sound: On" : "Typing sound: Muted"}
               >
                 {soundActive ? <Volume2 className="w-3.5 h-3.5 text-amber-400" /> : <VolumeX className="w-3.5 h-3.5" />}
                 <span className="hidden sm:inline">{soundActive ? "Sound ON" : "Sound"}</span>
@@ -1087,7 +1099,7 @@ export default function JournalPage() {
                 <span>{stats.readTime}m read</span>
                 <span>•</span>
                 <span className={saveStatus === "saved" ? "text-emerald-400 font-bold" : "text-stone-400"}>
-                  {saving ? "Etching in ink..." : saveStatus === "saved" ? "Etched in ink ✓" : "Draft preserved"}
+                  {saving ? "Saving..." : saveStatus === "saved" ? "Saved ✓" : "Draft saved"}
                 </span>
               </div>
 
@@ -1102,7 +1114,7 @@ export default function JournalPage() {
                 ) : saveStatus === "saved" ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
                 ) : null}
-                <span>{saving ? "Etching..." : saveStatus === "saved" ? "Etched!" : "Etch Entry"}</span>
+                <span>{saving ? "Saving..." : saveStatus === "saved" ? "Saved!" : "Save Entry"}</span>
               </button>
 
               <button
@@ -1127,7 +1139,7 @@ export default function JournalPage() {
                   mobileBookPage === "left" ? "bg-[#252636] text-[#F59E0B] shadow-xs" : "text-stone-400"
                 }`}
               >
-                📖 Folio Verso: Rituals
+                📖 Page 1: Mood & Gratitude
               </button>
               <button
                 type="button"
@@ -1136,7 +1148,7 @@ export default function JournalPage() {
                   mobileBookPage === "right" ? "bg-[#252636] text-[#EA580C] shadow-xs" : "text-stone-400"
                 }`}
               >
-                ✍️ Folio Recto: Writing
+                ✍️ Page 2: Notes & Writing
               </button>
             </div>
           </div>
@@ -1164,7 +1176,7 @@ export default function JournalPage() {
                 className={`absolute -top-3 left-1/2 -translate-x-1/2 z-35 group cursor-pointer transition-all duration-300 ease-out flex flex-col items-center ${
                   isBookmarked ? "h-24 sm:h-26" : "h-14 hover:h-17"
                 }`}
-                title={isBookmarked ? "✦ Standout Entry Bookmarked (Click to unpin)" : "Click ribbon to bookmark this entry"}
+                title={isBookmarked ? "✦ Starred Entry (Click to remove star)" : "Click ribbon to star this entry"}
               >
                 <div className="w-5 sm:w-6 flex-1 bg-gradient-to-b from-[#EA580C] via-[#C2410C] to-[#9A3412] shadow-xl flex items-end justify-center pb-1.5 rounded-b-xs border-x border-amber-500/40 relative overflow-hidden">
                   <div className="absolute inset-0 opacity-20 bg-[repeating-linear-gradient(45deg,transparent,transparent_2px,rgba(255,255,255,0.4)_2px,rgba(255,255,255,0.4)_3px)] pointer-events-none" />
@@ -1178,7 +1190,7 @@ export default function JournalPage() {
                 </div>
                 {isBookmarked && (
                   <span className="text-[7.5px] font-mono font-bold tracking-widest text-amber-300 uppercase mt-0.5 bg-black/80 px-1 py-0.2 rounded border border-amber-500/30 shadow-xs">
-                    STANDOUT
+                    STARRED
                   </span>
                 )}
               </button>
@@ -1211,7 +1223,7 @@ export default function JournalPage() {
                     <div className="flex items-center justify-between pb-3 border-b border-stone-300/80 dark:border-stone-800 font-mono text-[11px] text-stone-500 dark:text-stone-400 select-none">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#EA580C]" />
-                        <span className="font-bold tracking-widest text-[#EA580C] uppercase">FOLIO VERSO</span>
+                        <span className="font-bold tracking-widest text-[#EA580C] uppercase">PAGE 1</span>
                       </div>
                       <div className="font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
                         {formattedDateString}
@@ -1222,7 +1234,7 @@ export default function JournalPage() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-stone-500 dark:text-stone-400">
-                          CURRENT STATE // WAX SEALS
+                          HOW ARE YOU FEELING TODAY?
                         </span>
                         {mood && (
                           <span className="text-[11px] font-bold text-[#EA580C] dark:text-[#F59E0B]">
@@ -1275,7 +1287,7 @@ export default function JournalPage() {
                             onClick={handleInsertPrompt}
                             className="px-2 py-0.5 text-[10px] font-bold bg-[#EA580C]/15 hover:bg-[#EA580C]/30 text-[#EA580C] dark:text-[#F59E0B] rounded border border-orange-500/25 transition-all active:scale-95"
                           >
-                            Insert to Page ✍️
+                            Use Prompt ✍️
                           </button>
                           <button
                             type="button"
@@ -1299,13 +1311,13 @@ export default function JournalPage() {
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-stone-500 dark:text-stone-400">
-                          🌿 GROUNDED GRATITUDES
+                          🌿 3 THINGS I&apos;M GRATEFUL FOR
                         </span>
                         <button
                           type="button"
                           onClick={() => {
                             if (!gratitude.trim()) {
-                              setGratitude("I. Quiet dawn stillness before the world awoke\nII. Authentic craftsmanship executed without haste\nIII. Physical vitality and deep inner composure");
+                              setGratitude("1. A good moment today\n2. Something that made me smile\n3. Progress on my goals");
                             } else {
                               setGratitude((prev) => prev + "\n- ");
                             }
@@ -1323,7 +1335,7 @@ export default function JournalPage() {
                             setGratitude(e.target.value);
                             codexAudio.playTypingSound(fontMode === "typewriter" ? "typewriter" : "pen");
                           }}
-                          placeholder="I. Quiet dawn stillness before the world awoke&#10;II. Authentic craftsmanship executed without haste&#10;III. Physical vitality and deep inner composure"
+                          placeholder="1. A good moment today&#10;2. Something that made me smile&#10;3. Progress on my goals"
                           rows={3}
                           className="w-full bg-transparent outline-none p-1 text-xs sm:text-sm text-stone-800 dark:text-stone-200 font-serif italic paper-mode-ruled folio-recto-editor resize-none"
                         />
@@ -1334,9 +1346,9 @@ export default function JournalPage() {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-stone-500 dark:text-stone-400">
-                          🏷️ MARGIN LABELS & TAGS
+                          🏷️ TAGS
                         </span>
-                        <span className="text-[10px] font-mono text-stone-400">{tags.length} stamps</span>
+                        <span className="text-[10px] font-mono text-stone-400">{tags.length} tags</span>
                       </div>
                       <div className="flex items-center gap-2 border-b border-dashed border-amber-500/40 pb-1">
                         <span className="text-xs text-amber-500 font-mono">#</span>
@@ -1345,7 +1357,7 @@ export default function JournalPage() {
                           value={tagInput}
                           onChange={(e) => setTagInput(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddTag())}
-                          placeholder="stamp tag and press Enter..."
+                          placeholder="Type tag and press Enter..."
                           className="flex-1 bg-transparent text-xs font-mono text-stone-800 dark:text-stone-200 outline-none placeholder:text-stone-500 placeholder:italic"
                         />
                         <button
@@ -1353,7 +1365,7 @@ export default function JournalPage() {
                           onClick={handleAddTag}
                           className="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 rounded active:scale-95 transition-all"
                         >
-                          Stamp
+                          Add
                         </button>
                       </div>
                       <div className="flex flex-wrap gap-1.5 pt-1 max-h-16 overflow-y-auto custom-scrollbar">
@@ -1381,9 +1393,9 @@ export default function JournalPage() {
                         title="Flip to Yesterday"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
-                        <span>PREV</span>
+                        <span>PREV DAY</span>
                       </button>
-                      <span>FOLIO • VERSO [LEFT]</span>
+                      <span>PAGE 1 • MOOD & GRATITUDE</span>
                     </div>
                     <span>ENTRY #{String(entries.length + 1).padStart(3, "0")}</span>
 
@@ -1391,7 +1403,7 @@ export default function JournalPage() {
                     <div
                       onClick={() => flipPage(-1)}
                       className="page-corner-curl-left"
-                      title="Flip to Previous Day (←)"
+                      title="Go to Previous Day (←)"
                     />
                   </div>
                 </div>
@@ -1414,7 +1426,7 @@ export default function JournalPage() {
                   {/* Header: Vintage Header, Pen Selector & Paper Mode Toggle */}
                   <div className="relative z-20 flex items-center justify-between pb-3 mb-2 border-b border-stone-300 dark:border-stone-700/60 font-mono text-[10px] sm:text-xs text-stone-500 dark:text-stone-400 select-none flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#EA580C] uppercase tracking-widest">FOLIO RECTO:</span>
+                      <span className="font-bold text-[#EA580C] uppercase tracking-widest">PAGE 2:</span>
                       <span className="font-semibold underline underline-offset-4 decoration-stone-300 dark:decoration-stone-700">
                         {formattedDateString}
                       </span>
@@ -1470,7 +1482,7 @@ export default function JournalPage() {
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all flex items-center gap-1 ${
                             fontMode === "serif" ? "bg-amber-500/30 text-amber-300 shadow-xs" : "text-stone-400 hover:text-stone-200"
                           }`}
-                          title="Fountain Pen (Editorial Serif - Newsreader)"
+                          title="Serif font"
                         >
                           <span>✒️</span>
                           <span className="hidden sm:inline font-serif italic">Serif</span>
@@ -1485,7 +1497,7 @@ export default function JournalPage() {
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all flex items-center gap-1 ${
                             fontMode === "typewriter" ? "bg-amber-500/30 text-amber-300 shadow-xs" : "text-stone-400 hover:text-stone-200"
                           }`}
-                          title="Field Typewriter (Courier Prime)"
+                          title="Typewriter font"
                         >
                           <span>⌨️</span>
                           <span className="hidden sm:inline font-typewriter">Type</span>
@@ -1500,7 +1512,7 @@ export default function JournalPage() {
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all flex items-center gap-1 ${
                             fontMode === "handwriting" ? "bg-amber-500/30 text-amber-300 shadow-xs" : "text-stone-400 hover:text-stone-200"
                           }`}
-                          title="Handwritten Ink (Caveat Script)"
+                          title="Handwriting font"
                         >
                           <span>🖋️</span>
                           <span className="hidden sm:inline font-handwriting text-xs">Script</span>
@@ -1515,7 +1527,7 @@ export default function JournalPage() {
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all flex items-center gap-1 ${
                             fontMode === "mono" ? "bg-amber-500/30 text-amber-300 shadow-xs" : "text-stone-400 hover:text-stone-200"
                           }`}
-                          title="Archival Log (JetBrains Mono)"
+                          title="Monospace font"
                         >
                           <span>📟</span>
                           <span className="hidden sm:inline font-mono">Mono</span>
@@ -1535,13 +1547,13 @@ export default function JournalPage() {
                         localStorage.setItem("codex_paper_mode", next);
                       }}
                       className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-[10px] font-mono font-bold text-amber-300 transition-all active:scale-95 shadow-xs"
-                      title="Click to switch paper: Ruled -> Dot Grid -> Architect Grid -> Blank Parchment"
+                      title="Click to change paper style"
                     >
                       <span>
                         {paperMode === "ruled" && "📏 RULED LINES"}
-                        {paperMode === "dotgrid" && "⸪ DOT MATRIX"}
-                        {paperMode === "grid" && "▦ ARCHITECT GRID"}
-                        {paperMode === "blank" && "📜 BLANK PARCHMENT"}
+                        {paperMode === "dotgrid" && "⸪ DOT GRID"}
+                        {paperMode === "grid" && "▦ GRID SQUARES"}
+                        {paperMode === "blank" && "📜 BLANK PAPER"}
                       </span>
                     </button>
                   </div>
@@ -1556,7 +1568,7 @@ export default function JournalPage() {
                         setContent(e.target.value);
                         codexAudio.playTypingSound(fontMode === "typewriter" ? "typewriter" : "pen");
                       }}
-                      placeholder="Record what happened today. What went well? What raw truth must be faced?"
+                      placeholder="Write about your day. What went well? What is on your mind?"
                       className={`w-full flex-1 bg-transparent outline-none p-1 text-sm sm:text-base leading-[2.25rem] resize-none transition-all placeholder:text-stone-400/70 dark:placeholder:text-stone-600 folio-recto-editor ${getPaperClass(paperMode)} ${getFontClass(fontMode)}`}
                     />
 
@@ -1569,11 +1581,11 @@ export default function JournalPage() {
                         <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-double border-amber-500/80 bg-amber-950/20 backdrop-blur-xs flex flex-col items-center justify-center p-1 text-center shadow-[0_0_16px_rgba(245,158,11,0.25)]">
                           <div className="w-full h-full rounded-full border border-dashed border-amber-400/60 flex flex-col items-center justify-center">
                             <span className="text-[7px] font-mono tracking-widest text-amber-400 uppercase font-black">
-                              CODEX RITUALIS
+                              DAILY JOURNAL
                             </span>
                             <span className="text-base my-0.5">✦</span>
                             <span className="text-[6.5px] font-mono text-amber-300 font-bold tracking-wider uppercase">
-                              ETCHED & SEALED
+                              SAVED & SEALED
                             </span>
                             <span className="text-[6px] font-mono text-amber-400/80 mt-0.5">
                               {selectedDate}
@@ -1586,16 +1598,16 @@ export default function JournalPage() {
 
                   {/* Right Page Footer & Dog-Ear Corner Curl */}
                   <div className="relative z-20 pt-3 mt-2 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between text-[10px] font-mono text-stone-400 select-none">
-                    <span className="tracking-widest uppercase">FOLIO • RECTO [RIGHT]</span>
+                    <span className="tracking-widest uppercase">PAGE 2 • JOURNAL NOTES</span>
                     <div className="flex items-center gap-3">
                       <span className="tabular-nums font-numeric">{stats.words} words • {stats.chars} characters</span>
                       <button
                         type="button"
                         onClick={() => flipPage(1)}
                         className="hover:text-amber-400 flex items-center gap-1 transition-colors"
-                        title="Flip to Tomorrow"
+                        title="Go to Next Day"
                       >
-                        <span>NEXT</span>
+                        <span>NEXT DAY</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1604,7 +1616,7 @@ export default function JournalPage() {
                     <div
                       onClick={() => flipPage(1)}
                       className="page-corner-curl-right"
-                      title="Flip to Next Day (→)"
+                      title="Go to Next Day (→)"
                     />
                   </div>
                 </div>

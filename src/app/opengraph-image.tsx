@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Ritualis — Elevate Every Day | Sacred Habit Tracker";
+export const alt = "Ritualis — Daily Habit Studio";
 export const size = {
   width: 1200,
   height: 630,
@@ -19,23 +19,22 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0B0B0F 0%, #151522 50%, #07070A 100%)",
+          background: "linear-gradient(135deg, #09090B 0%, #141418 55%, #09090B 100%)",
           padding: "60px",
           fontFamily: "sans-serif",
           position: "relative",
           overflow: "hidden",
         }}
       >
-        {/* Ambient background glows */}
         <div
           style={{
             position: "absolute",
             top: "-100px",
             left: "150px",
-            width: "500px",
-            height: "500px",
+            width: "520px",
+            height: "520px",
             borderRadius: "50%",
-            background: "rgba(124, 58, 237, 0.25)",
+            background: "rgba(255, 92, 74, 0.2)",
             filter: "blur(120px)",
           }}
         />
@@ -47,26 +46,24 @@ export default async function Image() {
             width: "500px",
             height: "500px",
             borderRadius: "50%",
-            background: "rgba(234, 179, 8, 0.2)",
+            background: "rgba(245, 185, 66, 0.16)",
             filter: "blur(120px)",
           }}
         />
 
-        {/* Central Card */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(18, 18, 24, 0.85)",
-            border: "2px solid rgba(124, 58, 237, 0.4)",
+            background: "rgba(17, 17, 20, 0.94)",
+            border: "2px solid rgba(255, 92, 74, 0.3)",
             borderRadius: "36px",
             padding: "50px 80px",
             boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)",
           }}
         >
-          {/* Logo Symbol */}
           <div
             style={{
               display: "flex",
@@ -75,96 +72,59 @@ export default async function Image() {
               width: "90px",
               height: "90px",
               borderRadius: "24px",
-              background: "#0B0B0F",
-              border: "2px solid rgba(234, 179, 8, 0.4)",
+              background: "linear-gradient(135deg, #232329 0%, #09090B 100%)",
+              border: "2px solid rgba(255, 92, 74, 0.45)",
               marginBottom: "24px",
               fontSize: "44px",
+              color: "#FAFAFA",
+              fontWeight: 900,
             }}
           >
-            🔥
+            ✓
           </div>
 
-          {/* Title */}
           <div
             style={{
               fontSize: "64px",
               fontWeight: 900,
               letterSpacing: "-0.03em",
-              color: "#FFFFFF",
+              color: "#FAFAFA",
               display: "flex",
               alignItems: "center",
-              gap: "8px",
             }}
           >
             Ritual
-            <span
-              style={{
-                backgroundImage: "linear-gradient(90deg, #EA580C, #F59E0B, #10B981)",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              is
-            </span>
+            <span style={{ color: "#FF5C4A" }}>is</span>
           </div>
 
-          {/* Tagline */}
           <div
             style={{
-              fontSize: "20px",
+              fontSize: "18px",
               fontWeight: 800,
-              letterSpacing: "0.25em",
-              color: "#EAB308",
+              letterSpacing: "0.24em",
+              color: "#F5B942",
               textTransform: "uppercase",
               marginTop: "10px",
             }}
           >
-            E L E V A T E   E V E R Y   D A Y
+            DAILY HABIT STUDIO
           </div>
 
           <div
             style={{
               fontSize: "20px",
-              color: "#A0A0B2",
+              color: "#A1A1AA",
               marginTop: "20px",
               maxWidth: "700px",
               textAlign: "center",
               lineHeight: 1.4,
             }}
           >
-            The Sacred Habit & Daily Routine Architecture • Streak Shields • Habit Stacking • Deep Analytics
-          </div>
-
-          {/* Feature Badges */}
-          <div
-            style={{
-              display: "flex",
-              gap: "14px",
-              marginTop: "32px",
-            }}
-          >
-            {["Numeric Counters", "Routine Stacking", "Streak Freeze 🛡️", "Micro-Notes", "50+ Badges"].map((badge) => (
-              <div
-                key={badge}
-                style={{
-                  padding: "8px 18px",
-                  borderRadius: "9999px",
-                  background: "rgba(124, 58, 237, 0.15)",
-                  border: "1px solid rgba(124, 58, 237, 0.35)",
-                  color: "#FFFFFF",
-                  fontSize: "14px",
-                  fontWeight: 700,
-                }}
-              >
-                {badge}
-              </div>
-            ))}
+            Make checking in the best part of your day • 14-Day Grids • 90-Day Heatmaps • Streak Shields
           </div>
         </div>
       </div>
     ),
-    {
-      ...size,
-    }
+    { ...size }
   );
 }

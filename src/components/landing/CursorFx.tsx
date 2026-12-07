@@ -14,7 +14,6 @@ export default function CursorFx() {
   const ringPos = useRef({ x: -100, y: -100 });
 
   useEffect(() => {
-    // Disable on touch devices
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     if (isTouch) return;
 
@@ -42,7 +41,6 @@ export default function CursorFx() {
 
     let animId: number;
     const render = () => {
-      // Fast, lightweight lerp for ring follower
       const dx = mousePos.current.targetX - ringPos.current.x;
       const dy = mousePos.current.targetY - ringPos.current.y;
       ringPos.current.x += dx * 0.2;
@@ -76,7 +74,6 @@ export default function CursorFx() {
 
   return (
     <>
-      {/* Outer Magnetic Ring (Lightweight CSS transforms, zero canvas lag) */}
       <div
         ref={ringRef}
         className="fixed top-0 left-0 pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 transition-[width,height,background-color,border-color] duration-150 ease-out will-change-transform"
@@ -85,15 +82,14 @@ export default function CursorFx() {
           height: isClicking ? 20 : isHoveringInteractive ? 40 : 26,
           borderRadius: "9999px",
           border: isHoveringInteractive
-            ? "1.5px solid rgba(234, 88, 12, 0.8)"
-            : "1px solid rgba(234, 88, 12, 0.4)",
+            ? "1.5px solid rgba(22, 163, 74, 0.75)"
+            : "1px solid rgba(22, 163, 74, 0.35)",
           backgroundColor: isHoveringInteractive
-            ? "rgba(234, 88, 12, 0.12)"
+            ? "rgba(22, 163, 74, 0.1)"
             : "transparent",
         }}
       />
 
-      {/* Center Precise Dot */}
       <div
         ref={dotRef}
         className="fixed top-0 left-0 pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 will-change-transform"
@@ -101,8 +97,8 @@ export default function CursorFx() {
           width: isClicking ? 5 : isHoveringInteractive ? 3 : 4,
           height: isClicking ? 5 : isHoveringInteractive ? 3 : 4,
           borderRadius: "9999px",
-          backgroundColor: isHoveringInteractive ? "#F59E0B" : "#FFFFFF",
-          boxShadow: "0 0 6px rgba(234, 88, 12, 0.5)",
+          backgroundColor: isHoveringInteractive ? "#F59E0B" : "#E54837",
+          boxShadow: "0 0 6px rgba(22, 163, 74, 0.4)",
         }}
       />
     </>

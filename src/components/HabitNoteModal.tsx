@@ -53,16 +53,15 @@ export default function HabitNoteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] p-5 text-white flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] p-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <FileText className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-base font-black font-display leading-tight">Daily Micro-Reflection</h3>
+              <h3 className="text-base font-black font-display leading-tight text-white">Quick Check-In Note</h3>
               <p className="text-white/80 text-[11px] font-medium">{habitName} • {date}</p>
             </div>
           </div>
@@ -74,40 +73,39 @@ export default function HabitNoteModal({
           </button>
         </div>
 
-        {/* Content */}
         <div className="p-5 space-y-4">
           <div>
-            <label className="text-xs font-bold text-stone-700 dark:text-stone-300 block mb-1.5">
-              Quick Win, Observation, or Obstacle
+            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] block mb-1.5">
+              How did it go today?
             </label>
             <textarea
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g., Felt energized, pushed through last 5 minutes, finished Chapter 3..."
+              placeholder="e.g., Felt energized, finished 20 pages, kept it light today..."
               maxLength={240}
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] p-3 text-xs sm:text-sm text-stone-900 dark:text-white outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all resize-none"
+              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] p-3 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837] focus:ring-2 focus:ring-[#E54837]/20 transition-all resize-none"
             />
-            <div className="flex justify-between items-center mt-1 text-[11px] text-stone-400 dark:text-[#9090A0]">
+            <div className="flex justify-between items-center mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
               <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#F59E0B]" />
-                Micro-reflections reinforce neural habits
+                <Sparkles className="w-3 h-3 text-[#E54837] dark:text-[#FF5C4A]" />
+                Short notes help reinforce habits
               </span>
               <span>{note.length}/240</span>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-stone-100 dark:border-[#272732]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2DFD7] dark:border-[#24242A]">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-[#1A1A22] transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold shadow-md shadow-orange-500/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold shadow-md hover:brightness-105 active:scale-95 transition-all disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{saving ? "Saving..." : "Save Note"}</span>

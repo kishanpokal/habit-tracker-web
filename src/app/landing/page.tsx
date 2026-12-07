@@ -1,389 +1,131 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import {
   ArrowRight,
-  BarChart3,
-  BookOpen,
-  Award,
+  Check,
   Flame,
-  Zap,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Sunset,
+  BookOpen,
+  Timer,
   Volume2,
   VolumeX,
+  CalendarDays,
 } from "lucide-react";
 import RitualisLogo from "@/components/RitualisLogo";
 import LiveHabitLab from "@/components/landing/LiveHabitLab";
-import BentoTiltCard from "@/components/landing/BentoTiltCard";
 import { soundFX } from "@/lib/soundEffects";
 import { useAuth } from "@/context/AuthContext";
 
-gsap.registerPlugin(ScrollTrigger);
-
-// Dynamically load ambient Canvas & Cursor (no SSR)
-const ScrollWorldCanvas = dynamic(
-  () => import("@/components/landing/ScrollWorldCanvas"),
-  { ssr: false }
+// Deterministic 18-week sample heatmap for the product preview card
+const SAMPLE_HEATMAP = Array.from({ length: 18 }, (_, week) =>
+  Array.from({ length: 7 }, (_, day) => {
+    const idx = week * 7 + day;
+    if (idx === 45 || idx === 88) return 4; // Streak Shield used
+    if ((idx * 7 + 3) % 11 === 0) return 0; // Missed
+    if ((idx * 3 + 1) % 5 === 0) return 2; // Partial
+    return 3; // Full green day
+  })
 );
-const CursorFx = dynamic(
-  () => import("@/components/landing/CursorFx"),
-  { ssr: false }
-);
-
-const BENTO_FEATURES = [
-  {
-    title: "Smart Analytics",
-    desc: "Weekday rhythm mapping, velocity trends, and consistency scoring — all computed in real time.",
-    badge: "Intelligence",
-    stat: "99.4% Accurate",
-    icon: <BarChart3 className="w-5 h-5 text-[#EA580C]" />,
-    accentColor: "#EA580C",
-    className: "col-span-1 md:col-span-2",
-  },
-  {
-    title: "Daily Journal",
-    desc: "Tactile reflection space with grounded mood tracking, typewriter stats, and mindful prompts.",
-    badge: "Mindset",
-    stat: "Archival Craft",
-    icon: <BookOpen className="w-5 h-5 text-[#10B981]" />,
-    accentColor: "#10B981",
-    className: "col-span-1",
-  },
-  {
-    title: "75+ Achievements",
-    desc: "Forge badges from Raw Iron to Mythic Aurum as you build unstoppable momentum.",
-    badge: "Ascension",
-    stat: "75+ Badges",
-    icon: <Award className="w-5 h-5 text-[#F59E0B]" />,
-    accentColor: "#F59E0B",
-    className: "col-span-1",
-  },
-  {
-    title: "Unbroken Streaks",
-    desc: "Historical heatmaps, compounding counters, and daily chain tracking.",
-    badge: "Discipline",
-    stat: "Zero Broken Days",
-    icon: <Flame className="w-5 h-5 text-[#EA580C]" />,
-    accentColor: "#EA580C",
-    className: "col-span-1",
-  },
-  {
-    title: "Offline-First",
-    desc: "Ultra-fast local cache. Works flawlessly in transit, on flights, anywhere.",
-    badge: "Speed",
-    stat: "100% Offline",
-    icon: <Zap className="w-5 h-5 text-[#10B981]" />,
-    accentColor: "#10B981",
-    className: "col-span-1 md:col-span-2",
-  },
-];
 
 export default function LandingPage() {
-  const router = useRouter();
   const { user } = useAuth();
+  const { resolvedTheme, setTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [isMuted, setIsMuted] = useState(soundFX.getMuted());
-  const [countdown, setCountdown] = useState(5);
-  const [redirectCancelled, setRedirectCancelled] = useState(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
-  const labRef = useRef<HTMLElement>(null);
-  const bentoRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLElement>(null);
-
-  // 5-Second Auto-Redirect: if user does not click, redirect to dashboard or login
-  useEffect(() => {
-    if (redirectCancelled) return;
-
-    // Cancel auto-redirect if user scrolls down to explore
-    const handleScrollCancel = () => {
-      if (window.scrollY > 40) {
-        setRedirectCancelled(true);
-      }
-    };
-    window.addEventListener("scroll", handleScrollCancel, { passive: true });
-
-    // Decrement countdown visually
-    const countdownInterval = setInterval(() => {
-      setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-
-    // Trigger router.push as an independent timer side-effect (NEVER inside setState)
-    const redirectTimer = setTimeout(() => {
-      router.push(user ? "/dashboard" : "/login");
-    }, 5000);
-
-    return () => {
-      clearTimeout(redirectTimer);
-      clearInterval(countdownInterval);
-      window.removeEventListener("scroll", handleScrollCancel);
-    };
-  }, [user, router, redirectCancelled]);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 25);
+    const handleScroll = () => setScrolled(window.scrollY > 16);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const toggleSound = () => {
-    const nextState = soundFX.toggleMute();
-    setIsMuted(nextState);
-    if (!nextState) soundFX.playClick();
+    const next = soundFX.toggleMute();
+    setIsMuted(next);
+    if (!next) soundFX.playClick();
   };
 
-  // ━━━━━ GSAP SCROLL ANIMATIONS ━━━━━
-  useGSAP(
-    () => {
-      // 0. Scroll progress bar
-      if (progressBarRef.current) {
-        gsap.to(progressBarRef.current, {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.3,
-          },
-        });
-      }
-
-      // 1. Hero stagger reveal (clean 2D, zero scroll lag)
-      if (heroRef.current) {
-        const heroTl = gsap.timeline({
-          defaults: { duration: 0.7, ease: "power2.out" },
-        });
-
-        heroTl
-          .from("[data-hero-badge]", {
-            y: -20,
-            opacity: 0,
-            duration: 0.5,
-          })
-          .from(
-            "[data-hero-heading]",
-            {
-              y: 30,
-              opacity: 0,
-              duration: 0.7,
-            },
-            "-=0.2"
-          )
-          .from(
-            "[data-hero-sub]",
-            {
-              y: 20,
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.3"
-          )
-          .from(
-            "[data-hero-cta]",
-            {
-              y: 15,
-              opacity: 0,
-              duration: 0.4,
-            },
-            "-=0.2"
-          );
-      }
-
-      // 2. Section divider lines draw-in
-      gsap.utils.toArray<HTMLElement>("[data-divider]").forEach((line) => {
-        gsap.from(line, {
-          scaleX: 0,
-          duration: 1.0,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: line,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
-
-      // 3. Live Lab section reveal
-      if (labRef.current) {
-        const labElements = labRef.current.querySelectorAll("[data-lab-reveal]");
-        gsap.from(labElements, {
-          y: 50,
-          opacity: 0,
-          scale: 0.97,
-          stagger: 0.15,
-          duration: 0.7,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: labRef.current,
-            start: "top 78%",
-            once: true,
-          },
-        });
-      }
-
-      // 4. Bento grid stagger
-      if (bentoRef.current) {
-        const cards = bentoRef.current.querySelectorAll("[data-bento-card]");
-        gsap.from(cards, {
-          y: 40,
-          opacity: 0,
-          stagger: 0.08,
-          duration: 0.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: bentoRef.current,
-            start: "top 78%",
-            once: true,
-          },
-        });
-
-        // Section header
-        const bentoHeader = bentoRef.current.querySelectorAll("[data-bento-header]");
-        gsap.from(bentoHeader, {
-          y: 35,
-          opacity: 0,
-          stagger: 0.1,
-          duration: 0.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: bentoRef.current,
-            start: "top 82%",
-            once: true,
-          },
-        });
-      }
-
-      // 5. Final CTA
-      if (ctaRef.current) {
-        const ctaTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: ctaRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-
-        ctaTl
-          .from("[data-cta-logo]", {
-            scale: 0.5,
-            opacity: 0,
-            duration: 0.6,
-            ease: "back.out(1.7)",
-          })
-          .from(
-            "[data-cta-heading]",
-            {
-              y: 40,
-              opacity: 0,
-              duration: 0.7,
-              ease: "power2.out",
-            },
-            "-=0.2"
-          )
-          .from(
-            "[data-cta-sub]",
-            {
-              y: 25,
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.3"
-          )
-          .from(
-            "[data-cta-button]",
-            {
-              y: 20,
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.2"
-          );
-      }
-    },
-    { scope: containerRef }
-  );
-
-
-
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen bg-[#0B0B0F] text-white selection:bg-[#EA580C]/30 selection:text-white relative overflow-x-hidden"
-    >
-      {/* ━━━━━ SCROLL PROGRESS BAR ━━━━━ */}
-      <div
-        ref={progressBarRef}
-        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] z-50 origin-left"
-        style={{ transform: "scaleX(0)" }}
-      />
-
-      {/* ━━━━━ AMBIENT CANVAS BACKDROP ━━━━━ */}
-      <ScrollWorldCanvas />
-
-      {/* ━━━━━ CUSTOM CURSOR ━━━━━ */}
-      <CursorFx />
-
-      {/* ━━━━━ GLASS NAVIGATION ━━━━━ */}
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] overflow-x-hidden transition-colors">
+      {/* ━━━━━ TOP NAVIGATION BAR ━━━━━ */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 transition-all duration-200 ${
           scrolled
-            ? "bg-[#0B0B0F]/85 backdrop-blur-2xl border-b border-[#272732] py-3.5 shadow-2xl"
-            : "bg-transparent py-5"
+            ? "bg-[#F5F4F0]/92 dark:bg-[#09090B]/92 backdrop-blur-xl border-b border-[#E2DFD7] dark:border-[#24242A]"
+            : "bg-transparent border-b border-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <Link href="/" className="transition-transform hover:scale-105 active:scale-95">
-            <RitualisLogo size="sm" animated={true} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <RitualisLogo size="sm" animated={false} />
           </Link>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <nav className="hidden md:flex items-center gap-7 text-xs font-bold text-[#52525B] dark:text-[#A1A1AA]">
+            <a href="#preview" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
+              Live Board
+            </a>
+            <a href="#daily-loop" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
+              How It Works
+            </a>
+            <a href="#features" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
+              Features
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {mounted && (
+              <button
+                onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+                aria-label="Toggle theme"
+                className="p-2 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
+              >
+                {resolvedTheme === "dark" ? (
+                  <Sun className="w-4 h-4 text-[#FBBF24]" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[#141416]" />
+                )}
+              </button>
+            )}
+
             <button
               onClick={toggleSound}
-              aria-label="Toggle Sound Effects"
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#121218] border border-[#272732] text-[#9090A0] hover:text-[#F59E0B] hover:border-[#F59E0B]/40 transition-all flex items-center gap-1.5 text-xs font-bold"
+              aria-label="Toggle sound"
+              className="p-2 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#E54837] dark:hover:text-[#FF5C4A] transition-colors"
+              title={isMuted ? "Unmute sound effects" : "Mute sound effects"}
             >
-              {isMuted ? (
-                <>
-                  <VolumeX className="w-4 h-4 text-slate-500" />
-                  <span className="hidden sm:inline">Muted</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-4 h-4 text-[#F59E0B] animate-pulse" />
-                  <span className="hidden sm:inline text-[#F59E0B]">Audio ON</span>
-                </>
-              )}
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />}
             </button>
 
             {user ? (
               <Link
                 href="/dashboard"
-                className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] shadow-lg shadow-orange-600/25 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-1.5"
               >
-                <span>Dashboard</span>
+                <span>Open Today</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="text-xs sm:text-sm font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-xl hover:bg-[#121218] transition-colors"
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 text-white text-xs sm:text-sm font-black rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] shadow-lg shadow-orange-600/25 hover:brightness-110 active:scale-95 transition-all"
+                  className="px-4 py-2 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-sm hover:opacity-90 transition-all"
                 >
-                  Get Started
+                  Start Free
                 </Link>
               </>
             )}
@@ -391,187 +133,245 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* ━━━━━ HERO SECTION ━━━━━ */}
-      <section
-        ref={heroRef}
-        className="relative min-h-[92vh] flex flex-col justify-center items-center pt-32 pb-20 px-4 sm:px-6 lg:px-8 text-center z-10"
-      >
-        <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
-          {/* Badge */}
-          <div
-            data-hero-badge
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#121218]/90 border border-[#272732] text-xs font-bold text-[#F59E0B] backdrop-blur-md shadow-xs"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse" />
-            <span className="tracking-wide">Track habits, build momentum, stay consistent</span>
-          </div>
-
-          {/* Heading — high-contrast display typography */}
-          <h1
-            data-hero-heading
-            className="display-hero text-balance text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-[1.04]"
-          >
-            <span className="block text-white">
-              Build the chain.
-            </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
-              Every day compounds.
-            </span>
-          </h1>
-
-          {/* Subtitle */}
-          <p
-            data-hero-sub
-            className="text-base sm:text-lg md:text-xl text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty"
-          >
-            Track streaks, analyze your rhythm, write reflections,
-            and ascend through 60+ achievements — all in one place.
-          </p>
-
-          {/* CTAs */}
-          <div
-            data-hero-cta
-            className="flex flex-col items-center justify-center gap-3 pt-2 max-w-md mx-auto"
-          >
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full">
-              <Link
-                href={user ? "/dashboard" : "/login"}
-                onClick={() => setRedirectCancelled(true)}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#EA580C] via-[#F07A50] to-[#C2410C] text-white text-sm font-black shadow-xl shadow-orange-600/25 hover:scale-105 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 group relative"
-              >
-                {!redirectCancelled && countdown > 0 ? (
-                  <>
-                    <span>{user ? `Entering Dashboard (${countdown}s)` : `Opening App (${countdown}s)`}</span>
-                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping" />
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </>
-                ) : (
-                  <>
-                    <span>{user ? "Open Dashboard" : "Start Free"}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </Link>
-
-              <Link
-                href="#live-lab"
-                onClick={() => setRedirectCancelled(true)}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#121218] border border-[#272732] text-slate-200 text-sm font-bold hover:bg-[#1A1A22] hover:border-[#EA580C]/40 hover:text-white transition-all flex items-center justify-center gap-2"
-              >
-                <span>See it in action</span>
-              </Link>
+      {/* ━━━━━ ASYMMETRIC SPLIT HERO WITH LIVE APP BOARD ━━━━━ */}
+      <section id="preview" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-16 sm:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left: Clear Editorial Pitch */}
+          <div className="lg:col-span-5 space-y-6 text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 border border-[#E54837]/20 text-[11px] font-bold text-[#E54837] dark:text-[#FF5C4A]">
+              <Flame className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#FB923C] fill-current" />
+              <span>Designed to bring you back every day</span>
             </div>
 
-            {/* Auto-redirect status pill */}
-            {!redirectCancelled && countdown > 0 && (
-              <button
-                onClick={() => setRedirectCancelled(true)}
-                className="text-[11px] text-[#9090A0] hover:text-[#EAB308] transition-colors py-1 px-3 rounded-full hover:bg-white/5 flex items-center gap-1.5"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#EAB308] animate-pulse" />
-                <span>Redirecting in {countdown}s • Click to stay here</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold font-display tracking-tight leading-[1.06] text-[#141416] dark:text-[#FAFAFA]">
+              Make checking in the best part of your day.
+            </h1>
 
-      {/* ━━━━━ DIVIDER ━━━━━ */}
-      <div className="max-w-4xl mx-auto px-4">
-        <div data-divider className="h-px bg-gradient-to-r from-transparent via-[#272732] to-transparent origin-center" />
-      </div>
-
-      {/* ━━━━━ LIVE INTERACTIVE SANDBOX ━━━━━ */}
-      <section ref={labRef} id="live-lab" className="relative py-24 px-4 sm:px-6 lg:px-8 z-10">
-        <div className="max-w-4xl mx-auto text-center mb-10">
-          <div data-lab-reveal className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EAB308]/10 text-[#EAB308] border border-[#EAB308]/20 text-[11px] font-bold uppercase tracking-widest mb-3">
-            <Flame className="w-3.5 h-3.5 fill-[#EAB308]" />
-            <span>Interactive Demo</span>
-          </div>
-          <h2 data-lab-reveal className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight mb-3 text-balance">
-            Try it right now.
-          </h2>
-          <p data-lab-reveal className="text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty">
-            Click any habit below to complete it. Watch the streak count, hear the audio feedback.
-          </p>
-        </div>
-
-        <div data-lab-reveal>
-          <LiveHabitLab />
-        </div>
-      </section>
-
-      {/* ━━━━━ DIVIDER ━━━━━ */}
-      <div className="max-w-4xl mx-auto px-4">
-        <div data-divider className="h-px bg-gradient-to-r from-transparent via-[#272732] to-transparent origin-center" />
-      </div>
-
-      {/* ━━━━━ FEATURES BENTO GRID ━━━━━ */}
-      <section ref={bentoRef} className="relative py-28 px-4 sm:px-6 lg:px-8 z-10">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 data-bento-header className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight mb-3 text-balance">
-              Everything you need.
-            </h2>
-            <p data-bento-header className="text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto font-normal leading-relaxed text-pretty">
-              Built to remove friction, celebrate streaks, and cultivate daily momentum.
+            <p className="text-base sm:text-lg text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+              See your 14-day habit chains at a glance, tap to check off routines, protect busy days with Streak Shields, and reflect in a calm paper journal.
             </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Link
+                href={user ? "/dashboard" : "/register"}
+                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white text-sm font-bold shadow-lg shadow-black/15 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                <span>{user ? "Go to Today's Board" : "Create Free Habit Board"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              {!user && (
+                <Link
+                  href="/login"
+                  className="px-6 py-3.5 rounded-2xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#141416] dark:text-[#FAFAFA] text-sm font-bold hover:border-[#E54837]/40 transition-all text-center"
+                >
+                  Sign In
+                </Link>
+              )}
+            </div>
+
+            {/* Grounded Feature Checklist */}
+            <div className="pt-3 grid grid-cols-3 gap-3 border-t border-[#E2DFD7] dark:border-[#24242A]">
+              <div>
+                <p className="text-base font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">14-Day</p>
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Chain per habit</p>
+              </div>
+              <div>
+                <p className="text-base font-extrabold font-display text-[#D99B26] dark:text-[#F5B942]">2 / wk</p>
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Streak shields</p>
+              </div>
+              <div>
+                <p className="text-base font-extrabold font-display text-[#D97706] dark:text-[#FBBF24]">Free</p>
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Synced everywhere</p>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-            {BENTO_FEATURES.map((feat, i) => (
-              <div key={i} data-bento-card>
-                <BentoTiltCard {...feat} />
-              </div>
-            ))}
+          {/* Right: Live Interactive App Board */}
+          <div className="lg:col-span-7">
+            <LiveHabitLab />
           </div>
         </div>
       </section>
 
-      {/* ━━━━━ DIVIDER ━━━━━ */}
-      <div className="max-w-4xl mx-auto px-4">
-        <div data-divider className="h-px bg-gradient-to-r from-transparent via-[#272732] to-transparent origin-center" />
-      </div>
+      {/* ━━━━━ VISUAL PRODUCT SHOWCASE (HEATMAP + ROUTINE TIMELINE) ━━━━━ */}
+      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 border-t border-[#E2DFD7] dark:border-[#24242A]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Showcase 1: Living Heatmap + Streak Shields */}
+          <div className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A]">
+                  <CalendarDays className="w-4 h-4" />
+                  <span>Visual Consistency Grid</span>
+                </span>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D99B26]/10 text-[#D99B26] dark:text-[#F5B942]">
+                  Never Miss Twice
+                </span>
+              </div>
+              <h2 className="text-2xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+                Don&apos;t break your daily chain.
+              </h2>
+              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
+                Every day you show up lights up another vermilion square. Have an unavoidable travel or sick day? Tap a champagne Streak Shield so your streak stays intact.
+              </p>
+            </div>
 
-      {/* ━━━━━ FINAL CTA ━━━━━ */}
-      <section ref={ctaRef} className="relative py-32 px-4 sm:px-6 lg:px-8 z-10 overflow-hidden text-center">
-        {/* Soft radial glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-[#EA580C]/15 via-[#10B981]/10 to-transparent rounded-full blur-[120px] pointer-events-none" />
-
-        <div className="max-w-3xl mx-auto relative z-10 space-y-6">
-          <div data-cta-logo className="inline-flex p-3 rounded-2xl bg-[#0B0B0F] border border-[#272732] shadow-2xl mb-2">
-            <RitualisLogo size="lg" showText={false} animated={true} />
+            {/* Real Visual Heatmap Preview */}
+            <div className="p-4 rounded-2xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A] overflow-x-auto">
+              <div className="flex gap-1.5 min-w-max">
+                {SAMPLE_HEATMAP.map((week, wIdx) => (
+                  <div key={wIdx} className="flex flex-col gap-1.5">
+                    {week.map((val, dIdx) => (
+                      <div
+                        key={dIdx}
+                        className={`w-3.5 h-3.5 rounded-[4px] ${
+                          val === 3
+                            ? "bg-[#E54837] dark:bg-[#FF5C4A]"
+                            : val === 2
+                            ? "bg-[#E54837]/45 dark:bg-[#FF5C4A]/45"
+                            : val === 4
+                            ? "bg-[#D99B26]"
+                            : "bg-[#E2DFD7] dark:bg-[#1A1A20]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between mt-3 text-[10px] font-bold text-[#71717A]">
+                <span>18 weeks of momentum</span>
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-[3px] bg-[#E54837] dark:bg-[#FF5C4A]" /> Done
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-[3px] bg-[#D99B26]" /> Shielded
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <h2 data-cta-heading className="text-4xl sm:text-6xl font-extrabold font-display tracking-tight leading-tight text-balance">
-            Start today.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
-              Build tomorrow.
-            </span>
-          </h2>
+          {/* Showcase 2: Routine Timeline + Focus + Journal */}
+          <div className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706] dark:text-[#FBBF24]">
+                  <Sun className="w-4 h-4" />
+                  <span>Structured by Time of Day</span>
+                </span>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA]">
+                  Morning · Noon · Night
+                </span>
+              </div>
+              <h2 className="text-2xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+                Your whole day, calmly organized.
+              </h2>
+              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
+                Stack habits into Morning, Afternoon, and Evening blocks, run a built-in Pomodoro timer, and capture evening reflections in your personal notebook.
+              </p>
+            </div>
 
-          <p data-cta-sub className="text-base sm:text-lg text-[#94A3B8] max-w-lg mx-auto font-normal leading-relaxed text-pretty">
-            Join thousands building sacred consistency with Ritualis. Free forever, no credit card.
-          </p>
+            {/* Visual Timeline Card */}
+            <div className="space-y-2.5">
+              {[
+                { label: "Morning Anchor", progress: "3 / 3 done", pct: 100, icon: <Sun className="w-3.5 h-3.5 text-[#D97706]" />, bar: "bg-[#E54837] dark:bg-[#FF5C4A]" },
+                { label: "Afternoon Focus", progress: "1 / 2 done", pct: 50, icon: <Sunset className="w-3.5 h-3.5 text-[#D99B26]" />, bar: "bg-[#D99B26]" },
+                { label: "Evening Wind-Down", progress: "Ready tonight", pct: 20, icon: <Moon className="w-3.5 h-3.5 text-[#52525B]" />, bar: "bg-[#D97706]" },
+              ].map((block) => (
+                <div
+                  key={block.label}
+                  className="p-3.5 rounded-2xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A]"
+                >
+                  <div className="flex items-center justify-between text-xs font-bold mb-2">
+                    <span className="flex items-center gap-2 text-[#141416] dark:text-[#FAFAFA]">
+                      {block.icon}
+                      {block.label}
+                    </span>
+                    <span className="text-[#52525B] dark:text-[#A1A1AA] font-numeric">{block.progress}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#E2DFD7] dark:bg-[#1A1A20] overflow-hidden">
+                    <div className={`h-full rounded-full ${block.bar}`} style={{ width: `${block.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <div data-cta-button className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+      {/* ━━━━━ 3-STEP DAILY LOOP ━━━━━ */}
+      <section id="daily-loop" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 border-t border-[#E2DFD7] dark:border-[#24242A]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="text-eyebrow text-[#E54837] dark:text-[#FF5C4A]">The Comeback Loop</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-display mt-1">
+              Built for real life, not perfection.
+            </h2>
+          </div>
+          <Link
+            href={user ? "/dashboard" : "/register"}
+            className="text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline flex items-center gap-1"
+          >
+            <span>Start your board in 30 seconds</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            {
+              step: "01",
+              icon: <Check className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />,
+              title: "One-Tap Daily Check-Ins",
+              desc: "Open Today's Board, tap your morning habits or +/- counters, and watch your 14-day chain fill in immediately.",
+            },
+            {
+              step: "02",
+              icon: <Timer className="w-4 h-4 text-[#D99B26] dark:text-[#F5B942]" />,
+              title: "Focus Timer & Goal Milestones",
+              desc: "Pair habits with deep-work Pomodoro sessions and track long-term milestone checklists without leaving the app.",
+            },
+            {
+              step: "03",
+              icon: <BookOpen className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />,
+              title: "Evening Journal & Badges",
+              desc: "Capture quick mood check-ins on lined paper and unlock 75+ milestone badges as your streaks compound.",
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A] flex items-center justify-center">
+                  {item.icon}
+                </div>
+                <span className="text-xs font-black font-numeric text-[#71717A]">{item.step}</span>
+              </div>
+              <h3 className="text-lg font-bold font-display text-[#141416] dark:text-[#FAFAFA]">{item.title}</h3>
+              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ━━━━━ COMPACT FOOTER CTA ━━━━━ */}
+      <footer className="border-t border-[#E2DFD7] dark:border-[#24242A] bg-white/60 dark:bg-[#111114]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <RitualisLogo size="xs" />
+            <span className="text-xs text-[#71717A]">© {new Date().getFullYear()} Ritualis</span>
+          </div>
+          <div className="flex items-center gap-3">
             <Link
               href={user ? "/dashboard" : "/register"}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] text-white text-sm font-black shadow-2xl shadow-orange-600/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold hover:opacity-90 transition-all"
             >
-              <span>{user ? "Open Dashboard" : "Create Free Account"}</span>
-              <ArrowRight className="w-4 h-4" />
+              {user ? "Open Dashboard →" : "Get Started Free →"}
             </Link>
           </div>
         </div>
-      </section>
-
-      {/* ━━━━━ FOOTER ━━━━━ */}
-      <footer className="relative py-12 px-4 border-t border-[#272732] bg-[#0B0B0F]/90 z-10 text-center text-xs text-[#9090A0] space-y-3">
-        <div className="flex items-center justify-center">
-          <RitualisLogo size="xs" />
-        </div>
-        <p>© {new Date().getFullYear()} Ritualis. Elevate every day.</p>
       </footer>
     </div>
   );

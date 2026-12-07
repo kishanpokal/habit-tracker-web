@@ -49,8 +49,8 @@ const caveat = Caveat({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F9F9FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B0F" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F4F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -207,7 +207,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${newsreader.variable} ${courierPrime.variable} ${caveat.variable} font-sans antialiased overflow-x-hidden selection:bg-[#EA580C]/25 selection:text-white`}>
+      <body className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${newsreader.variable} ${courierPrime.variable} ${caveat.variable} font-sans antialiased overflow-x-hidden selection:bg-[#E54837]/20 dark:selection:bg-[#FF5C4A]/25`}>
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>{children}</AuthProvider>

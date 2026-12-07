@@ -213,11 +213,11 @@ function HeroSceneInner({ isMobile }: { isMobile: boolean }) {
     () => [
       { args: [1.5, 0.04, 16, 100], position: [-1.5, 0.8, -1], rotSpeed: [0.003, 0.005], color: "#EA580C" },
       { args: [2.2, 0.03, 16, 100], position: [1.8, -0.5, 0.5], rotSpeed: [0.004, 0.003], color: "#F59E0B" },
-      { args: [1.0, 0.035, 16, 100], position: [0.5, 1.5, -2], rotSpeed: [0.005, 0.002], color: "#10B981" },
+      { args: [1.0, 0.035, 16, 100], position: [0.5, 1.5, -2], rotSpeed: [0.005, 0.002], color: "#FF5C4A" },
       { args: [1.8, 0.025, 16, 100], position: [-2.0, -1.2, 1], rotSpeed: [0.002, 0.006], color: "#D9531E" },
       { args: [0.8, 0.04, 16, 100], position: [2.5, 0.3, -1.5], rotSpeed: [0.006, 0.004], color: "#F59E0B" },
       { args: [2.5, 0.02, 16, 100], position: [0, 0, 0], rotSpeed: [0.001, 0.003], color: "#EA580C" },
-      { args: [1.3, 0.03, 16, 100], position: [-0.8, -1.8, 2], rotSpeed: [0.004, 0.005], color: "#10B981" },
+      { args: [1.3, 0.03, 16, 100], position: [-0.8, -1.8, 2], rotSpeed: [0.004, 0.005], color: "#FF5C4A" },
     ],
     []
   );
@@ -297,8 +297,8 @@ export function MiniCanvas({ shapeKey }: { shapeKey: string }) {
   const shapeMap: Record<string, { geometry: React.ReactNode; color: string; wireframe?: boolean }> = {
     analytics: { geometry: <torusKnotGeometry args={[0.4, 0.15, 100, 16]} />, color: "#EA580C" },
     streak: { geometry: <icosahedronGeometry args={[0.5, 0]} />, color: "#F59E0B" },
-    categories: { geometry: <octahedronGeometry args={[0.5, 0]} />, color: "#10B981" },
-    pwa: { geometry: <sphereGeometry args={[0.45, 16, 16]} />, color: "#059669", wireframe: true },
+    categories: { geometry: <octahedronGeometry args={[0.5, 0]} />, color: "#FF5C4A" },
+    pwa: { geometry: <sphereGeometry args={[0.45, 16, 16]} />, color: "#C93A2B", wireframe: true },
     darkmode: { geometry: <boxGeometry args={[0.6, 0.6, 0.6]} />, color: "#D9531E" },
     export: { geometry: <tetrahedronGeometry args={[0.55, 0]} />, color: "#CA8A04" },
   };

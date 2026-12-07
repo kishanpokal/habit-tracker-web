@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Tell Tailwind v4 to use class-based dark mode (next-themes adds .dark to <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -15,53 +14,59 @@
 
 @layer base {
   :root {
-    /* Font Fallbacks & Aliases */
     --font-inter: var(--font-sans);
     --font-outfit: var(--font-display);
 
-    /* 60% Canvas: Warm Parchment Alabaster */
-    --background: #FAF8F5;
-    --foreground: #171615;
+    /* 60% Canvas: Warm Gallery Stone */
+    --background: #F5F4F0;
+    --foreground: #141416;
 
-    /* 30% Structure: Crisp Studio Surface & Warm Clay Stone Border */
+    /* 30% Structure: Pure Paper & Warm Hairline */
     --card: #FFFFFF;
-    --card-border: #E7E4DC;
-    --muted: #F2EFEB;
-    --muted-foreground: #524E4A;
-    --subtle-foreground: #78736E;
+    --card-subtle: #FAF9F6;
+    --card-border: #E2DFD7;
+    --muted: #ECEAE4;
+    --muted-foreground: #52525B;
+    --subtle-foreground: #71717A;
 
-    /* 10% Complementary Accent: Burnished Terracotta & Deep Forest Jade */
-    --primary: #D9531E;
-    --primary-gradient: linear-gradient(135deg, #D9531E 0%, #C2410C 100%);
-    --secondary: #0D7B54;
-    --accent: #F59E0B;
-    --success: #059669;
-    --ring: rgba(217, 83, 30, 0.25);
+    /* 10% Brand Trio: Warm Vermilion Coral, Burnished Champagne & Crisp Obsidian */
+    --primary: #E54837;
+    --primary-hover: #C93A2B;
+    --primary-soft: rgba(229, 72, 55, 0.1);
+    --primary-gradient: linear-gradient(135deg, #E54837 0%, #D97706 100%);
+    --secondary: #D99B26;
+    --accent: #D99B26;
+    --streak: #E54837;
+    --success: #E54837;
+    --ring: rgba(229, 72, 55, 0.25);
   }
 
   .dark {
-    /* Font Fallbacks & Aliases */
     --font-inter: var(--font-sans);
     --font-outfit: var(--font-display);
 
-    /* 60% Canvas: Raw Obsidian Charcoal */
-    --background: #0C0D0F;
-    --foreground: #F6F5F2;
+    /* 60% Canvas: True Obsidian Black */
+    --background: #09090B;
+    --foreground: #FAFAFA;
 
-    /* 30% Structure: Smoked Basalt Surface & Chiseled Carbon Border */
-    --card: #141619;
-    --card-border: #23262D;
-    --muted: #1A1D22;
-    --muted-foreground: #9CA3AF;
-    --subtle-foreground: #6B7280;
+    /* 30% Structure: Matte Carbon & Machined Hairline */
+    --card: #111114;
+    --card-subtle: #151519;
+    --card-border: #24242A;
+    --muted: #1A1A20;
+    --muted-foreground: #A1A1AA;
+    --subtle-foreground: #71717A;
 
-    /* 10% Complementary Accent: Molten Terracotta & Luminous Forest Jade */
-    --primary: #F07A50;
-    --primary-gradient: linear-gradient(135deg, #F07A50 0%, #EA580C 100%);
-    --secondary: #10B981;
-    --accent: #FBBF24;
-    --success: #34D399;
-    --ring: rgba(240, 122, 80, 0.35);
+    /* 10% Brand Trio: Luminous Vermilion, Champagne Gold & Silk White */
+    --primary: #FF5C4A;
+    --primary-hover: #E54837;
+    --primary-soft: rgba(255, 92, 74, 0.14);
+    --primary-gradient: linear-gradient(135deg, #FF5C4A 0%, #F5B942 100%);
+    --secondary: #F5B942;
+    --accent: #F5B942;
+    --streak: #FF5C4A;
+    --success: #FF5C4A;
+    --ring: rgba(255, 92, 74, 0.3);
   }
 
   html {
@@ -81,7 +86,6 @@
     letter-spacing: -0.011em;
   }
 
-  /* Display Headings Hierarchy */
   h1, h2, h3, h4, h5, h6, .font-heading, .font-display {
     font-family: var(--font-display), var(--font-sans), sans-serif;
     font-weight: 700;
@@ -113,18 +117,17 @@
   }
 }
 
-/* ━━━━━ TYPOGRAPHIC SCALE & EDITORIAL UTILITIES ━━━━━ */
 .display-hero {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  font-size: clamp(2.65rem, 6.5vw, 5rem);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.05;
   letter-spacing: -0.04em;
 }
 
 .display-title {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.125rem, 5vw, 3.75rem);
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.032em;
@@ -146,17 +149,15 @@
   letter-spacing: -0.02em;
 }
 
-/* Eyebrow Micro-Typography */
 .text-eyebrow {
   font-family: var(--font-display), sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   line-height: 1rem;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.085em;
   text-transform: uppercase;
 }
 
-/* Tabular Numeric Figures for Streaks, Clocks, & Progress */
 .font-numeric {
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.02em;
@@ -166,29 +167,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Complementary Earth & Mineral Gradients */
-.text-gradient-terracotta {
-  background: linear-gradient(135deg, #F07A50 0%, #EA580C 50%, #D97706 100%);
+.text-gradient-brand {
+  background: linear-gradient(135deg, #E54837 0%, #D99B26 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.text-gradient-jade {
-  background: linear-gradient(135deg, #34D399 0%, #10B981 50%, #059669 100%);
+.dark .text-gradient-brand {
+  background: linear-gradient(135deg, #FF5C4A 0%, #F5B942 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .text-gradient-amber {
-  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
+  background: linear-gradient(135deg, #F5B942 0%, #FF5C4A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Custom scrollbar in warm terracotta */
+/* Custom scrollbar in subtle carbon / vermilion */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -199,57 +199,55 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(224, 99, 50, 0.25);
+  background: rgba(113, 113, 122, 0.3);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(224, 99, 50, 0.5);
+  background: rgba(229, 72, 55, 0.55);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(240, 122, 80, 0.3);
+  background: rgba(161, 161, 170, 0.22);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(240, 122, 80, 0.6);
+  background: rgba(255, 92, 74, 0.5);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(224, 99, 50, 0.25) transparent;
+  scrollbar-color: rgba(113, 113, 122, 0.3) transparent;
 }
 
-/* Selection color */
 ::selection {
-  background-color: rgba(224, 99, 50, 0.25);
+  background-color: rgba(229, 72, 55, 0.18);
   color: inherit;
 }
 
-/* Safe areas for modern mobile devices */
+.dark ::selection {
+  background-color: rgba(255, 92, 74, 0.28);
+  color: inherit;
+}
+
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom, 20px), 16px);
 }
 
-.custom-scrollbar::-webkit-scrollbar { 
-  height: 5px; 
-  width: 5px; 
+.custom-scrollbar::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track { 
-  background: transparent; 
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb { 
-  background-color: rgba(224, 99, 50, 0.25); 
-  border-radius: 20px; 
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(113, 113, 122, 0.3);
+  border-radius: 20px;
 }
 
-.dark .custom-scrollbar::-webkit-scrollbar-thumb { 
-  background-color: rgba(240, 122, 80, 0.35); 
-}
-
-/* Smooth page entrance animation */
 main {
   animation: pageIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -265,7 +263,16 @@ main {
   }
 }
 
-/* Radiant Shimmer Utility */
+@keyframes checkPop {
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.animate-check-pop {
+  animation: checkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(200%); }
@@ -275,7 +282,6 @@ main {
   animation: shimmer 2.2s infinite ease-in-out;
 }
 
-/* ━━━━━ FONT FAMILY UTILITIES ━━━━━ */
 .font-serif {
   font-family: var(--font-serif);
 }
@@ -290,47 +296,45 @@ main {
 
 /* ━━━━━ CODEX RITUALIS: PHYSICAL TOME ARCHITECTURE ━━━━━ */
 :root {
-  --journal-line-height: 2.25rem; /* 36px */
+  --journal-line-height: 2.25rem;
 }
 
-/* Stacked Pages 3D Tome Thickness */
 .folio-tome-spread {
   position: relative;
-  box-shadow: 
-    -4px 0 0 -1px #1a1816,
-    -4px 0 0 0 rgba(245, 158, 11, 0.18),
-    -8px 0 0 -2px #141210,
-    -8px 0 0 -1px rgba(245, 158, 11, 0.12),
-    -12px 0 0 -3px #0d0c0b,
-    -12px 0 0 -2px rgba(245, 158, 11, 0.08),
-    4px 0 0 -1px #1a1816,
-    4px 0 0 0 rgba(245, 158, 11, 0.18),
-    8px 0 0 -2px #141210,
-    8px 0 0 -1px rgba(245, 158, 11, 0.12),
-    12px 0 0 -3px #0d0c0b,
-    12px 0 0 -2px rgba(245, 158, 11, 0.08),
-    0 30px 75px -12px rgba(0, 0, 0, 0.95),
-    0 0 45px rgba(234, 88, 12, 0.1);
+  box-shadow:
+    -4px 0 0 -1px #18181d,
+    -4px 0 0 0 rgba(255, 92, 74, 0.16),
+    -8px 0 0 -2px #111114,
+    -8px 0 0 -1px rgba(255, 92, 74, 0.1),
+    -12px 0 0 -3px #09090b,
+    -12px 0 0 -2px rgba(255, 92, 74, 0.06),
+    4px 0 0 -1px #18181d,
+    4px 0 0 0 rgba(255, 92, 74, 0.16),
+    8px 0 0 -2px #111114,
+    8px 0 0 -1px rgba(255, 92, 74, 0.1),
+    12px 0 0 -3px #09090b,
+    12px 0 0 -2px rgba(255, 92, 74, 0.06),
+    0 30px 75px -12px rgba(0, 0, 0, 0.92),
+    0 0 45px rgba(255, 92, 74, 0.08);
 }
 
 :root:not(.dark) .folio-tome-spread {
-  box-shadow: 
-    -4px 0 0 -1px #eae7de,
-    -4px 0 0 0 rgba(217, 83, 30, 0.14),
-    -8px 0 0 -2px #ded9cc,
-    -8px 0 0 -1px rgba(217, 83, 30, 0.09),
-    -12px 0 0 -3px #d3cdc0,
-    -12px 0 0 -2px rgba(217, 83, 30, 0.05),
-    4px 0 0 -1px #eae7de,
-    4px 0 0 0 rgba(217, 83, 30, 0.14),
-    8px 0 0 -2px #ded9cc,
-    8px 0 0 -1px rgba(217, 83, 30, 0.09),
-    12px 0 0 -3px #d3cdc0,
-    12px 0 0 -2px rgba(217, 83, 30, 0.05),
-    0 25px 60px -10px rgba(0, 0, 0, 0.28);
+  box-shadow:
+    -4px 0 0 -1px #eceae4,
+    -4px 0 0 0 rgba(229, 72, 55, 0.12),
+    -8px 0 0 -2px #e2dfd7,
+    -8px 0 0 -1px rgba(229, 72, 55, 0.08),
+    -12px 0 0 -3px #d6d3ca,
+    -12px 0 0 -2px rgba(229, 72, 55, 0.04),
+    4px 0 0 -1px #eceae4,
+    4px 0 0 0 rgba(229, 72, 55, 0.12),
+    8px 0 0 -2px #e2dfd7,
+    8px 0 0 -1px rgba(229, 72, 55, 0.08),
+    12px 0 0 -3px #d6d3ca,
+    12px 0 0 -2px rgba(229, 72, 55, 0.04),
+    0 25px 60px -10px rgba(20, 20, 22, 0.16);
 }
 
-/* Deep Center Spine Gutter Crease & Curved Lighting */
 .folio-spine-gutter {
   position: absolute;
   top: 0;
@@ -341,11 +345,11 @@ main {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.18) 25%,
-    rgba(0, 0, 0, 0.72) 48%,
-    rgba(245, 158, 11, 0.16) 50%,
-    rgba(0, 0, 0, 0.72) 52%,
-    rgba(0, 0, 0, 0.18) 75%,
+    rgba(0, 0, 0, 0.2) 25%,
+    rgba(0, 0, 0, 0.78) 48%,
+    rgba(255, 92, 74, 0.12) 50%,
+    rgba(0, 0, 0, 0.78) 52%,
+    rgba(0, 0, 0, 0.2) 75%,
     transparent 100%
   );
   pointer-events: none;
@@ -356,30 +360,28 @@ main {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.06) 25%,
-    rgba(0, 0, 0, 0.32) 48%,
-    rgba(217, 83, 30, 0.15) 50%,
-    rgba(0, 0, 0, 0.32) 52%,
-    rgba(0, 0, 0, 0.06) 75%,
+    rgba(0, 0, 0, 0.05) 25%,
+    rgba(0, 0, 0, 0.24) 48%,
+    rgba(229, 72, 55, 0.1) 50%,
+    rgba(0, 0, 0, 0.24) 52%,
+    rgba(0, 0, 0, 0.05) 75%,
     transparent 100%
   );
 }
 
-/* ━━━━━ TRUE INK-ON-PAPER BASELINE ALIGNED ENGINES ━━━━━ */
 .folio-recto-editor {
   line-height: var(--journal-line-height) !important;
   background-attachment: local !important;
   padding-top: 0.35rem;
 }
 
-/* 1. Ruled Paper: Exact baseline resting rule */
 .paper-mode-ruled {
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
     transparent calc(var(--journal-line-height) - 1px),
-    rgba(245, 158, 11, 0.13) calc(var(--journal-line-height) - 1px),
-    rgba(245, 158, 11, 0.13) var(--journal-line-height)
+    rgba(255, 255, 255, 0.08) calc(var(--journal-line-height) - 1px),
+    rgba(255, 255, 255, 0.08) var(--journal-line-height)
   );
   background-size: 100% var(--journal-line-height);
   background-attachment: local;
@@ -390,72 +392,57 @@ main {
     to bottom,
     transparent 0,
     transparent calc(var(--journal-line-height) - 1px),
-    rgba(180, 83, 9, 0.16) calc(var(--journal-line-height) - 1px),
-    rgba(180, 83, 9, 0.16) var(--journal-line-height)
+    rgba(20, 20, 22, 0.09) calc(var(--journal-line-height) - 1px),
+    rgba(20, 20, 22, 0.09) var(--journal-line-height)
   );
 }
 
-/* 2. Dot Grid: 24px x 36px aligned dot matrix */
 .paper-mode-dotgrid {
-  background-image: radial-gradient(circle, rgba(245, 158, 11, 0.22) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1.2px, transparent 1.2px);
   background-size: 24px var(--journal-line-height);
   background-attachment: local;
 }
 
 :root:not(.dark) .paper-mode-dotgrid {
-  background-image: radial-gradient(circle, rgba(180, 83, 9, 0.22) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(circle, rgba(20, 20, 22, 0.14) 1.2px, transparent 1.2px);
 }
 
-/* 3. Architect Grid: Engineering squares */
 .paper-mode-grid {
-  background-image: 
-    linear-gradient(to right, rgba(245, 158, 11, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 158, 11, 0.1) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 24px var(--journal-line-height);
   background-attachment: local;
 }
 
 :root:not(.dark) .paper-mode-grid {
-  background-image: 
-    linear-gradient(to right, rgba(180, 83, 9, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(180, 83, 9, 0.12) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 22, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 22, 0.07) 1px, transparent 1px);
 }
 
-/* 4. Blank Parchment */
 .paper-mode-blank {
   background-image: none !important;
 }
 
-/* Legacy support aliases */
 .notebook-paper-ruled {
   line-height: var(--journal-line-height) !important;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
     transparent calc(var(--journal-line-height) - 1px),
-    rgba(245, 158, 11, 0.13) calc(var(--journal-line-height) - 1px),
-    rgba(245, 158, 11, 0.13) var(--journal-line-height)
+    rgba(255, 255, 255, 0.08) calc(var(--journal-line-height) - 1px),
+    rgba(255, 255, 255, 0.08) var(--journal-line-height)
   );
   background-size: 100% var(--journal-line-height);
   background-attachment: local;
 }
 
-/* ━━━━━ INK CURING / DRYING GLOW SWEEP ━━━━━ */
 @keyframes inkCureSweep {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
+  0% { transform: translateX(-100%); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 0.9; }
+  100% { transform: translateX(100%); opacity: 0; }
 }
 
 .animate-ink-curing {
@@ -464,9 +451,9 @@ main {
   background: linear-gradient(
     115deg,
     transparent 0%,
-    rgba(245, 158, 11, 0.05) 30%,
-    rgba(234, 88, 12, 0.3) 50%,
-    rgba(251, 191, 36, 0.25) 55%,
+    rgba(255, 92, 74, 0.06) 30%,
+    rgba(255, 92, 74, 0.22) 50%,
+    rgba(245, 185, 66, 0.2) 55%,
     transparent 75%
   );
   pointer-events: none;
@@ -474,38 +461,24 @@ main {
   animation: inkCureSweep 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* ━━━━━ CODEX ARCHIVAL STAMP ANIMATION ━━━━━ */
 @keyframes stampPress {
-  0% {
-    transform: scale(1.4) rotate(-8deg);
-    opacity: 0;
-  }
-  65% {
-    transform: scale(0.96) rotate(-2deg);
-    opacity: 0.95;
-  }
-  85% {
-    transform: scale(1.02) rotate(-3.5deg);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1) rotate(-3deg);
-    opacity: 0.85;
-  }
+  0% { transform: scale(1.4) rotate(-8deg); opacity: 0; }
+  65% { transform: scale(0.96) rotate(-2deg); opacity: 0.95; }
+  85% { transform: scale(1.02) rotate(-3.5deg); opacity: 0.9; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 0.85; }
 }
 
 .animate-codex-stamp {
   animation: stampPress 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-/* ━━━━━ INTERACTIVE PAGE-CORNER CURL ━━━━━ */
 .page-corner-curl-left {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 28px;
   height: 28px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(20, 18, 16, 0.95) 45%, transparent 50%);
+  background: linear-gradient(135deg, rgba(255, 92, 74, 0.22) 0%, rgba(17, 17, 20, 0.95) 45%, transparent 50%);
   box-shadow: 2px -2px 6px rgba(0, 0, 0, 0.45);
   border-top-right-radius: 4px;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -516,7 +489,7 @@ main {
 .page-corner-curl-left:hover {
   width: 44px;
   height: 44px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.38) 0%, rgba(40, 32, 24, 0.98) 45%, transparent 50%);
+  background: linear-gradient(135deg, rgba(255, 92, 74, 0.36) 0%, rgba(24, 24, 29, 0.98) 45%, transparent 50%);
   box-shadow: 4px -4px 14px rgba(0, 0, 0, 0.7);
 }
 
@@ -526,7 +499,7 @@ main {
   right: 0;
   width: 28px;
   height: 28px;
-  background: linear-gradient(-135deg, rgba(245, 158, 11, 0.2) 0%, rgba(20, 18, 16, 0.95) 45%, transparent 50%);
+  background: linear-gradient(-135deg, rgba(255, 92, 74, 0.22) 0%, rgba(17, 17, 20, 0.95) 45%, transparent 50%);
   box-shadow: -2px -2px 6px rgba(0, 0, 0, 0.45);
   border-top-left-radius: 4px;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -537,11 +510,10 @@ main {
 .page-corner-curl-right:hover {
   width: 44px;
   height: 44px;
-  background: linear-gradient(-135deg, rgba(245, 158, 11, 0.38) 0%, rgba(40, 32, 24, 0.98) 45%, transparent 50%);
+  background: linear-gradient(-135deg, rgba(255, 92, 74, 0.36) 0%, rgba(24, 24, 29, 0.98) 45%, transparent 50%);
   box-shadow: -4px -4px 14px rgba(0, 0, 0, 0.7);
 }
 
-/* ━━━━━ ILLUMINATED DROP CAP ━━━━━ */
 .drop-cap-lead::first-letter {
   float: left;
   font-family: var(--font-serif);
@@ -551,6 +523,11 @@ main {
   padding-right: 10px;
   padding-bottom: 2px;
   font-weight: 700;
-  color: #F59E0B;
-  text-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+  color: #E54837;
+  text-shadow: 0 0 16px rgba(229, 72, 55, 0.25);
+}
+
+.dark .drop-cap-lead::first-letter {
+  color: #FF5C4A;
+  text-shadow: 0 0 16px rgba(255, 92, 74, 0.35);
 }

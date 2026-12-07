@@ -6,10 +6,25 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  AreaChart, Area, CartesianGrid, PieChart, Pie, Cell,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
-  LineChart, Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  ComposedChart,
+  Line,
 } from "recharts";
 import jsPDF from "jspdf";
 import {
@@ -24,10 +39,15 @@ import {
   Layers,
   ShieldCheck,
   Flame,
+  BarChart2,
+  Activity,
+  Target,
+  CheckCircle2,
+  SlidersHorizontal,
 } from "lucide-react";
 
 /* ─── Types ─── */
-type Habit = { id: string; name: string; color?: string; category?: string };
+type Habit = { id: string; name: string; color?: string; category?: string; timeOfDay?: string };
 type HabitLog = { habitId: string; date: string; completed: boolean; isFrozen?: boolean };
 type TimeRange = "7d" | "30d" | "90d" | "year" | "custom";
 
@@ -37,6 +57,13 @@ function getLocalDateString(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function addDays(dateStr: string, days: number) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return getLocalDateString(dt);
 }
 
 function generateDateRange(days: number) {
@@ -53,7 +80,7 @@ function generateCustomDateRange(start: string, end: string) {
   const [ey, em, ed] = end.split("-").map(Number);
   const curr = new Date(sy, sm - 1, sd);
   const endD = new Date(ey, em - 1, ed);
-  while (curr <= endD) {
+  while (curr <= endD && dates.length <= 366) {
     dates.push(getLocalDateString(curr));
     curr.setDate(curr.getDate() + 1);
   }
@@ -69,11 +96,8 @@ function calculateStreak(dates: string[]) {
 
   let startOffset = 0;
   if (!set.has(todayStr)) {
-    if (set.has(yesterdayStr)) {
-      startOffset = 1;
-    } else {
-      return 0;
-    }
+    if (set.has(yesterdayStr)) startOffset = 1;
+    else return 0;
   }
 
   let streak = 0;
@@ -91,7 +115,8 @@ function calculateBestStreak(dates: string[], rangeDays?: string[]) {
   const filtered = rangeDays ? dates.filter((d) => rangeDays.includes(d)) : dates;
   const sorted = Array.from(new Set(filtered)).sort();
   if (sorted.length === 0) return 0;
-  let max = 1, curr = 1;
+  let max = 1,
+    curr = 1;
   for (let i = 1; i < sorted.length; i++) {
     const [y1, m1, d1] = sorted[i - 1].split("-").map(Number);
     const [y2, m2, d2] = sorted[i].split("-").map(Number);
@@ -108,33 +133,35 @@ function calculateBestStreak(dates: string[], rangeDays?: string[]) {
   return max;
 }
 
-/* Terracotta Copper, Forest Jade & Honey Amber Palette */
-const TERRACOTTA_JADE_COLORS = [
-  "#EA580C", // Terracotta Copper (Primary hero)
-  "#10B981", // Forest Jade (Complementary contrast)
-  "#F59E0B", // Honey Amber (Warm highlight)
-  "#D9531E", // Rust Ochre
-  "#059669", // Deep Emerald
-  "#CA8A04", // Antique Bronze
-  "#F07A50", // Soft Terracotta
-  "#71717A", // Smoked Basalt
+const CHART_COLORS = [
+  "#FF5C4A",
+  "#F5B942",
+  "#FB7185",
+  "#F97316",
+  "#A855F7",
+  "#38BDF8",
+  "#6366F1",
+  "#A1A1AA",
 ];
 
 /* ─── Custom Tooltip ─── */
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload?.length) {
     return (
-      <div className="bg-white/95 dark:bg-[#121218]/95 backdrop-blur-xl border border-stone-200 dark:border-[#272732] rounded-xl p-3 shadow-xl text-xs">
-        <p className="text-stone-900 dark:text-white font-bold mb-1.5 border-b border-stone-100 dark:border-[#272732] pb-1">{label}</p>
+      <div className="bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border border-[#E2DFD7] dark:border-[#24242A] rounded-xl p-3 shadow-xl text-xs">
+        <p className="text-[#141416] dark:text-[#FAFAFA] font-bold mb-1.5 border-b border-[#E2DFD7] dark:border-[#24242A] pb-1">
+          {label}
+        </p>
         <div className="space-y-1">
           {payload.map((entry: any, i: number) => (
             <div key={i} className="flex items-center gap-3 justify-between">
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color || entry.fill }} />
-                <span className="text-stone-500 dark:text-[#9090A0] font-medium">{entry.name}</span>
+                <span className="text-[#52525B] dark:text-[#A1A1AA] font-medium">{entry.name}</span>
               </div>
-              <span className="text-stone-900 dark:text-white font-black">
-                {entry.value}{(entry.name?.includes("%") || entry.name?.includes("Rate") || entry.name === "Completion") ? "%" : ""}
+              <span className="text-[#141416] dark:text-[#FAFAFA] font-black font-numeric">
+                {entry.value}
+                {entry.name?.includes("%") || entry.name?.includes("Rate") ? "%" : ""}
               </span>
             </div>
           ))}
@@ -145,69 +172,144 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-function ChartCard({ title, icon, children, colSpan = 1, description }: any) {
+/* ─── Zero-Scrollbar Responsive Chart Card ─── */
+function ChartCard({
+  title,
+  icon,
+  children,
+  className = "",
+  description,
+  badge,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  description?: string;
+  badge?: string;
+}) {
   return (
-    <div className={`bg-white dark:bg-[#121218] rounded-2xl p-4 sm:p-5 shadow-xs border border-stone-200/80 dark:border-[#272732] flex flex-col overflow-hidden ${
-      colSpan === 2 ? 'lg:col-span-2' : ''
-    } ${colSpan === 3 ? 'lg:col-span-3' : ''}`}>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] border border-orange-500/20">
+    <div
+      className={`bg-white dark:bg-[#111114] rounded-3xl p-5 sm:p-6 shadow-xs border border-[#E2DFD7] dark:border-[#24242A] flex flex-col overflow-hidden ${className}`}
+    >
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/20 flex items-center justify-center flex-shrink-0">
             {icon}
           </div>
-          <div>
-            <h2 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white">{title}</h2>
-            {description && <p className="text-[10px] text-stone-400 dark:text-[#9090A0] font-medium">{description}</p>}
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-[#141416] dark:text-[#FAFAFA] truncate">{title}</h2>
+            {description && (
+              <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] font-normal truncate">{description}</p>
+            )}
           </div>
         </div>
+        {badge && (
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] flex-shrink-0">
+            {badge}
+          </span>
+        )}
       </div>
-      <div className="w-full flex-1 min-h-[250px] overflow-x-auto custom-scrollbar">
-        <div className="min-w-[340px] h-full flex items-center justify-center">
-          {children}
-        </div>
-      </div>
+
+      <div className="w-full flex-1 flex flex-col justify-center min-w-0">{children}</div>
     </div>
   );
 }
 
-function ActivityHeatmap({ logs, habits, rangeDays }: { logs: HabitLog[]; habits: Habit[]; rangeDays: string[] }) {
-  const gridDays = useMemo(() => {
-    const displayDays = rangeDays.length > 180 ? rangeDays.slice(-180) : rangeDays;
-    return displayDays.map((date) => {
-      const dayLogs = logs.filter((l) => l.date === date && l.completed);
-      const intensity = habits.length === 0 ? 0 : dayLogs.length / habits.length;
-      return { date, intensity, completed: dayLogs.length, total: habits.length };
-    });
-  }, [logs, habits, rangeDays]);
+/* ─── Structured 7-Row Calendar Activity Heatmap ─── */
+function ActivityCalendarMatrix({
+  logs,
+  habits,
+}: {
+  logs: HabitLog[];
+  habits: Habit[];
+}) {
+  const today = useMemo(() => getLocalDateString(new Date()), []);
 
-  const getColor = (i: number) => {
-    if (i === 0) return 'bg-slate-100 dark:bg-[#1A1A22]';
-    if (i <= 0.25) return 'bg-[#EA580C]/25 dark:bg-[#EA580C]/20';
-    if (i <= 0.5) return 'bg-[#EA580C]/60 dark:bg-[#EA580C]/50';
-    if (i <= 0.75) return 'bg-[#F59E0B]/75 dark:bg-[#F59E0B]/70';
-    return 'bg-[#10B981] dark:bg-[#10B981]';
+  const weeks = useMemo(() => {
+    const dt = new Date(today + "T00:00:00");
+    const dayOfWeek = dt.getDay() || 7;
+    dt.setDate(dt.getDate() - dayOfWeek + 1);
+    const currentMonday = getLocalDateString(dt);
+
+    const cols: string[][] = [];
+    for (let w = 15; w >= 0; w--) {
+      const mon = addDays(currentMonday, -w * 7);
+      cols.push(Array.from({ length: 7 }).map((_, d) => addDays(mon, d)));
+    }
+    return cols;
+  }, [today]);
+
+  const getIntensityClass = (intensity: number, frozenCount: number) => {
+    if (intensity === 0 && frozenCount > 0) return "bg-[#F5B942]";
+    if (intensity === 0) return "bg-[#ECEAE4] dark:bg-[#1B1B20] border border-[#E2DFD7]/70 dark:border-[#26262E]";
+    if (intensity <= 0.33) return "bg-[#E54837]/30 dark:bg-[#FF5C4A]/30";
+    if (intensity <= 0.66) return "bg-[#E54837]/65 dark:bg-[#FF5C4A]/65";
+    return "bg-[#E54837] dark:bg-[#FF5C4A]";
   };
 
   return (
-    <div className="w-full h-full flex flex-col justify-center px-2">
-      <div className="w-full overflow-x-auto pb-3 custom-scrollbar">
-        <div className="flex gap-1 sm:gap-1.5 min-w-max">
-          {gridDays.map((day, i) => (
-            <div
-              key={i}
-              title={`${new Date(day.date + "T00:00:00").toLocaleDateString()}: ${day.completed}/${day.total} habits completed`}
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] transition-all ${getColor(day.intensity)} hover:ring-2 ring-orange-400/50 hover:scale-125 cursor-pointer`}
-            />
-          ))}
+    <div className="w-full flex flex-col justify-between gap-3">
+      <div className="w-full overflow-x-auto pb-1 custom-scrollbar">
+        <div className="inline-flex flex-col gap-1.5 min-w-max">
+          {/* Month Header Row */}
+          <div className="flex items-center gap-1.5 pl-6">
+            {weeks.map((week, wIdx) => {
+              const firstDay = new Date(week[0] + "T00:00:00");
+              const prevFirst = wIdx > 0 ? new Date(weeks[wIdx - 1][0] + "T00:00:00") : null;
+              const showMonth = wIdx === 0 || (prevFirst && firstDay.getMonth() !== prevFirst.getMonth());
+              return (
+                <div key={wIdx} className="w-4 text-[10px] font-bold text-[#71717A]">
+                  {showMonth ? firstDay.toLocaleDateString("en-US", { month: "short" }) : ""}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-1.5">
+            <div className="flex flex-col justify-between py-0.5 pr-1 text-[9px] font-bold text-[#71717A] w-5">
+              <span>M</span>
+              <span>W</span>
+              <span>F</span>
+              <span>S</span>
+            </div>
+
+            {weeks.map((week, wIdx) => (
+              <div key={wIdx} className="flex flex-col gap-1.5">
+                {week.map((dateStr) => {
+                  const isFuture = dateStr > today;
+                  if (isFuture) {
+                    return <div key={dateStr} className="w-4 h-4 rounded-[4px] opacity-20 bg-[#ECEAE4] dark:bg-[#1B1B20]" />;
+                  }
+                  const dayDone = logs.filter((l) => l.date === dateStr && l.completed).length;
+                  const dayFrozen = logs.filter((l) => l.date === dateStr && l.isFrozen).length;
+                  const intensity = habits.length === 0 ? 0 : Math.min(1, dayDone / habits.length);
+
+                  return (
+                    <div
+                      key={dateStr}
+                      title={`${new Date(dateStr + "T00:00:00").toLocaleDateString()}: ${dayDone}/${habits.length} completed`}
+                      className={`w-4 h-4 rounded-[4px] transition-transform hover:scale-125 ${getIntensityClass(
+                        intensity,
+                        dayFrozen
+                      )} ${dateStr === today ? "ring-1 ring-[#141416] dark:ring-[#FAFAFA]" : ""}`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="flex justify-between items-center mt-2 text-[10px] text-slate-400 dark:text-[#9090A0] font-bold uppercase tracking-wider">
-        <span>{new Date((gridDays[0]?.date || "") + "T00:00:00").toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+
+      <div className="flex items-center justify-between text-[10px] text-[#71717A] font-bold pt-2 border-t border-[#E2DFD7]/60 dark:border-[#24242A]">
+        <span>16-Week Daily Density</span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
-          {['bg-slate-100 dark:bg-[#1A1A22]', 'bg-[#EA580C]/25 dark:bg-[#EA580C]/20', 'bg-[#EA580C]/60 dark:bg-[#EA580C]/50', 'bg-[#F59E0B]', 'bg-[#10B981]'].map((c, i) => (
-            <div key={i} className={`w-3 h-3 rounded-xs ${c}`} />
-          ))}
+          <span className="w-3 h-3 rounded-[3px] bg-[#ECEAE4] dark:bg-[#1B1B20] border border-[#E2DFD7] dark:border-[#26262E]" />
+          <span className="w-3 h-3 rounded-[3px] bg-[#E54837]/30 dark:bg-[#FF5C4A]/30" />
+          <span className="w-3 h-3 rounded-[3px] bg-[#E54837]/65 dark:bg-[#FF5C4A]/65" />
+          <span className="w-3 h-3 rounded-[3px] bg-[#E54837] dark:bg-[#FF5C4A]" />
           <span>More</span>
         </div>
       </div>
@@ -215,39 +317,82 @@ function ActivityHeatmap({ logs, habits, rangeDays }: { logs: HabitLog[]; habits
   );
 }
 
-function ConsistencyScoreGauge({ score }: { score: number }) {
-  const circumference = 2 * Math.PI * 45;
+/* ─── Clean Zero-Overflow Consistency Score Ring ─── */
+function ConsistencyScoreGauge({
+  score,
+  ratePart,
+  streakPart,
+  perfectPart,
+}: {
+  score: number;
+  ratePart: number;
+  streakPart: number;
+  perfectPart: number;
+}) {
+  const circumference = 2 * Math.PI * 42;
   const offset = circumference - (score / 100) * circumference;
 
-  const getColor = () => {
-    if (score >= 80) return { stroke: '#10B981', text: 'Elite Consistency', emoji: '🌿' };
-    if (score >= 60) return { stroke: '#EA580C', text: 'Strong Rhythm', emoji: '🔥' };
-    if (score >= 40) return { stroke: '#F59E0B', text: 'Building Pace', emoji: '☀️' };
-    return { stroke: '#71717A', text: 'Needs Alignment', emoji: '🗿' };
-  };
-  const { stroke, text, emoji } = getColor();
+  const tier =
+    score >= 80
+      ? { stroke: "#FF5C4A", label: "Elite Momentum" }
+      : score >= 60
+      ? { stroke: "#E54837", label: "Strong Rhythm" }
+      : score >= 35
+      ? { stroke: "#F5B942", label: "Building Pace" }
+      : { stroke: "#71717A", label: "Getting Started" };
 
   return (
-    <div className="flex flex-col items-center gap-2 py-2">
-      <div className="relative w-30 h-30 sm:w-34 sm:h-34">
+    <div className="w-full flex flex-col items-center gap-4">
+      <div className="relative w-32 h-32">
         <svg className="transform -rotate-90 w-full h-full" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="6" fill="none" className="text-stone-100 dark:text-[#1A1A22]" />
           <circle
-            cx="50" cy="50" r="45" stroke={stroke} strokeWidth="6" fill="none"
-            strokeDasharray={circumference} strokeDashoffset={offset}
-            strokeLinecap="round" className="transition-all duration-1000 ease-out"
+            cx="50"
+            cy="50"
+            r="42"
+            stroke="currentColor"
+            strokeWidth="8"
+            fill="none"
+            className="text-[#ECEAE4] dark:text-[#1D1D22]"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            stroke={tier.stroke}
+            strokeWidth="8"
+            fill="none"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+            className="transition-all duration-1000 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-black font-heading text-stone-900 dark:text-white">{score}</span>
-          <span className="text-[9px] font-bold text-stone-400 uppercase tracking-widest">Score</span>
+          <span className="text-3xl font-black font-display font-numeric text-[#141416] dark:text-[#FAFAFA]">
+            {score}
+          </span>
+          <span className="text-[9px] font-bold text-[#71717A] uppercase tracking-widest">Score</span>
         </div>
       </div>
-      <div className="text-center">
-        <p className="text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center justify-center gap-1">
-          <span>{emoji}</span>
-          <span>{text}</span>
-        </p>
+
+      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#141416] dark:text-[#FAFAFA]">
+        {tier.label}
+      </span>
+
+      {/* Score Weight Breakdown */}
+      <div className="w-full grid grid-cols-3 gap-2 pt-3 border-t border-[#E2DFD7]/70 dark:border-[#24242A] text-center">
+        <div>
+          <p className="text-xs font-black font-numeric text-[#141416] dark:text-[#FAFAFA]">{ratePart}%</p>
+          <p className="text-[10px] text-[#71717A]">Rate</p>
+        </div>
+        <div>
+          <p className="text-xs font-black font-numeric text-[#E54837] dark:text-[#FF5C4A]">{streakPart}%</p>
+          <p className="text-[10px] text-[#71717A]">Streak</p>
+        </div>
+        <div>
+          <p className="text-xs font-black font-numeric text-[#D99B26] dark:text-[#F5B942]">{perfectPart}%</p>
+          <p className="text-[10px] text-[#71717A]">Perfect</p>
+        </div>
       </div>
     </div>
   );
@@ -267,7 +412,15 @@ export default function AdvancedAnalyticsPage() {
   useEffect(() => {
     if (!user) return;
     const unH = onSnapshot(collection(db, "users", user.uid, "habits"), (s) => {
-      setHabits(s.docs.map((d) => ({ id: d.id, name: d.data().name, color: d.data().color, category: d.data().category })));
+      setHabits(
+        s.docs.map((d) => ({
+          id: d.id,
+          name: d.data().name,
+          color: d.data().color,
+          category: d.data().category,
+          timeOfDay: d.data().timeOfDay,
+        }))
+      );
     });
     const unL = onSnapshot(collection(db, "users", user.uid, "habitLogs"), (s) => {
       setLogs(s.docs.map((d) => d.data() as HabitLog));
@@ -281,30 +434,31 @@ export default function AdvancedAnalyticsPage() {
 
   const rangeDays = useMemo(() => {
     if (timeRange === "custom" && customStart && customEnd) return generateCustomDateRange(customStart, customEnd);
-    const map = { "7d": 7, "30d": 30, "90d": 90, "year": 365, "custom": 30 };
+    const map = { "7d": 7, "30d": 30, "90d": 90, year: 365, custom: 30 };
     return generateDateRange(map[timeRange]);
   }, [timeRange, customStart, customEnd]);
 
-  const filteredHabits = useMemo(() =>
-    selectedHabitId === "all" ? habits : habits.filter((h) => h.id === selectedHabitId),
-    [habits, selectedHabitId]);
+  const filteredHabits = useMemo(
+    () => (selectedHabitId === "all" ? habits : habits.filter((h) => h.id === selectedHabitId)),
+    [habits, selectedHabitId]
+  );
 
-  const filteredLogs = useMemo(() =>
-    selectedHabitId === "all" ? logs : logs.filter((l) => l.habitId === selectedHabitId),
-    [logs, selectedHabitId]);
+  const filteredLogs = useMemo(
+    () => (selectedHabitId === "all" ? logs : logs.filter((l) => l.habitId === selectedHabitId)),
+    [logs, selectedHabitId]
+  );
 
   const stats = useMemo(() => {
     const possible = filteredHabits.length * rangeDays.length;
     const completed = filteredLogs.filter((l) => l.completed && rangeDays.includes(l.date)).length;
+    const shielded = filteredLogs.filter((l) => l.isFrozen && rangeDays.includes(l.date)).length;
     const rate = possible === 0 ? 0 : Math.round((completed / possible) * 100);
     const allDates = filteredLogs.filter((l) => l.completed || l.isFrozen).map((l) => l.date);
 
     let perfectDays = 0;
     if (selectedHabitId === "all" && habits.length > 0) {
       rangeDays.forEach((date) => {
-        const completedHabitIds = new Set(
-          logs.filter((l) => l.date === date && l.completed).map((l) => l.habitId)
-        );
+        const completedHabitIds = new Set(logs.filter((l) => l.date === date && l.completed).map((l) => l.habitId));
         const habitsOnDate = habits.filter((h: any) => {
           if (!h.createdAt) return true;
           const createdDate = h.createdAt.toDate
@@ -323,8 +477,8 @@ export default function AdvancedAnalyticsPage() {
 
     const currentStreak = calculateStreak(allDates);
     const maxPossibleStreak = rangeDays.length;
-    const streakScore = maxPossibleStreak > 0 ? Math.min((currentStreak / maxPossibleStreak) * 100, 100) : 0;
-    const perfectScore = rangeDays.length > 0 ? (perfectDays / rangeDays.length) * 100 : 0;
+    const streakScore = maxPossibleStreak > 0 ? Math.min(Math.round((currentStreak / maxPossibleStreak) * 100), 100) : 0;
+    const perfectScore = rangeDays.length > 0 ? Math.round((perfectDays / rangeDays.length) * 100) : 0;
     const consistencyScore = Math.round(rate * 0.5 + streakScore * 0.3 + perfectScore * 0.2);
 
     return {
@@ -332,54 +486,123 @@ export default function AdvancedAnalyticsPage() {
       currentStreak,
       bestStreak: calculateBestStreak(allDates, rangeDays),
       totalCompleted: completed,
+      totalShielded: shielded,
       perfectDays,
       avgDaily: rangeDays.length > 0 ? (completed / rangeDays.length).toFixed(1) : "0.0",
       consistencyScore: Math.min(consistencyScore, 100),
+      streakScore,
+      perfectScore,
       totalPossible: possible,
     };
   }, [filteredHabits, filteredLogs, rangeDays, logs, habits, selectedHabitId]);
 
+  /* Daily Trend + 7-Day Rolling Average */
   const trendData = useMemo(() => {
-    return rangeDays.map((d) => {
+    const raw = rangeDays.map((d) => {
       const dateObj = new Date(d + "T00:00:00");
-      const name = timeRange === "year"
-        ? dateObj.toLocaleDateString("en-US", { month: "short" })
-        : dateObj.toLocaleDateString("en-US", { weekday: "short", day: "numeric" });
+      const name =
+        timeRange === "year"
+          ? dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          : dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
       const completed = filteredLogs.filter((l) => l.date === d && l.completed).length;
       const rateVal = filteredHabits.length > 0 ? Math.round((completed / filteredHabits.length) * 100) : 0;
-      return { name, fullDate: d, completed, rate: rateVal };
+      return { name, fullDate: d, completed, rate: rateVal, rollingAvg: 0 };
+    });
+
+    return raw.map((item, idx) => {
+      const start = Math.max(0, idx - 6);
+      const slice = raw.slice(start, idx + 1);
+      const avg = slice.reduce((sum, s) => sum + s.completed, 0) / slice.length;
+      return { ...item, rollingAvg: Math.round(avg * 10) / 10 };
     });
   }, [filteredLogs, rangeDays, timeRange, filteredHabits]);
 
+  /* Weekly Rhythm (Mon - Sun) */
   const weeklyRhythmData = useMemo(() => {
-    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const rhythm = days.map((day) => ({ day, count: 0, avg: 0 }));
     const weeksCount = Math.max(1, Math.ceil(rangeDays.length / 7));
     filteredLogs.forEach((l) => {
       if (l.completed && rangeDays.includes(l.date)) {
-        const dayIndex = new Date(l.date + "T00:00:00").getDay();
-        rhythm[dayIndex].count += 1;
+        const jsDay = new Date(l.date + "T00:00:00").getDay();
+        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+        rhythm[monIdx].count += 1;
       }
     });
-    rhythm.forEach((r) => r.avg = Math.round((r.count / weeksCount) * 10) / 10);
+    rhythm.forEach((r) => (r.avg = Math.round((r.count / weeksCount) * 10) / 10));
     return rhythm;
   }, [filteredLogs, rangeDays]);
 
-  const habitBreakdown = useMemo(() => {
-    return habits.map((h, idx) => {
-      const hLogs = logs.filter((l) => l.habitId === h.id && rangeDays.includes(l.date));
-      const done = hLogs.filter((l) => l.completed).length;
+  /* Category Distribution */
+  const categoryData = useMemo(() => {
+    const map: Record<string, { name: string; completed: number; total: number; rate: number }> = {};
+    habits.forEach((h) => {
+      const cat = h.category || "General";
+      if (!map[cat]) map[cat] = { name: cat, completed: 0, total: 0, rate: 0 };
+      const done = logs.filter((l) => l.habitId === h.id && l.completed && rangeDays.includes(l.date)).length;
+      map[cat].completed += done;
+      map[cat].total += rangeDays.length;
+    });
+    return Object.values(map)
+      .map((c) => ({ ...c, rate: c.total > 0 ? Math.round((c.completed / c.total) * 100) : 0 }))
+      .sort((a, b) => b.rate - a.rate);
+  }, [habits, logs, rangeDays]);
+
+  /* Time-of-Day Breakdown */
+  const routineBlockData = useMemo(() => {
+    const blocks = [
+      { key: "morning", name: "Morning", count: 0 },
+      { key: "afternoon", name: "Afternoon", count: 0 },
+      { key: "evening", name: "Evening", count: 0 },
+      { key: "anytime", name: "Anytime", count: 0 },
+    ];
+    filteredHabits.forEach((h) => {
+      const key = h.timeOfDay || "anytime";
+      const done = filteredLogs.filter((l) => l.habitId === h.id && l.completed && rangeDays.includes(l.date)).length;
+      const target = blocks.find((b) => b.key === key) || blocks[3];
+      target.count += done;
+    });
+    return blocks;
+  }, [filteredHabits, filteredLogs, rangeDays]);
+
+  /* Week-over-Week Comparison */
+  const weekOverWeekData = useMemo(() => {
+    const todayStr = getLocalDateString(new Date());
+    const thisWeek = Array.from({ length: 7 }).map((_, i) => addDays(todayStr, i - 6));
+    const lastWeek = Array.from({ length: 7 }).map((_, i) => addDays(todayStr, i - 13));
+
+    return thisWeek.map((d, idx) => {
+      const prevD = lastWeek[idx];
+      const dayLabel = new Date(d + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" });
       return {
-        id: h.id,
-        name: h.name.length > 14 ? h.name.slice(0, 14) + "…" : h.name,
-        fullName: h.name,
-        completed: done,
-        percent: rangeDays.length > 0 ? Math.round((done / rangeDays.length) * 100) : 0,
-        color: h.color || TERRACOTTA_JADE_COLORS[idx % TERRACOTTA_JADE_COLORS.length],
-        streak: calculateStreak(logs.filter((l) => l.habitId === h.id && (l.completed || l.isFrozen)).map((l) => l.date)),
-        bestStreak: calculateBestStreak(logs.filter((l) => l.habitId === h.id && (l.completed || l.isFrozen)).map((l) => l.date), rangeDays),
+        day: dayLabel,
+        thisWeek: filteredLogs.filter((l) => l.date === d && l.completed).length,
+        lastWeek: filteredLogs.filter((l) => l.date === prevD && l.completed).length,
       };
-    }).sort((a, b) => b.percent - a.percent);
+    });
+  }, [filteredLogs]);
+
+  const habitBreakdown = useMemo(() => {
+    return habits
+      .map((h, idx) => {
+        const hLogs = logs.filter((l) => l.habitId === h.id && rangeDays.includes(l.date));
+        const done = hLogs.filter((l) => l.completed).length;
+        return {
+          id: h.id,
+          name: h.name.length > 14 ? h.name.slice(0, 14) + "…" : h.name,
+          fullName: h.name,
+          category: h.category || "General",
+          completed: done,
+          percent: rangeDays.length > 0 ? Math.round((done / rangeDays.length) * 100) : 0,
+          color: h.color || CHART_COLORS[idx % CHART_COLORS.length],
+          streak: calculateStreak(logs.filter((l) => l.habitId === h.id && (l.completed || l.isFrozen)).map((l) => l.date)),
+          bestStreak: calculateBestStreak(
+            logs.filter((l) => l.habitId === h.id && (l.completed || l.isFrozen)).map((l) => l.date),
+            rangeDays
+          ),
+        };
+      })
+      .sort((a, b) => b.percent - a.percent);
   }, [habits, logs, rangeDays]);
 
   const generatedInsights = useMemo(() => {
@@ -389,15 +612,15 @@ export default function AdvancedAnalyticsPage() {
     const lowestDay = [...weeklyRhythmData].sort((a, b) => a.count - b.count)[0];
     if (bestDay && bestDay.count > 0) {
       insights.push({
-        title: `Peak Momentum: ${bestDay.day}`,
-        desc: `You register the highest habit completion volume on ${bestDay.day}s with an average of ${bestDay.avg} daily check-ins.`,
+        title: `Strongest Day: ${bestDay.day}`,
+        desc: `You average ${bestDay.avg} habit check-ins on ${bestDay.day}s—your highest-energy day of the week.`,
         type: "positive",
       });
     }
-    if (lowestDay && lowestDay.count < bestDay?.count * 0.6) {
+    if (lowestDay && bestDay && lowestDay.count < bestDay.count * 0.65) {
       insights.push({
-        title: `Downtime Dip: ${lowestDay.day}`,
-        desc: `Activity dips on ${lowestDay.day}s. Consider scheduling lighter micro-habits on this day to avoid breaking streaks.`,
+        title: `Midweek / Weekend Dip: ${lowestDay.day}`,
+        desc: `Check-ins drop on ${lowestDay.day}s. Keep a 2-minute version of your keystone habit ready or save a Streak Shield for ${lowestDay.day}.`,
         type: "warning",
       });
     }
@@ -407,15 +630,15 @@ export default function AdvancedAnalyticsPage() {
       if (topHabit.percent >= 70) {
         insights.push({
           title: `Anchor Habit: "${topHabit.fullName}"`,
-          desc: `Outstanding ${topHabit.percent}% completion rate. Use this anchor habit to stack other emerging habits right after it.`,
+          desc: `At ${topHabit.percent}% consistency, this is your strongest anchor. Stack newer habits right after it.`,
           type: "positive",
         });
       }
       const lowestHabit = habitBreakdown[habitBreakdown.length - 1];
       if (lowestHabit && lowestHabit.percent < 40) {
         insights.push({
-          title: `Needs Attention: "${lowestHabit.fullName}"`,
-          desc: `Currently at ${lowestHabit.percent}% completion. Try reducing its scope to 2 minutes daily to re-ignite consistency.`,
+          title: `Make It Smaller: "${lowestHabit.fullName}"`,
+          desc: `Currently at ${lowestHabit.percent}%. Shrinking the daily target to 2 minutes makes it easy to rebuild momentum.`,
           type: "tip",
         });
       }
@@ -423,14 +646,14 @@ export default function AdvancedAnalyticsPage() {
 
     if (stats.consistencyScore >= 75) {
       insights.push({
-        title: "Elite Consistency Tier",
-        desc: `Your consistency score of ${stats.consistencyScore}/100 places your daily systems in the top tier of habit builders.`,
+        title: "High-Consistency Rhythm",
+        desc: `A score of ${stats.consistencyScore}/100 shows strong compounding momentum across your daily habits.`,
         type: "positive",
       });
     } else {
       insights.push({
-        title: "Compound Growth Opportunity",
-        desc: "Small daily improvements yield exponential results over 30 days. Prioritize checking off at least 1 habit early in the day.",
+        title: "1-Win-A-Day Strategy",
+        desc: "Focus on checking off at least 1 morning habit before noon—morning momentum pulls the rest of your day forward.",
         type: "tip",
       });
     }
@@ -439,10 +662,10 @@ export default function AdvancedAnalyticsPage() {
   }, [weeklyRhythmData, habitBreakdown, stats]);
 
   const exportCSV = useCallback(() => {
-    const headers = ["Habit", "Date", "Completed"];
+    const headers = ["Habit", "Date", "Completed", "Shielded"];
     const rows = logs.map((l) => {
       const habit = habits.find((h) => h.id === l.habitId);
-      return `"${habit?.name || 'Unknown'}","${l.date}","${l.completed}"`;
+      return `"${habit?.name || "Unknown"}","${l.date}","${l.completed}","${!!l.isFrozen}"`;
     });
     const csv = [headers.join(","), ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -461,119 +684,114 @@ export default function AdvancedAnalyticsPage() {
 
     pdf.setFontSize(20);
     pdf.setFont("helvetica", "bold");
-    pdf.text("Ritualis Analytics Performance Report", w / 2, y, { align: "center" });
+    pdf.text("Ritualis Habit Analytics Report", w / 2, y, { align: "center" });
     y += 8;
     pdf.setFontSize(10);
     pdf.setFont("helvetica", "normal");
     pdf.setTextColor(120);
-    pdf.text(`Generated on ${new Date().toLocaleDateString("en-US", { dateStyle: "long" })}`, w / 2, y, { align: "center" });
-    y += 12;
+    pdf.text(`Generated on ${new Date().toLocaleDateString("en-US", { dateStyle: "long" })}`, w / 2, y, {
+      align: "center",
+    });
+    y += 14;
 
     pdf.setTextColor(0);
     pdf.setFontSize(13);
     pdf.setFont("helvetica", "bold");
-    pdf.text("Executive Metrics", 14, y);
+    pdf.text("Executive Summary", 14, y);
     y += 8;
     pdf.setFontSize(10);
     pdf.setFont("helvetica", "normal");
 
-    const metrics = [
-      ["Completion Rate", `${stats.completionRate}%`],
-      ["Current Active Streak", `${stats.currentStreak} days`],
-      ["Best Historical Streak", `${stats.bestStreak} days`],
-      ["Daily Average", `${stats.avgDaily} completions/day`],
-      ["Total Completed", `${stats.totalCompleted} / ${stats.totalPossible}`],
-      ["Consistency Score", `${stats.consistencyScore} / 100`],
-    ];
-
-    metrics.forEach(([label, value]) => {
-      pdf.text(`${label}:`, 14, y);
-      pdf.setFont("helvetica", "bold");
-      pdf.text(value, 80, y);
-      pdf.setFont("helvetica", "normal");
+    [
+      `Completion Rate: ${stats.completionRate}%`,
+      `Consistency Score: ${stats.consistencyScore}/100`,
+      `Active Streak: ${stats.currentStreak} days (Best: ${stats.bestStreak} days)`,
+      `Total Check-ins: ${stats.totalCompleted}`,
+      `Perfect Days: ${stats.perfectDays}`,
+    ].forEach((line) => {
+      pdf.text(`• ${line}`, 16, y);
       y += 6;
     });
 
-    y += 8;
+    y += 6;
     pdf.setFontSize(13);
     pdf.setFont("helvetica", "bold");
-    pdf.text("Habit Leaderboard", 14, y);
+    pdf.text("Habit Breakdown", 14, y);
     y += 8;
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
 
-    pdf.setFontSize(9);
-    habitBreakdown.forEach((h) => {
-      if (y > 270) {
+    habitBreakdown.slice(0, 15).forEach((h, i) => {
+      if (y > 275) {
         pdf.addPage();
         y = 20;
       }
-      pdf.text(h.fullName.substring(0, 30), 14, y);
-      pdf.text(`${h.percent}%`, 90, y);
-      pdf.text(`${h.completed} completions`, 120, y);
-      pdf.text(`${h.streak}d streak`, 165, y);
+      pdf.text(`${i + 1}. ${h.fullName} — ${h.percent}% (${h.completed}d, streak ${h.streak}d)`, 16, y);
       y += 6;
     });
 
-    pdf.save(`ritualis-analytics-${new Date().toISOString().split("T")[0]}.pdf`);
+    pdf.save(`ritualis-report-${new Date().toISOString().split("T")[0]}.pdf`);
   }, [stats, habitBreakdown]);
 
   if (!user || loading) {
     return (
-      <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
+        <div className="w-9 h-9 border-3 border-[#E54837]/20 border-t-[#E54837] dark:border-[#FF5C4A]/20 dark:border-t-[#FF5C4A] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 selection:bg-[#EA580C]/25">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64 transition-colors">
       <TopNav />
 
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-[1540px] mx-auto space-y-6">
-
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-14 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-6">
         {/* ━━━━━ HEADER & CONTROLS ━━━━━ */}
-        <header className="flex flex-col gap-4 bg-white/80 dark:bg-[#121218] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-[#272732] backdrop-blur-xl shadow-xs">
+        <header className="flex flex-col gap-4">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-eyebrow px-2.5 py-0.5 rounded-full bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] border border-orange-500/20">
-                  Performance Analytics
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
-                Habit <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">Intelligence</span>
+              <span className="text-eyebrow text-[#E54837] dark:text-[#FF5C4A]">Habit Intelligence</span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight mt-0.5 text-[#141416] dark:text-[#FAFAFA]">
+                Analytics &amp; Rhythm
               </h1>
-              <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-sm font-normal mt-0.5">
-                Deep data analysis, habit correlations, and AI-driven growth patterns.
+              <p className="text-[#52525B] dark:text-[#A1A1AA] text-xs sm:text-sm mt-0.5">
+                Track rolling momentum, weekday dips, category balance, and long-term streaks.
               </p>
             </div>
 
-            {/* Controls */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <select
-                className="bg-stone-100 dark:bg-[#1A1A22] border border-stone-200 dark:border-[#272732] text-xs sm:text-sm rounded-xl px-3 py-2 font-bold outline-none cursor-pointer text-stone-800 dark:text-stone-200"
-                value={selectedHabitId}
-                onChange={(e) => setSelectedHabitId(e.target.value)}
-              >
-                <option value="all">⚡ All Active Habits</option>
-                {habits.map((h) => (
-                  <option key={h.id} value={h.id}>{h.name}</option>
-                ))}
-              </select>
+            {/* Filter & Export Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-xl px-3 py-2">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#71717A]" />
+                <select
+                  className="bg-transparent text-xs font-bold outline-none cursor-pointer text-[#141416] dark:text-[#FAFAFA]"
+                  value={selectedHabitId}
+                  onChange={(e) => setSelectedHabitId(e.target.value)}
+                >
+                  <option value="all" className="dark:bg-[#111114]">All Habits ({habits.length})</option>
+                  {habits.map((h) => (
+                    <option key={h.id} value={h.id} className="dark:bg-[#111114]">
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <div className="flex bg-stone-100 dark:bg-[#1A1A22] p-1 rounded-xl border border-stone-200 dark:border-[#272732] overflow-x-auto">
+              <div className="flex bg-white dark:bg-[#111114] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A]">
                 {[
                   { id: "7d", l: "7D" },
                   { id: "30d", l: "30D" },
                   { id: "90d", l: "90D" },
                   { id: "year", l: "1Y" },
+                  { id: "custom", l: "Custom" },
                 ].map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setTimeRange(t.id as TimeRange)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                       timeRange === t.id
-                        ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
-                        : "text-stone-500 hover:text-stone-900 dark:text-[#9090A0]"
+                        ? "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B]"
+                        : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
                     }`}
                   >
                     {t.l}
@@ -581,38 +799,56 @@ export default function AdvancedAnalyticsPage() {
                 ))}
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={exportCSV}
-                  className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-[#1A1A22] hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] text-stone-700 dark:text-stone-300 transition-colors"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#F59E0B]" />
-                  <span>CSV</span>
-                </button>
-                <button
-                  onClick={exportPDF}
-                  className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-[#1A1A22] hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] text-stone-700 dark:text-stone-300 transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#EA580C]" />
-                  <span>PDF</span>
-                </button>
-              </div>
+              <button
+                onClick={exportCSV}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111114] hover:border-[#D99B26]/50 border border-[#E2DFD7] dark:border-[#24242A] text-[#141416] dark:text-[#FAFAFA] transition-colors"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#D99B26] dark:text-[#F5B942]" />
+                <span>CSV</span>
+              </button>
+              <button
+                onClick={exportPDF}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111114] hover:border-[#E54837]/50 border border-[#E2DFD7] dark:border-[#24242A] text-[#141416] dark:text-[#FAFAFA] transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#E54837] dark:text-[#FF5C4A]" />
+                <span>PDF</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex bg-stone-100 dark:bg-[#1A1A22] p-1 rounded-xl border border-stone-200/50 dark:border-[#272732]/50 self-start">
+          {timeRange === "custom" && (
+            <div className="flex flex-wrap items-center gap-3 bg-white dark:bg-[#111114] p-3 rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] self-start">
+              <span className="text-xs font-bold text-[#71717A]">Date Range:</span>
+              <input
+                type="date"
+                value={customStart}
+                onChange={(e) => setCustomStart(e.target.value)}
+                className="rounded-lg border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-2.5 py-1 text-xs font-semibold outline-none"
+              />
+              <span className="text-xs text-[#71717A]">to</span>
+              <input
+                type="date"
+                value={customEnd}
+                onChange={(e) => setCustomEnd(e.target.value)}
+                className="rounded-lg border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-2.5 py-1 text-xs font-semibold outline-none"
+              />
+            </div>
+          )}
+
+          {/* Section Switcher Tabs */}
+          <div className="flex bg-white dark:bg-[#111114] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] self-start">
             {[
-              { id: "overview", label: "Overview" },
-              { id: "habits", label: "Habit Breakdown" },
-              { id: "insights", label: "AI Insights" },
+              { id: "overview", label: "Charts & Rhythm" },
+              { id: "habits", label: "Habit Deep-Dive" },
+              { id: "insights", label: "Patterns & Coach" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === tab.id
-                    ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
-                    : "text-stone-500 hover:text-stone-900 dark:text-[#9090A0]"
+                    ? "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B]"
+                    : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 {tab.label}
@@ -621,213 +857,325 @@ export default function AdvancedAnalyticsPage() {
           </div>
         </header>
 
-        {/* ━━━━━ KEY PERFORMANCE METRICS ━━━━━ */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Completion Rate</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#EA580C] dark:text-[#F59E0B]">{stats.completionRate}%</div>
-          </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Active Streak</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#F59E0B]">{stats.currentStreak}d</div>
-          </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Best Historical</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#EA580C]">{stats.bestStreak}d</div>
-          </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Daily Average</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#10B981]">{stats.avgDaily}</div>
-          </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Total Checked</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#F59E0B]">{stats.totalCompleted}</div>
-          </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl p-4 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-            <span className="text-eyebrow text-slate-500 dark:text-zinc-400 block mb-1">Perfect Days</span>
-            <div className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#10B981]">{stats.perfectDays}d</div>
-          </div>
+        {/* ━━━━━ 6 KPI TILES ━━━━━ */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { label: "Completion Rate", val: `${stats.completionRate}%`, accent: "text-[#E54837] dark:text-[#FF5C4A]", icon: <Target className="w-3.5 h-3.5" /> },
+            { label: "Active Streak", val: `${stats.currentStreak}d`, accent: "text-[#D99B26] dark:text-[#F5B942]", icon: <Flame className="w-3.5 h-3.5" /> },
+            { label: "Best Streak", val: `${stats.bestStreak}d`, accent: "text-[#141416] dark:text-[#FAFAFA]", icon: <Award className="w-3.5 h-3.5" /> },
+            { label: "Daily Average", val: stats.avgDaily, accent: "text-[#E54837] dark:text-[#FF5C4A]", icon: <Activity className="w-3.5 h-3.5" /> },
+            { label: "Total Check-Ins", val: String(stats.totalCompleted), accent: "text-[#141416] dark:text-[#FAFAFA]", icon: <CheckCircle2 className="w-3.5 h-3.5" /> },
+            { label: "Perfect Days", val: `${stats.perfectDays}d`, accent: "text-[#D99B26] dark:text-[#F5B942]", icon: <Sparkles className="w-3.5 h-3.5" /> },
+          ].map((kpi) => (
+            <div
+              key={kpi.label}
+              className="bg-white dark:bg-[#111114] rounded-2xl p-4 border border-[#E2DFD7] dark:border-[#24242A] shadow-xs flex flex-col justify-between gap-2"
+            >
+              <div className="flex items-center justify-between text-[#71717A]">
+                <span className="text-[10px] font-bold uppercase tracking-wider">{kpi.label}</span>
+                {kpi.icon}
+              </div>
+              <div className={`text-2xl sm:text-3xl font-extrabold font-display font-numeric ${kpi.accent}`}>
+                {kpi.val}
+              </div>
+            </div>
+          ))}
         </section>
 
-        {/* ━━━━━ TAB 1: OVERVIEW ━━━━━ */}
+        {/* ━━━━━ TAB 1: OVERVIEW CHARTS & RHYTHM ━━━━━ */}
         {activeTab === "overview" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="space-y-5">
+            {/* Row 1: Consistency Gauge (4 cols) + Rolling Momentum Area/Line (8 cols) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <ChartCard
+                className="lg:col-span-4"
                 title="Consistency Score"
-                description="Composite weighted reliability index"
+                description="Weighted reliability index"
                 icon={<ShieldCheck className="w-4 h-4" />}
               >
-                <ConsistencyScoreGauge score={stats.consistencyScore} />
+                <ConsistencyScoreGauge
+                  score={stats.consistencyScore}
+                  ratePart={stats.completionRate}
+                  streakPart={stats.streakScore}
+                  perfectPart={stats.perfectScore}
+                />
               </ChartCard>
 
               <ChartCard
-                colSpan={3}
-                title="Habit Momentum Trajectory"
-                description="Daily completed habit volume across time"
+                className="lg:col-span-8"
+                title="Daily Momentum & 7-Day Rolling Average"
+                description="Completed habits per day with smoothed 7-day trend curve"
+                badge="Area + Trend"
                 icon={<TrendingUp className="w-4 h-4" />}
               >
-                <ResponsiveContainer width="100%" height={230}>
-                  <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="terracottaAmberArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#EA580C" stopOpacity={0.45} />
-                        <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" className="dark:stroke-[#272732]" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} minTickGap={25} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} allowDecimals={false} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Area
-                      type="monotone"
-                      dataKey="completed"
-                      name="Completed"
-                      stroke="#EA580C"
-                      strokeWidth={2.5}
-                      fill="url(#terracottaAmberArea)"
-                      activeDot={{ r: 4, fill: '#EA580C', stroke: '#fff', strokeWidth: 2 }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <div className="w-full h-[250px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={trendData} margin={{ top: 10, right: 10, left: -24, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="vermilionArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#FF5C4A" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#FF5C4A" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} minTickGap={24} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} allowDecimals={false} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Area
+                        type="monotone"
+                        dataKey="completed"
+                        name="Daily Done"
+                        stroke="#FF5C4A"
+                        strokeWidth={2}
+                        fill="url(#vermilionArea)"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="rollingAvg"
+                        name="7d Avg"
+                        stroke="#F5B942"
+                        strokeWidth={2.5}
+                        dot={false}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
               </ChartCard>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            {/* Row 2: Weekday Rhythm (4 cols) + Daily Rate % Curve (4 cols) + Routine Time Blocks (4 cols) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               <ChartCard
-                title="Weekly Rhythm"
-                description="Performance distribution by weekday"
+                title="Weekday Rhythm"
+                description="Total completions by day of week"
                 icon={<Calendar className="w-4 h-4" />}
               >
-                <ResponsiveContainer width="100%" height={210}>
-                  <BarChart data={weeklyRhythmData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" className="dark:stroke-[#272732]" />
-                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} allowDecimals={false} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="count" name="Completions" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="w-full h-[220px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={weeklyRhythmData} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} allowDecimals={false} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Bar dataKey="count" name="Completions" fill="#FF5C4A" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </ChartCard>
 
               <ChartCard
-                title="Completion Rate Curve"
-                description="Daily % execution rate"
+                title="Execution Rate Curve"
+                description="Daily percentage of scheduled habits"
                 icon={<Zap className="w-4 h-4" />}
               >
-                <ResponsiveContainer width="100%" height={210}>
-                  <LineChart data={trendData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" className="dark:stroke-[#272732]" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} minTickGap={30} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} domain={[0, 100]} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Line type="monotone" dataKey="rate" name="Rate %" stroke="#EA580C" strokeWidth={2.5} dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
+                <div className="w-full h-[220px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={trendData} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="champagneArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#F5B942" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#F5B942" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} minTickGap={26} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} domain={[0, 100]} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Area
+                        type="monotone"
+                        dataKey="rate"
+                        name="Rate %"
+                        stroke="#F5B942"
+                        strokeWidth={2.5}
+                        fill="url(#champagneArea)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
               </ChartCard>
 
               <ChartCard
-                title="Activity Heatmap"
-                description="Color saturation indicates daily density"
+                title="Routine Block Volume"
+                description="Completions across Morning, Noon & Night"
+                icon={<BarChart2 className="w-4 h-4" />}
+              >
+                <div className="w-full h-[220px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={routineBlockData} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} allowDecimals={false} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Bar dataKey="count" name="Completed" radius={[6, 6, 0, 0]}>
+                        {routineBlockData.map((_, i) => (
+                          <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </ChartCard>
+            </div>
+
+            {/* Row 3: 16-Week Calendar Heatmap (6 cols) + Week-over-Week Comparison (6 cols) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <ChartCard
+                className="lg:col-span-6"
+                title="16-Week Activity Matrix"
+                description="Structured 7-day calendar density across all habits"
                 icon={<Layers className="w-4 h-4" />}
               >
-                <ActivityHeatmap logs={logs} habits={filteredHabits} rangeDays={rangeDays} />
+                <ActivityCalendarMatrix logs={logs} habits={filteredHabits} />
+              </ChartCard>
+
+              <ChartCard
+                className="lg:col-span-6"
+                title="This Week vs Last Week"
+                description="Direct 7-day momentum comparison"
+                icon={<Activity className="w-4 h-4" />}
+              >
+                <div className="w-full h-[220px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={weekOverWeekData} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} allowDecimals={false} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Bar dataKey="lastWeek" name="Last Week" fill="#52525B" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="thisWeek" name="This Week" fill="#FF5C4A" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </ChartCard>
             </div>
           </div>
         )}
 
-        {/* ━━━━━ TAB 2: HABIT BREAKDOWN ━━━━━ */}
+        {/* ━━━━━ TAB 2: HABIT DEEP-DIVE ━━━━━ */}
         {activeTab === "habits" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-              {habitBreakdown.length > 0 && (
-                <ChartCard
-                  title="Habit Volume Distribution"
-                  description="Share of total completed actions"
-                  icon={<PieIcon className="w-4 h-4" />}
-                >
-                  <ResponsiveContainer width="100%" height={220}>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <ChartCard
+                title="Completion Share"
+                description="Proportion of check-ins by habit"
+                icon={<PieIcon className="w-4 h-4" />}
+              >
+                <div className="w-full h-[240px]">
+                  <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={habitBreakdown.filter((h) => h.completed > 0)}
-                        cx="50%" cy="50%" innerRadius={60} outerRadius={90}
-                        paddingAngle={3} dataKey="completed" stroke="none"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={56}
+                        outerRadius={86}
+                        paddingAngle={3}
+                        dataKey="completed"
+                        stroke="none"
                       >
-                        {habitBreakdown.map((e, i) => (
-                          <Cell key={i} fill={e.color} />
-                        ))}
+                        {habitBreakdown
+                          .filter((h) => h.completed > 0)
+                          .map((e, i) => (
+                            <Cell key={i} fill={e.color} />
+                          ))}
                       </Pie>
                       <Tooltip content={<CustomTooltip />} />
                     </PieChart>
                   </ResponsiveContainer>
-                </ChartCard>
-              )}
+                </div>
+              </ChartCard>
 
-              {habitBreakdown.length > 2 && (
-                <ChartCard
-                  title="Routine Balance Radar"
-                  description="Symmetry across top habits"
-                  icon={<Award className="w-4 h-4" />}
-                >
-                  <ResponsiveContainer width="100%" height={220}>
-                    <RadarChart cx="50%" cy="50%" outerRadius="65%" data={habitBreakdown.slice(0, 6)}>
-                      <PolarGrid stroke="#e5e7eb" className="dark:stroke-[#272732]" />
-                      <PolarAngleAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 10, fontWeight: 700 }} />
-                      <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                      <Radar name="Rate %" dataKey="percent" stroke="#10B981" strokeWidth={2} fill="#10B981" fillOpacity={0.25} />
+              <ChartCard
+                title="Category Consistency"
+                description="Average completion rate per category"
+                icon={<Target className="w-4 h-4" />}
+              >
+                <div className="w-full h-[240px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={categoryData} layout="vertical" margin={{ top: 5, right: 16, left: 10, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#24242A" strokeOpacity={0.35} />
+                      <XAxis type="number" domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: "#71717A", fontSize: 10 }} />
+                      <YAxis type="category" dataKey="name" width={78} axisLine={false} tickLine={false} tick={{ fill: "#A1A1AA", fontSize: 10 }} />
                       <Tooltip content={<CustomTooltip />} />
-                    </RadarChart>
+                      <Bar dataKey="rate" name="Rate %" fill="#F5B942" radius={[0, 6, 6, 0]} />
+                    </BarChart>
                   </ResponsiveContainer>
-                </ChartCard>
-              )}
+                </div>
+              </ChartCard>
+
+              <ChartCard
+                title="Habit Balance Radar"
+                description="Symmetry across top 6 habits"
+                icon={<Award className="w-4 h-4" />}
+              >
+                <div className="w-full h-[240px]">
+                  {habitBreakdown.length >= 3 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="68%" data={habitBreakdown.slice(0, 6)}>
+                        <PolarGrid stroke="#24242A" />
+                        <PolarAngleAxis dataKey="name" tick={{ fill: "#A1A1AA", fontSize: 10, fontWeight: 700 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                        <Radar name="Rate %" dataKey="percent" stroke="#FF5C4A" strokeWidth={2} fill="#FF5C4A" fillOpacity={0.25} />
+                        <Tooltip content={<CustomTooltip />} />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="h-full flex items-center justify-center text-xs text-[#71717A] text-center px-4">
+                      Add at least 3 habits to unlock the Habit Balance Radar chart.
+                    </div>
+                  )}
+                </div>
+              </ChartCard>
             </div>
 
-            <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] overflow-hidden shadow-xs">
-              <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-[#272732] flex items-center justify-between">
-                <h3 className="font-bold text-sm text-stone-900 dark:text-white">Habit Performance Leaderboard</h3>
-                <span className="text-xs text-stone-400 font-semibold">{habitBreakdown.length} total habits</span>
+            {/* Leaderboard Table */}
+            <div className="bg-white dark:bg-[#111114] rounded-3xl border border-[#E2DFD7] dark:border-[#24242A] overflow-hidden shadow-xs">
+              <div className="p-5 border-b border-[#E2DFD7] dark:border-[#24242A] flex items-center justify-between">
+                <h3 className="font-bold text-sm text-[#141416] dark:text-[#FAFAFA]">Habit Leaderboard</h3>
+                <span className="text-xs text-[#71717A] font-semibold">{habitBreakdown.length} total habits</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="bg-stone-50 dark:bg-[#1A1A22] text-[10px] uppercase font-bold text-stone-400 border-b border-stone-100 dark:border-[#272732]">
+                    <tr className="bg-[#FAF9F6] dark:bg-[#151519] text-[10px] uppercase font-bold text-[#71717A] border-b border-[#E2DFD7] dark:border-[#24242A]">
                       <th className="px-5 py-3">Rank</th>
                       <th className="px-5 py-3">Habit</th>
                       <th className="px-5 py-3">Rate</th>
-                      <th className="px-5 py-3">Completions</th>
+                      <th className="px-5 py-3">Check-Ins</th>
                       <th className="px-5 py-3">Current Streak</th>
                       <th className="px-5 py-3">Best Streak</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100 dark:divide-[#272732] text-xs">
+                  <tbody className="divide-y divide-[#E2DFD7]/60 dark:divide-[#24242A] text-xs">
                     {habitBreakdown.map((h, i) => (
-                      <tr key={h.id} className="hover:bg-stone-50 dark:hover:bg-[#1A1A22]/50 transition-colors">
-                        <td className="px-5 py-3.5 font-bold text-stone-400">{i + 1}</td>
-                        <td className="px-5 py-3.5 font-bold text-stone-900 dark:text-white">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: h.color }} />
+                      <tr key={h.id} className="hover:bg-[#FAF9F6] dark:hover:bg-[#151519]/70 transition-colors">
+                        <td className="px-5 py-3.5 font-bold text-[#71717A] font-numeric">#{i + 1}</td>
+                        <td className="px-5 py-3.5 font-bold text-[#141416] dark:text-[#FAFAFA]">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: h.color }} />
                             <span>{h.fullName}</span>
                           </div>
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold">{h.percent}%</span>
-                            <div className="w-16 h-1.5 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
+                            <span className="font-bold font-numeric w-9">{h.percent}%</span>
+                            <div className="w-20 h-1.5 bg-[#ECEAE4] dark:bg-[#1A1A20] rounded-full overflow-hidden">
                               <div className="h-full rounded-full" style={{ width: `${h.percent}%`, backgroundColor: h.color }} />
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 font-semibold text-stone-500 dark:text-[#9090A0]">
+                        <td className="px-5 py-3.5 font-semibold text-[#52525B] dark:text-[#A1A1AA] font-numeric">
                           {h.completed} / {rangeDays.length}
                         </td>
                         <td className="px-5 py-3.5">
-                          <span className="inline-flex items-center gap-1 font-bold text-[#F59E0B]">
-                            <Flame className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 font-bold text-[#E54837] dark:text-[#FF5C4A] font-numeric">
+                            <Flame className="w-3 h-3 fill-current" />
                             {h.streak}d
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 font-bold text-stone-500 dark:text-[#9090A0]">{h.bestStreak}d</td>
+                        <td className="px-5 py-3.5 font-bold text-[#D99B26] dark:text-[#F5B942] font-numeric">
+                          {h.bestStreak}d
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -837,33 +1185,35 @@ export default function AdvancedAnalyticsPage() {
           </div>
         )}
 
-        {/* ━━━━━ TAB 3: AI INSIGHTS ━━━━━ */}
+        {/* ━━━━━ TAB 3: PATTERNS & COACH ━━━━━ */}
         {activeTab === "insights" && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {generatedInsights.map((item, idx) => (
-                <div
-                  key={idx}
-                  className={`p-5 rounded-2xl border shadow-xs space-y-2 ${
-                    item.type === "positive"
-                      ? "bg-[#EA580C]/10 border-[#EA580C]/25"
-                      : item.type === "warning"
-                      ? "bg-[#F59E0B]/10 border-[#F59E0B]/25"
-                      : "bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732]"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className={`w-4 h-4 ${
-                      item.type === "positive" ? "text-[#EA580C]" : item.type === "warning" ? "text-[#F59E0B]" : "text-stone-400"
-                    }`} />
-                    <h3 className="font-bold text-sm text-stone-900 dark:text-white">{item.title}</h3>
-                  </div>
-                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed font-medium">
-                    {item.desc}
-                  </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {generatedInsights.map((item, idx) => (
+              <div
+                key={idx}
+                className={`p-5 rounded-3xl border shadow-xs space-y-2 ${
+                  item.type === "positive"
+                    ? "bg-[#E54837]/[0.06] dark:bg-[#FF5C4A]/[0.08] border-[#E54837]/25 dark:border-[#FF5C4A]/25"
+                    : item.type === "warning"
+                    ? "bg-[#D99B26]/[0.07] dark:bg-[#F5B942]/[0.08] border-[#D99B26]/25 dark:border-[#F5B942]/25"
+                    : "bg-white dark:bg-[#111114] border-[#E2DFD7] dark:border-[#24242A]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Sparkles
+                    className={`w-4 h-4 ${
+                      item.type === "positive"
+                        ? "text-[#E54837] dark:text-[#FF5C4A]"
+                        : item.type === "warning"
+                        ? "text-[#D99B26] dark:text-[#F5B942]"
+                        : "text-[#71717A]"
+                    }`}
+                  />
+                  <h3 className="font-bold text-sm text-[#141416] dark:text-[#FAFAFA]">{item.title}</h3>
                 </div>
-              ))}
-            </div>
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
           </div>
         )}
       </main>

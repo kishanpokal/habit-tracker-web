@@ -30,8 +30,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
-  LayoutGrid,
-  List,
   Layers,
   SlidersHorizontal,
   Sun,
@@ -44,7 +42,11 @@ import {
   Trophy,
   Minus,
   CheckCheck,
-  ShieldAlert,
+  Timer,
+  BookOpen,
+  CalendarDays,
+  LayoutList,
+  Grid3X3,
 } from "lucide-react";
 
 /* ------------------ Types ------------------ */
@@ -74,8 +76,7 @@ type HabitLogMap = {
   [habitId: string]: Set<string>;
 };
 
-type ViewMode = "week" | "month" | "year" | "allTime";
-type LayoutMode = "grid" | "list";
+type BoardMode = "board" | "week" | "heatmap";
 
 /* ------------------ Helpers ------------------ */
 const getLocalDateString = (date: Date) => {
@@ -97,8 +98,8 @@ const addDays = (dateStr: string, days: number) => {
 const getWeekDateRange = (dateStr: string) => {
   const [year, month, day] = dateStr.split("-").map(Number);
   const d = new Date(year, month - 1, day);
-  const dayOfWeek = d.getDay() || 7; // Monday = 1 ... Sunday = 7
-  d.setDate(d.getDate() - dayOfWeek + 1); // Move to Monday of that week
+  const dayOfWeek = d.getDay() || 7;
+  d.setDate(d.getDate() - dayOfWeek + 1);
   const mondayStr = getLocalDateString(d);
   return Array.from({ length: 7 }).map((_, i) => addDays(mondayStr, i));
 };
@@ -106,6 +107,11 @@ const getWeekDateRange = (dateStr: string) => {
 const formatDate = (date: string) => {
   const d = new Date(date + "T00:00:00");
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+};
+
+const formatFullDay = (date: string) => {
+  const d = new Date(date + "T00:00:00");
+  return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 };
 
 const getDayName = (date: string) => {
@@ -119,6 +125,18 @@ const getTimeGreeting = () => {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 };
+
+// Build a clean 7-row (Mon–Sun) x N-week matrix ending on endDate
+function buildCalendarWeeks(endDate: string, numWeeks: number) {
+  const endWeek = getWeekDateRange(endDate);
+  const currentMonday = endWeek[0];
+  const weeks: string[][] = [];
+  for (let w = numWeeks - 1; w >= 0; w--) {
+    const monday = addDays(currentMonday, -w * 7);
+    weeks.push(Array.from({ length: 7 }).map((_, d) => addDays(monday, d)));
+  }
+  return weeks;
+}
 
 /* ------------------ Component ------------------ */
 export default function DashboardPage() {
@@ -139,63 +157,28 @@ export default function DashboardPage() {
   const [frozenLogs, setFrozenLogs] = useState<HabitLogMap>({});
   const [logDetails, setLogDetails] = useState<{ [key: string]: LogDetail }>({});
 
-  // Filters & Views
-  const [view, setView] = useState<ViewMode>("week");
-  const [layout, setLayout] = useState<LayoutMode>("grid");
+  // UI State
+  const [boardMode, setBoardMode] = useState<BoardMode>("board");
   const [activeRoutine, setActiveRoutine] = useState<"all" | TimeOfDay>("all");
-  const [viewBaseDate, setViewBaseDate] = useState(getToday());
   const [selectedDate, setSelectedDate] = useState(getToday());
+  const [weekAnchor, setWeekAnchor] = useState(getToday());
 
   const today = useMemo(getToday, []);
-
-  // Streak shields available (2 weekly grace shields, resets every Monday)
   const [availableShields, setAvailableShields] = useState(2);
 
-  /* ------------------ Date range ------------------ */
-  const dateRange = useMemo(() => {
-    const base = new Date(viewBaseDate + "T00:00:00");
-    if (view === "week") {
-      const day = base.getDay() || 7;
-      base.setDate(base.getDate() - day + 1);
-      const startDateStr = getLocalDateString(base);
-      return Array.from({ length: 7 }).map((_, i) => addDays(startDateStr, i));
-    }
-    if (view === "month") {
-      const year = base.getFullYear();
-      const month = base.getMonth();
-      const days = new Date(year, month + 1, 0).getDate();
-      return Array.from({ length: days }).map((_, i) =>
-        getLocalDateString(new Date(year, month, i + 1))
-      );
-    }
-    if (view === "year") {
-      const year = base.getFullYear();
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-      const days: string[] = [];
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        days.push(getLocalDateString(d));
-      }
-      return days;
-    }
-    return Array.from({ length: 90 }).map((_, i) => addDays(viewBaseDate, -89 + i));
-  }, [viewBaseDate, view]);
+  /* ------------------ Date Ranges ------------------ */
+  const weekDates = useMemo(() => getWeekDateRange(weekAnchor), [weekAnchor]);
 
-  /* ------------------ Navigation ------------------ */
-  const navigateView = (direction: -1 | 1) => {
-    const d = new Date(viewBaseDate + "T00:00:00");
-    if (view === "week") d.setDate(d.getDate() + direction * 7);
-    else if (view === "month") d.setMonth(d.getMonth() + direction);
-    else if (view === "year") d.setFullYear(d.getFullYear() + direction);
-    else if (view === "allTime") d.setDate(d.getDate() + direction * 90);
-    setViewBaseDate(getLocalDateString(d));
-  };
+  // 14-day aligned timeline ending on selectedDate
+  const chain14Days = useMemo(
+    () => Array.from({ length: 14 }).map((_, i) => addDays(selectedDate, i - 13)),
+    [selectedDate]
+  );
 
-  const navigateDay = (direction: -1 | 1) => {
-    setSelectedDate(addDays(selectedDate, direction));
-  };
+  // 13-week (91-day) structured calendar matrix ending today
+  const calendarWeeks13 = useMemo(() => buildCalendarWeeks(today, 13), [today]);
 
-  /* ------------------ Auth & Data ------------------ */
+  /* ------------------ Auth & Firestore Sync ------------------ */
   useEffect(() => {
     if (loading) return;
     if (!user) router.replace("/login");
@@ -252,15 +235,11 @@ export default function DashboardPage() {
   }, [user]);
 
   /* ------------------ Actions ------------------ */
-  // Toggle binary habit
   const toggleHabit = async (habitId: string, date: string, checked: boolean) => {
     if (!user) return;
 
-    if (checked) {
-      soundFX.playHabitComplete();
-    } else {
-      soundFX.playHabitUndo();
-    }
+    if (checked) soundFX.playHabitComplete();
+    else soundFX.playHabitUndo();
 
     const key = `${habitId}_${date}`;
     const prev = logDetails[key] || {};
@@ -271,7 +250,7 @@ export default function DashboardPage() {
         habitId,
         date,
         completed: checked,
-        isFrozen: false, // Completing resets any freeze
+        isFrozen: false,
         value: checked ? (habits.find((h) => h.id === habitId)?.targetValue || 1) : 0,
         note: prev.note || "",
         createdAt: serverTimestamp(),
@@ -279,7 +258,6 @@ export default function DashboardPage() {
       { merge: true }
     );
 
-    // Check if this action completes all habits for today
     if (checked) {
       const willBeAllDone = habits.every((h) => {
         if (h.id === habitId) return true;
@@ -292,7 +270,6 @@ export default function DashboardPage() {
     }
   };
 
-  // Adjust numeric habit counter (+ / -)
   const adjustCounter = async (habit: Habit, date: string, delta: number) => {
     if (!user) return;
     const target = habit.targetValue || 1;
@@ -337,7 +314,6 @@ export default function DashboardPage() {
     }
   };
 
-  // Apply Streak Freeze Shield
   const toggleStreakFreeze = async (habitId: string, date: string) => {
     if (!user) return;
     const key = `${habitId}_${date}`;
@@ -345,27 +321,27 @@ export default function DashboardPage() {
     const willFreeze = !prev.isFrozen;
 
     if (willFreeze) {
-      const weekDates = new Set(getWeekDateRange(date));
+      const weekSet = new Set(getWeekDateRange(date));
       let usedInWeek = 0;
       Object.values(frozenLogs).forEach((dates) => {
         dates.forEach((d) => {
-          if (weekDates.has(d)) usedInWeek++;
+          if (weekSet.has(d)) usedInWeek++;
         });
       });
 
       if (usedInWeek >= 2) {
         addToast(
           "warning",
-          "Weekly shield limit reached! You have 2 streak shields per week (resets every Monday)."
+          "Weekly shield limit reached! You get 2 streak shields per week (resets Monday)."
         );
         return;
       }
 
       soundFX.playStreakShield();
-      addToast("info", "Streak shield activated! Streak protected.");
+      addToast("info", "Streak shield activated! Your streak is protected.");
     } else {
       soundFX.playClick();
-      addToast("info", "Streak shield removed. Shield reclaimed.");
+      addToast("info", "Streak shield removed.");
     }
 
     await setDoc(
@@ -382,7 +358,6 @@ export default function DashboardPage() {
     );
   };
 
-  // One-click Complete Routine for current window
   const completeCurrentRoutine = async () => {
     if (!user) return;
     const habitsToComplete = filteredHabits.filter(
@@ -413,7 +388,6 @@ export default function DashboardPage() {
     }
   };
 
-  // Streak calculation with Streak Shield awareness
   const getStreak = (habitId: string, asOfDate: string) => {
     const cSet = completedLogs[habitId];
     const fSet = frozenLogs[habitId];
@@ -421,8 +395,7 @@ export default function DashboardPage() {
 
     let streak = 0;
     let cursor = asOfDate;
-
-    const isSatisfied = (d: string) => (cSet?.has(d) || fSet?.has(d));
+    const isSatisfied = (d: string) => cSet?.has(d) || fSet?.has(d);
 
     if (!isSatisfied(cursor)) {
       const yesterday = addDays(cursor, -1);
@@ -440,7 +413,7 @@ export default function DashboardPage() {
     return streak;
   };
 
-  /* ------------------ Filtering & Computations ------------------ */
+  /* ------------------ Computations ------------------ */
   const filteredHabits = useMemo(() => {
     if (activeRoutine === "all") return habits;
     return habits.filter(
@@ -448,253 +421,320 @@ export default function DashboardPage() {
     );
   }, [habits, activeRoutine]);
 
-  const totalPossible = habits.length * dateRange.length;
-  const totalCompleted = Object.values(completedLogs).reduce(
-    (sum, s) => sum + [...s].filter((d) => dateRange.includes(d)).length,
+  const totalWeekPossible = habits.length * 7;
+  const totalWeekCompleted = Object.values(completedLogs).reduce(
+    (sum, s) => sum + [...s].filter((d) => weekDates.includes(d)).length,
     0
   );
-  const progressPercent = totalPossible === 0 ? 0 : Math.round((totalCompleted / totalPossible) * 100);
+  const weekPercent = totalWeekPossible === 0 ? 0 : Math.round((totalWeekCompleted / totalWeekPossible) * 100);
 
-  const previousWeekRange = dateRange.map((d) => addDays(d, -7));
-  const previousCompleted = Object.values(completedLogs).reduce(
-    (sum, s) => sum + [...s].filter((d) => previousWeekRange.includes(d)).length,
-    0
-  );
-  const previousPossible = habits.length * 7;
-  const previousPercent = previousPossible === 0 ? 0 : Math.round((previousCompleted / previousPossible) * 100);
-  const delta = progressPercent - previousPercent;
-  const comparisonText = delta > 0 ? `+${delta}%` : delta < 0 ? `${delta}%` : "Even";
+  const selectedCompletedCount = habits.filter((h) => completedLogs[h.id]?.has(selectedDate)).length;
+  const selectedProgressRate = habits.length === 0 ? 0 : selectedCompletedCount / habits.length;
+  const remainingCount = Math.max(0, habits.length - selectedCompletedCount);
 
-  const todayCompletedCount = habits.filter((h) => completedLogs[h.id]?.has(selectedDate)).length;
-  const todayProgressRate = habits.length === 0 ? 0 : todayCompletedCount / habits.length;
+  const bestActiveStreak = useMemo(() => {
+    if (habits.length === 0) return 0;
+    return Math.max(...habits.map((h) => getStreak(h.id, today)));
+  }, [habits, completedLogs, frozenLogs, today]);
 
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 font-sans selection:bg-[#EA580C]/25 overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] font-sans overflow-x-hidden lg:pl-64 transition-colors">
       <TopNav />
 
-      {/* Main Container - Optimized for Phone, Laptop, and TV */}
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-[1680px] mx-auto space-y-4 sm:space-y-6">
-        
-        {/* ==================== WELCOME BANNER ==================== */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/80 dark:bg-[#121218]/80 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-[#272732] backdrop-blur-xl shadow-xs">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#EA580C] dark:text-[#F59E0B] bg-orange-500/10 px-2.5 py-0.5 rounded-full border border-orange-500/20">
-                {getTimeGreeting()}
-              </span>
-              <span className="text-xs text-stone-400 font-medium">
-                {formatDate(today)}
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-6">
+        {/* ━━━━━ TOP WORKSPACE HEADER ━━━━━ */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A]">
+              <span>{getTimeGreeting()}, {user.displayName || user.email?.split("@")[0]}</span>
+              <span className="text-[#D4D4D8] dark:text-[#3F3F46]">•</span>
+              <span className="text-[#52525B] dark:text-[#A1A1AA] font-medium">
+                {formatFullDay(selectedDate)}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white">
-              Welcome,{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981]">
-                {user.displayName || user.email?.split("@")[0]}
-              </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight mt-1 text-[#141416] dark:text-[#FAFAFA]">
+              Daily Habit Studio
             </h1>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-sm font-normal mt-0.5">
-              {view === "week" && `Week of ${formatDate(dateRange[0])} — ${formatDate(dateRange[dateRange.length - 1])}`}
-              {view === "month" && new Date(dateRange[0] + "T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-              {view === "year" && `Year ${new Date(dateRange[0] + "T00:00:00").getFullYear()}`}
-              {view === "allTime" && "All-Time Practice Records (Last 90 days)"}
-            </p>
           </div>
 
-          {/* Top Quick Actions */}
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
-              onClick={() => setShowWeeklyReview(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-orange-500/10 hover:bg-orange-500/20 text-[#EA580C] dark:text-[#F59E0B] border border-orange-500/25 rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
+              onClick={() => setShowTemplates(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-xs font-bold text-[#141416] dark:text-[#FAFAFA] hover:border-[#E54837]/50 dark:hover:border-[#FF5C4A]/50 transition-all shadow-xs"
             >
-              <Trophy className="w-4 h-4 text-[#F59E0B]" />
-              <span>Scorecard</span>
+              <Layers className="w-3.5 h-3.5 text-[#D99B26] dark:text-[#F5B942]" />
+              <span>Templates</span>
             </button>
 
             <Link
               href="/habits"
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-stone-100 dark:bg-[#1A1A22] text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-xs font-bold text-[#141416] dark:text-[#FAFAFA] hover:border-[#E54837]/50 dark:hover:border-[#FF5C4A]/50 transition-all shadow-xs"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#EA580C] dark:text-[#F59E0B]" />
-              <span>Manage Rituals</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA]" />
+              <span>Manage</span>
             </Link>
 
             <button
-              onClick={() => setShowTemplates(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 bg-stone-100 dark:bg-[#1A1A22] text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#272732] border border-stone-200 dark:border-[#272732] rounded-xl font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-xs"
-            >
-              <Layers className="w-4 h-4 text-[#F59E0B]" />
-              <span>Templates</span>
-            </button>
-
-            <button
               onClick={() => setShowAddHabit(true)}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl font-bold text-xs sm:text-sm shadow-sm shadow-orange-600/25 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-sm hover:opacity-90 active:scale-95 transition-all"
             >
-              <Plus className="w-4 h-4" />
-              <span>New Ritual</span>
+              <Plus className="w-4 h-4 text-[#FF5C4A] dark:text-[#E54837]" />
+              <span>New Habit</span>
             </button>
           </div>
         </header>
 
-        {/* Motivational Card */}
-        {(() => {
-          const QUOTES = [
-            { text: "We are what we repeatedly do. Excellence, then, is not an act, but a ritual.", author: "Will Durant" },
-            { text: "Small disciplines repeated with consistency every day lead to great achievements.", author: "John C. Maxwell" },
-            { text: "You do not rise to the level of your goals. You fall to the level of your systems.", author: "James Clear" },
-            { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
-            { text: "A sacred routine is an anchor in a chaotic sea.", author: "Marcus Aurelius" },
-          ];
-          const dayIndex = Math.floor(Date.now() / 86400000) % QUOTES.length;
-          const q = QUOTES[dayIndex];
-          return (
-            <div className="bg-gradient-to-r from-[#EA580C]/10 to-[#F59E0B]/10 rounded-2xl border border-[#EA580C]/20 p-4 sm:p-4.5 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 italic font-medium leading-relaxed">
-                  &ldquo;{q.text}&rdquo;
-                </p>
-                <p className="text-[11px] text-[#EA580C] dark:text-[#F59E0B] font-bold">
-                  — {q.author}
-                </p>
-              </div>
-              <Sparkles className="w-6 h-6 text-[#F59E0B] flex-shrink-0 opacity-90" />
+        {/* ━━━━━ SLEEK 7-DAY CALENDAR RIBBON ━━━━━ */}
+        <section className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-2xl p-3 sm:p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-3 px-1">
+            <div className="flex items-center gap-2.5">
+              <CalendarDays className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />
+              <span className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">
+                {formatDate(weekDates[0])} – {formatDate(weekDates[6])}
+              </span>
+              {selectedDate !== today && (
+                <button
+                  onClick={() => {
+                    setSelectedDate(today);
+                    setWeekAnchor(today);
+                  }}
+                  className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] hover:underline"
+                >
+                  Back to Today
+                </button>
+              )}
             </div>
-          );
-        })()}
 
-        {/* ==================== TWO-COLUMN LAYOUT ==================== */}
-        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-start">
-          
-          {/* LEFT SIDEBAR: Daily Focus & Routine Stacking */}
-          <div className="w-full lg:w-[360px] xl:w-[400px] flex-shrink-0 lg:sticky lg:top-22 order-1 lg:order-none space-y-4">
-            <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs">
-              
-              {/* Day Selector */}
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
-                    {selectedDate === today ? "Today" : formatDate(selectedDate)}
-                  </h2>
-                  <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 mt-0.5">
-                    {todayCompletedCount} of {habits.length} rituals fulfilled
-                  </p>
-                </div>
-                <div className="flex gap-1 bg-stone-100 dark:bg-[#1A1A22] p-1 rounded-xl">
-                  <button
-                    onClick={() => navigateDay(-1)}
-                    className="p-1.5 hover:bg-white dark:hover:bg-[#272732] rounded-lg transition-all active:scale-95 text-stone-600 dark:text-stone-300"
-                    title="Previous day"
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setWeekAnchor(addDays(weekAnchor, -7))}
+                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] transition-colors"
+                title="Previous week"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setWeekAnchor(addDays(weekAnchor, 7))}
+                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] transition-colors"
+                title="Next week"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+            {weekDates.map((d) => {
+              const isSelected = d === selectedDate;
+              const isToday = d === today;
+              const doneForDay = habits.filter((h) => completedLogs[h.id]?.has(d)).length;
+              const total = habits.length;
+              const allDone = total > 0 && doneForDay >= total;
+
+              return (
+                <button
+                  key={d}
+                  onClick={() => setSelectedDate(d)}
+                  className={`relative py-2.5 px-1 sm:px-3 rounded-xl border transition-all flex flex-col items-center gap-1 ${
+                    isSelected
+                      ? "bg-[#141416] dark:bg-[#FAFAFA] border-[#141416] dark:border-[#FAFAFA] shadow-md"
+                      : isToday
+                      ? "bg-[#E54837]/[0.06] dark:bg-[#FF5C4A]/[0.09] border-[#E54837]/40 dark:border-[#FF5C4A]/40 hover:border-[#E54837]"
+                      : "bg-[#FAF9F6] dark:bg-[#151519] border-[#E2DFD7] dark:border-[#24242A] hover:border-[#71717A]/50"
+                  }`}
+                >
+                  {isToday && (
+                    <span
+                      className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
+                        isSelected ? "bg-[#FF5C4A]" : "bg-[#E54837] dark:bg-[#FF5C4A]"
+                      }`}
+                    />
+                  )}
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      isSelected
+                        ? "text-[#A1A1AA] dark:text-[#52525B]"
+                        : "text-[#71717A] dark:text-[#71717A]"
+                    }`}
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    {getDayName(d)}
+                  </span>
+                  <span
+                    className={`text-sm sm:text-base font-extrabold font-display font-numeric leading-none ${
+                      isSelected
+                        ? "text-[#FAFAFA] dark:text-[#09090B]"
+                        : "text-[#141416] dark:text-[#FAFAFA]"
+                    }`}
+                  >
+                    {new Date(d + "T00:00:00").getDate()}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold font-numeric mt-0.5 ${
+                      isSelected
+                        ? allDone
+                          ? "text-[#FF5C4A] dark:text-[#E54837]"
+                          : "text-[#D4D4D8] dark:text-[#52525B]"
+                        : allDone
+                        ? "text-[#E54837] dark:text-[#FF5C4A]"
+                        : doneForDay > 0
+                        ? "text-[#D99B26] dark:text-[#F5B942]"
+                        : "text-[#A1A1AA] dark:text-[#52525B]"
+                    }`}
+                  >
+                    {total > 0 ? `${doneForDay}/${total}` : "—"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ━━━━━ MAIN WORKSPACE: HABIT BOARD + COMPANION RAIL ━━━━━ */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* CENTER WORKSPACE (8 cols) */}
+          <div className="xl:col-span-8 space-y-4">
+            {/* Toolbar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                {[
+                  { id: "all", label: "All", icon: Clock },
+                  { id: "morning", label: "Morning", icon: Sun },
+                  { id: "afternoon", label: "Noon", icon: Sunset },
+                  { id: "evening", label: "Night", icon: Moon },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeRoutine === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveRoutine(tab.id as any)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap border ${
+                        active
+                          ? "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] border-transparent shadow-xs"
+                          : "bg-white dark:bg-[#111114] text-[#52525B] dark:text-[#A1A1AA] border-[#E2DFD7] dark:border-[#24242A] hover:border-[#71717A]/50"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+
+                {filteredHabits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
+                  <button
+                    onClick={completeCurrentRoutine}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 border border-[#E54837]/25 hover:bg-[#E54837]/15 flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    <span>Check All</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 bg-white dark:bg-[#111114] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] self-start sm:self-auto">
+                {[
+                  { id: "board", label: "14-Day Grid", icon: LayoutList },
+                  { id: "week", label: "Week Matrix", icon: Grid3X3 },
+                  { id: "heatmap", label: "90-Day Matrix", icon: Sparkles },
+                ].map((m) => {
+                  const Icon = m.icon;
+                  const active = boardMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => setBoardMode(m.id as BoardMode)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all ${
+                        active
+                          ? "bg-[#ECEAE4] dark:bg-[#1F1F26] text-[#141416] dark:text-[#FAFAFA]"
+                          : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
+                      }`}
+                    >
+                      <Icon className={`w-3.5 h-3.5 ${active ? "text-[#E54837] dark:text-[#FF5C4A]" : ""}`} />
+                      <span>{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* EMPTY STATE */}
+            {habits.length === 0 ? (
+              <div className="bg-white dark:bg-[#111114] rounded-3xl p-8 sm:p-14 text-center border border-[#E2DFD7] dark:border-[#24242A] shadow-xs">
+                <div className="w-16 h-16 rounded-2xl bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] flex items-center justify-center mx-auto mb-4 border border-[#E54837]/20">
+                  <Sparkles className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black font-heading mb-2">Build your daily habit board</h3>
+                <p className="text-[#52525B] dark:text-[#A1A1AA] text-sm max-w-sm mx-auto mb-6">
+                  Start with 2 or 3 tiny daily wins. Every checked habit builds your 14-day and 90-day streak grid.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    onClick={() => setShowAddHabit(true)}
+                    className="px-6 py-3 bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] rounded-xl font-bold text-sm shadow-md hover:opacity-90 transition-all"
+                  >
+                    Create First Habit
                   </button>
                   <button
-                    onClick={() => navigateDay(1)}
-                    className="p-1.5 hover:bg-white dark:hover:bg-[#272732] rounded-lg transition-all active:scale-95 text-stone-600 dark:text-stone-300"
-                    title="Next day"
+                    onClick={() => setShowTemplates(true)}
+                    className="px-5 py-3 bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#141416] dark:text-[#FAFAFA] rounded-xl font-bold text-sm border border-[#E2DFD7] dark:border-[#24242A]"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    Browse Templates
                   </button>
                 </div>
               </div>
-
-              {/* Circular Gauge */}
-              {habits.length > 0 && (
-                <div className="flex items-center justify-center mb-5">
-                  <div className="relative w-36 h-36 sm:w-40 sm:h-40">
-                    <svg className="transform -rotate-90 w-full h-full">
-                      <circle
-                        cx="50%" cy="50%" r="42%"
-                        stroke="currentColor" strokeWidth="8%" fill="transparent"
-                        className="text-stone-100 dark:text-[#1A1A22]"
-                      />
-                      <circle
-                        cx="50%" cy="50%" r="42%"
-                        stroke="url(#ritualisGoldGradient)" strokeWidth="8%" fill="transparent"
-                        strokeDasharray="264%"
-                        strokeDashoffset={`${264 - (264 * todayProgressRate)}%`}
-                        className="transition-all duration-700 ease-out"
-                        strokeLinecap="round"
-                      />
-                      <defs>
-                        <linearGradient id="ritualisGoldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#EA580C" />
-                          <stop offset="60%" stopColor="#F59E0B" />
-                          <stop offset="100%" stopColor="#10B981" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-3xl sm:text-4xl font-extrabold font-display font-numeric tracking-tight text-slate-900 dark:text-white">
-                        {Math.round(todayProgressRate * 100)}%
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest mt-0.5">
-                        Fulfilled
-                      </span>
+            ) : filteredHabits.length === 0 ? (
+              <div className="bg-white dark:bg-[#111114] rounded-2xl p-8 text-center border border-dashed border-[#E2DFD7] dark:border-[#24242A]">
+                <p className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-2">
+                  No habits in this time block yet.
+                </p>
+                <button
+                  onClick={() => setShowAddHabit(true)}
+                  className="text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline"
+                >
+                  + Add a habit
+                </button>
+              </div>
+            ) : boardMode === "board" ? (
+              /* ━━━━━ MODE 1: PRECISION 14-DAY ALIGNED HABIT GRID ━━━━━ */
+              <div className="bg-white dark:bg-[#111114] border border-[#E2DFD3] dark:border-[#24242A] rounded-3xl shadow-xs overflow-hidden">
+                {/* Shared 14-Day Column Header (Desktop) */}
+                <div className="hidden md:flex items-center justify-between px-5 py-3 border-b border-[#E2DFD7] dark:border-[#24242A] bg-[#FAF9F6] dark:bg-[#151519]">
+                  <span className="text-eyebrow text-[#71717A]">Habits &amp; Streaks</span>
+                  <div className="flex items-center gap-4">
+                    <div className="grid grid-cols-14 gap-1.5">
+                      {chain14Days.map((dayStr) => {
+                        const isCur = dayStr === selectedDate;
+                        const dObj = new Date(dayStr + "T00:00:00");
+                        const letter = dObj.toLocaleDateString("en-US", { weekday: "narrow" });
+                        const num = dObj.getDate();
+                        return (
+                          <button
+                            key={dayStr}
+                            onClick={() => setSelectedDate(dayStr)}
+                            className={`w-6 flex flex-col items-center py-0.5 rounded-md transition-colors ${
+                              isCur
+                                ? "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B]"
+                                : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
+                            }`}
+                            title={formatDate(dayStr)}
+                          >
+                            <span className="text-[9px] font-bold leading-none">{letter}</span>
+                            <span className="text-[10px] font-extrabold font-numeric mt-0.5 leading-none">{num}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="w-[74px] text-right text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
+                      Tools
                     </div>
                   </div>
                 </div>
-              )}
 
-              {/* ROUTINE STACKING TABS (Morning / Afternoon / Evening) */}
-              <div className="mb-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-eyebrow text-slate-500 dark:text-zinc-400">
-                    Routine Stacking
-                  </span>
-                  {filteredHabits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
-                    <button
-                      onClick={completeCurrentRoutine}
-                      className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] hover:underline flex items-center gap-1"
-                    >
-                      <CheckCheck className="w-3 h-3" />
-                      Complete Block
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-4 gap-1 p-1 bg-stone-100 dark:bg-[#1A1A22] rounded-xl">
-                  {[
-                    { id: "all", label: "All", icon: Clock },
-                    { id: "morning", label: "Morning", icon: Sun },
-                    { id: "afternoon", label: "Noon", icon: Sunset },
-                    { id: "evening", label: "Night", icon: Moon },
-                  ].map((tab) => {
-                    const Icon = tab.icon;
-                    const active = activeRoutine === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveRoutine(tab.id as any)}
-                        className={`py-1.5 px-1 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all ${
-                          active
-                            ? "bg-white dark:bg-[#121218] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
-                            : "text-stone-500 dark:text-[#9090A0] hover:text-stone-800"
-                        }`}
-                      >
-                        <Icon className="w-3 h-3" />
-                        <span className="text-[11px] hidden sm:inline">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Ritual Checklist with Steppers & Notes */}
-              <div className="space-y-2.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-0.5">
-                {filteredHabits.length === 0 ? (
-                  <div className="text-center py-6 bg-stone-50 dark:bg-[#1A1A22]/40 rounded-2xl border border-dashed border-stone-200 dark:border-[#272732]">
-                    <p className="text-xs font-semibold text-stone-500 mb-2">No rituals in this routine window</p>
-                    <button
-                      onClick={() => setShowAddHabit(true)}
-                      className="text-xs font-bold text-[#EA580C] dark:text-[#F59E0B] hover:underline"
-                    >
-                      + Forge a new ritual
-                    </button>
-                  </div>
-                ) : (
-                  filteredHabits.map((h) => {
+                {/* Habit Rows */}
+                <div className="divide-y divide-[#E2DFD7]/70 dark:divide-[#24242A]">
+                  {filteredHabits.map((h) => {
                     const key = `${h.id}_${selectedDate}`;
                     const detail = logDetails[key] || {};
                     const done = completedLogs[h.id]?.has(selectedDate);
@@ -705,64 +745,83 @@ export default function DashboardPage() {
                     const target = h.targetValue || 1;
                     const currentVal = detail.value !== undefined ? detail.value : done ? target : 0;
                     const hasNote = !!detail.note;
+                    const habitColor = h.color || "#FF5C4A";
 
                     return (
                       <div
                         key={h.id}
-                        className={`group relative rounded-xl transition-all duration-200 border select-none p-3 ${
-                          done
-                            ? "bg-[#EAB308]/10 border-[#EAB308]/30 dark:border-[#EAB308]/25 shadow-xs"
-                            : isFrozen
-                            ? "bg-orange-500/10 border-[#EA580C]/30"
-                            : "bg-white dark:bg-[#121218] border-stone-100 dark:border-[#272732]/80 hover:border-stone-300 dark:hover:border-stone-700"
-                        }`}
+                        className="px-4 sm:px-5 py-3.5 hover:bg-[#FAF9F6] dark:hover:bg-[#151519]/80 transition-colors"
                       >
-                        {done && (
-                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#EAB308]" />
-                        )}
-                        {isFrozen && (
-                          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#EA580C]" />
-                        )}
-
-                        <div className="flex items-center justify-between gap-2">
-                          {/* Habit Info & Checkbox */}
-                          <div
-                            onClick={() => !isNumeric && toggleHabit(h.id, selectedDate, !done)}
-                            className={`flex items-center gap-2.5 flex-1 min-w-0 ${!isNumeric ? "cursor-pointer" : ""}`}
-                          >
-                            {!isNumeric && (
-                              <div
-                                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all flex-shrink-0 ${
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                          {/* Left: Check / Counter + Habit Info */}
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {!isNumeric ? (
+                              <button
+                                onClick={() => toggleHabit(h.id, selectedDate, !done)}
+                                className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-all active:scale-90 ${
                                   done
-                                    ? "bg-[#EAB308] text-slate-950 font-black shadow-xs"
-                                    : "border-2 border-stone-300 dark:border-stone-600 group-hover:border-stone-400"
+                                    ? "text-white shadow-xs animate-check-pop"
+                                    : "bg-[#F5F4F0] dark:bg-[#1A1A20] border-2 border-[#D4D4D8] dark:border-[#32323A] hover:border-[#E54837] dark:hover:border-[#FF5C4A]"
                                 }`}
+                                style={done ? { backgroundColor: habitColor } : {}}
+                                title={done ? "Completed — click to undo" : "Mark completed"}
                               >
-                                <Check className={`w-3.5 h-3.5 transition-transform ${done ? "scale-100" : "scale-0"}`} />
+                                <Check className={`w-4 h-4 stroke-[3] transition-transform ${done ? "scale-100" : "scale-0"}`} />
+                              </button>
+                            ) : (
+                              <div className="flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#1A1A20] rounded-xl p-1 border border-[#E2DFD7] dark:border-[#24242A] flex-shrink-0">
+                                <button
+                                  onClick={() => adjustCounter(h, selectedDate, -1)}
+                                  className="w-6 h-6 rounded-lg hover:bg-white dark:hover:bg-[#24242A] flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA]"
+                                >
+                                  <Minus className="w-3 h-3" />
+                                </button>
+                                <span className="text-[11px] font-black min-w-[34px] text-center text-[#141416] dark:text-[#FAFAFA] font-numeric">
+                                  {currentVal}/{target}
+                                </span>
+                                <button
+                                  onClick={() => adjustCounter(h, selectedDate, 1)}
+                                  className="w-6 h-6 rounded-lg text-white flex items-center justify-center hover:brightness-110"
+                                  style={{ backgroundColor: habitColor }}
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </button>
                               </div>
                             )}
 
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <p className={`font-bold text-xs sm:text-sm truncate ${done ? "text-stone-900 dark:text-stone-100" : "text-stone-700 dark:text-stone-300"}`}>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  onClick={() => !isNumeric && toggleHabit(h.id, selectedDate, !done)}
+                                  className={`font-bold text-sm truncate ${
+                                    !isNumeric ? "cursor-pointer" : ""
+                                  } text-[#141416] dark:text-[#FAFAFA]`}
+                                >
                                   {h.name}
-                                </p>
+                                </span>
+                                {h.timeOfDay && h.timeOfDay !== "anytime" && (
+                                  <span className="text-[10px] font-bold capitalize px-1.5 py-0.5 rounded bg-[#ECEAE4] dark:bg-[#1E1E24] text-[#52525B] dark:text-[#A1A1AA]">
+                                    {h.timeOfDay}
+                                  </span>
+                                )}
                                 {isNegative && (
-                                  <span className="text-[9px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D99B26]/15 text-[#D99B26] dark:text-[#F5B942]">
                                     Quit
                                   </span>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                {streak > 0 && (
-                                  <span className="text-[10px] font-bold text-[#EAB308] flex items-center gap-0.5">
-                                    <Flame className="w-3 h-3 fill-[#EAB308] text-[#EAB308]" />
+                              <div className="flex items-center gap-2.5 mt-0.5 text-[11px]">
+                                {streak > 0 ? (
+                                  <span className="inline-flex items-center gap-1 font-bold text-[#E54837] dark:text-[#FF5C4A] font-numeric">
+                                    <Flame className="w-3 h-3 fill-current" />
                                     {streak}d streak
                                   </span>
+                                ) : (
+                                  <span className="text-[#71717A] font-medium">No active streak</span>
                                 )}
                                 {isFrozen && (
-                                  <span className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] flex items-center gap-0.5">
+                                  <span className="inline-flex items-center gap-1 font-bold text-[#D99B26] dark:text-[#F5B942]">
                                     <Shield className="w-3 h-3" />
                                     Shielded
                                   </span>
@@ -771,419 +830,435 @@ export default function DashboardPage() {
                             </div>
                           </div>
 
-                          {/* Actions: Stepper (for numeric) & Action Icons */}
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                            {/* Numeric Counter Steppers */}
-                            {isNumeric && (
-                              <div className="flex items-center gap-1 bg-stone-100 dark:bg-[#1A1A22] rounded-lg p-0.5 border border-stone-200 dark:border-[#272732]">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    adjustCounter(h, selectedDate, -1);
-                                  }}
-                                  className="w-6 h-6 rounded-md hover:bg-white dark:hover:bg-[#272732] flex items-center justify-center text-stone-600 dark:text-stone-300 active:scale-90 transition-all"
-                                  title="Subtract"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                                <span className="text-xs font-black min-w-[32px] text-center text-[#EA580C] dark:text-[#F59E0B]">
-                                  {currentVal}/{target}
-                                </span>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    adjustCounter(h, selectedDate, 1);
-                                  }}
-                                  className="w-6 h-6 rounded-md bg-[#EA580C] text-white hover:brightness-110 flex items-center justify-center active:scale-90 transition-all"
-                                  title="Add"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                </button>
-                              </div>
-                            )}
+                          {/* Right: Aligned 14-Day Grid Cells + Micro Actions */}
+                          <div className="flex items-center justify-between md:justify-end gap-4 flex-shrink-0">
+                            <div className="grid grid-cols-7 sm:grid-cols-14 gap-1.5">
+                              {chain14Days.map((dayStr) => {
+                                const dDone = completedLogs[h.id]?.has(dayStr);
+                                const dFrozen = frozenLogs[h.id]?.has(dayStr);
+                                const isCurrent = dayStr === selectedDate;
+                                return (
+                                  <button
+                                    key={dayStr}
+                                    onClick={() => toggleHabit(h.id, dayStr, !dDone)}
+                                    title={`${formatDate(dayStr)}${dDone ? " • Done" : dFrozen ? " • Shielded" : ""}`}
+                                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all hover:scale-110 ${
+                                      dDone
+                                        ? "text-white shadow-xs"
+                                        : dFrozen
+                                        ? "bg-[#F5B942]/20 border border-[#F5B942] text-[#D99B26] dark:text-[#F5B942]"
+                                        : "bg-[#ECEAE4] dark:bg-[#1B1B20] border border-[#E2DFD7] dark:border-[#27272E] hover:border-[#71717A]"
+                                    } ${
+                                      isCurrent
+                                        ? "ring-2 ring-offset-1 ring-[#141416] dark:ring-[#FAFAFA] dark:ring-offset-[#111114]"
+                                        : ""
+                                    }`}
+                                    style={dDone ? { backgroundColor: habitColor, borderColor: habitColor } : {}}
+                                  >
+                                    {dDone && <Check className="w-3 h-3 stroke-[3]" />}
+                                    {dFrozen && <Shield className="w-2.5 h-2.5" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
 
-                            {/* Micro-Note Button */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveNoteHabit({ id: h.id, name: h.name, note: detail.note });
-                              }}
-                              className={`p-1.5 rounded-lg transition-colors ${
-                                hasNote
-                                  ? "text-[#EAB308] bg-amber-500/10 hover:bg-amber-500/20"
-                                  : "text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-[#1A1A22]"
-                              }`}
-                              title={hasNote ? `Note: "${detail.note}"` : "Add reflection"}
-                            >
-                              <FileText className="w-3.5 h-3.5" />
-                            </button>
-
-                            {/* Streak Freeze Shield Trigger (if not done) */}
-                            {!done && (
+                            <div className="flex items-center justify-end gap-1 w-[74px]">
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleStreakFreeze(h.id, selectedDate);
-                                }}
+                                onClick={() => setActiveNoteHabit({ id: h.id, name: h.name, note: detail.note })}
                                 className={`p-1.5 rounded-lg transition-colors ${
-                                  isFrozen
-                                    ? "text-[#EA580C] bg-orange-500/15"
-                                    : "text-stone-400 hover:text-[#EA580C] hover:bg-stone-100 dark:hover:bg-[#1A1A22]"
+                                  hasNote
+                                    ? "text-[#D99B26] dark:text-[#F5B942] bg-[#D99B26]/12"
+                                    : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26]"
                                 }`}
-                                title={isFrozen ? "Remove streak shield" : "Activate Streak Shield"}
+                                title={hasNote ? `Note: "${detail.note}"` : "Add note"}
                               >
-                                <Shield className="w-3.5 h-3.5" />
+                                <FileText className="w-3.5 h-3.5" />
                               </button>
-                            )}
 
-                            {/* Share Streak Modal Button */}
-                            {streak > 0 && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveShareHabit({ name: h.name, streak });
-                                }}
-                                className="p-1.5 rounded-lg text-stone-400 hover:text-[#EAB308] hover:bg-stone-100 dark:hover:bg-[#1A1A22] transition-colors"
-                                title="Share streak card"
-                              >
-                                <Share2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
+                              {!done && (
+                                <button
+                                  onClick={() => toggleStreakFreeze(h.id, selectedDate)}
+                                  className={`p-1.5 rounded-lg transition-colors ${
+                                    isFrozen
+                                      ? "text-[#D99B26] dark:text-[#F5B942] bg-[#F5B942]/15"
+                                      : "text-[#71717A] hover:text-[#D99B26] dark:hover:text-[#F5B942] hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26]"
+                                  }`}
+                                  title={isFrozen ? "Remove streak shield" : "Use Streak Shield"}
+                                >
+                                  <Shield className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+
+                              {streak > 0 && (
+                                <button
+                                  onClick={() => setActiveShareHabit({ name: h.name, streak })}
+                                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#E54837] dark:hover:text-[#FF5C4A] hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26] transition-colors"
+                                  title="Share streak"
+                                >
+                                  <Share2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
 
-                        {/* Numeric Progress Bar */}
                         {isNumeric && (
-                          <div className="mt-2 w-full bg-stone-100 dark:bg-[#1A1A22] h-1.5 rounded-full overflow-hidden">
+                          <div className="mt-2.5 w-full bg-[#ECEAE4] dark:bg-[#1A1A20] h-1.5 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-[#EA580C] to-[#F59E0B] transition-all duration-300"
-                              style={{ width: `${Math.min(100, (currentVal / target) * 100)}%` }}
+                              className="h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${Math.min(100, (currentVal / target) * 100)}%`,
+                                backgroundColor: habitColor,
+                              }}
                             />
                           </div>
                         )}
                       </div>
                     );
-                  })
-                )}
-              </div>
-
-              {habits.length > 0 && (
-                <Link
-                  href="/habits"
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 mt-4 rounded-xl bg-stone-50 dark:bg-[#1A1A22] hover:bg-stone-100 dark:hover:bg-[#272732] border border-stone-200/80 dark:border-[#272732] text-xs font-bold text-stone-700 dark:text-stone-200 transition-all group"
-                >
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#F59E0B]" />
-                    <span>Manage All Rituals</span>
-                  </div>
-                  <span className="text-[11px] text-[#EA580C] dark:text-[#F59E0B] group-hover:translate-x-0.5 transition-transform">
-                    {habits.length} practices →
-                  </span>
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* RIGHT MAIN AREA: Multi-Device Matrix & Metrics */}
-          <div className="flex-1 order-2 lg:order-none min-w-0 space-y-4 sm:space-y-6 w-full">
-            
-            {/* Micro-Stats Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-                <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Consistency</span>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-slate-900 dark:text-white">{progressPercent}%</span>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                    delta >= 0
-                      ? "bg-orange-50 dark:bg-[#EA580C]/15 text-[#EA580C] dark:text-[#F59E0B]"
-                      : "bg-stone-100 dark:bg-[#1A1A22] text-slate-500 dark:text-zinc-400"
-                  }`}>
-                    {comparisonText}
-                  </span>
-                </div>
-              </div>
-
-              <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-                <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Active Rituals</span>
-                <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-slate-900 dark:text-white mt-2">{habits.length}</span>
-              </div>
-
-              <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-eyebrow text-slate-500 dark:text-zinc-400">Streak Shields</span>
-                  <span className="text-[10px] font-bold text-[#EA580C] dark:text-[#F59E0B] bg-orange-500/10 px-1.5 py-0.5 rounded">Resets Mon</span>
-                </div>
-                <div className="flex items-baseline gap-1 mt-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold font-display font-numeric text-[#EA580C] dark:text-[#F59E0B]">
-                    {availableShields}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-400 dark:text-zinc-500">/2 this week</span>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-[#EA580C] to-[#F59E0B] rounded-2xl p-4 text-white shadow-xs flex flex-col justify-between">
-                <span className="text-eyebrow text-orange-100">Momentum</span>
-                <div className="flex items-center gap-1.5 mt-2">
-                  <Flame className="w-5 h-5 text-yellow-200 fill-yellow-200" />
-                  <span className="text-lg sm:text-xl font-extrabold font-display leading-tight">
-                    {todayProgressRate >= 1 ? "100% Mastered" : todayProgressRate >= 0.5 ? "Flow Active" : "In Progress"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Toolbar Filters */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/80 dark:bg-[#121218]/80 p-2 sm:p-2.5 rounded-2xl border border-stone-200/80 dark:border-[#272732] backdrop-blur-md overflow-x-auto w-full">
-              {/* View Selector */}
-              <div className="flex w-full sm:w-auto p-1 bg-stone-100 dark:bg-[#1A1A22] rounded-xl overflow-x-auto">
-                {(["week", "month", "year", "allTime"] as ViewMode[]).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setView(m)}
-                    className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
-                      view === m
-                        ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs"
-                        : "text-stone-500 hover:text-stone-900 dark:text-[#9090A0]"
-                    }`}
-                  >
-                    {m === "allTime" ? "All Time" : m}
-                  </button>
-                ))}
-              </div>
-
-              {/* Navigation Arrows + Layout Toggles */}
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                <div className="flex items-center gap-1 bg-stone-100 dark:bg-[#1A1A22] p-1 rounded-xl">
-                  <button
-                    onClick={() => navigateView(-1)}
-                    className="p-1.5 hover:bg-white dark:hover:bg-[#272732] text-stone-600 dark:text-stone-300 rounded-lg transition-all active:scale-95"
-                    title="Previous view"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => navigateView(1)}
-                    className="p-1.5 hover:bg-white dark:hover:bg-[#272732] text-stone-600 dark:text-stone-300 rounded-lg transition-all active:scale-95"
-                    title="Next view"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="hidden sm:flex bg-stone-100 dark:bg-[#1A1A22] p-1 rounded-xl">
-                  <button
-                    onClick={() => setLayout("grid")}
-                    className={`p-1.5 rounded-lg transition-all ${
-                      layout === "grid" ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs" : "text-stone-400 hover:text-stone-700"
-                    }`}
-                    title="Grid view"
-                  >
-                    <LayoutGrid className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setLayout("list")}
-                    className={`p-1.5 rounded-lg transition-all ${
-                      layout === "list" ? "bg-white dark:bg-[#1E1E28] text-[#EA580C] dark:text-[#F59E0B] shadow-xs" : "text-stone-400 hover:text-stone-700"
-                    }`}
-                    title="List view"
-                  >
-                    <List className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Tracker Matrix Content */}
-            <div className="w-full">
-              {habits.length === 0 ? (
-                <div className="bg-white dark:bg-[#121218] rounded-3xl p-8 sm:p-14 text-center border border-stone-200/80 dark:border-[#272732] shadow-xs">
-                  <div className="w-16 h-16 rounded-2xl bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] flex items-center justify-center mx-auto mb-4 border border-orange-500/20">
-                    <Sparkles className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-black font-heading mb-2">Forge your daily practice</h3>
-                  <p className="text-stone-500 dark:text-[#9090A0] text-sm max-w-sm mx-auto mb-6">
-                    Add the sacred rituals you wish to cultivate. Track your streaks and watch consistency compound over time.
-                  </p>
-                  <button
-                    onClick={() => setShowAddHabit(true)}
-                    className="px-6 py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-95"
-                  >
-                    Forge Your First Ritual
-                  </button>
-                </div>
-              ) : layout === "grid" ? (
-                <>
-                  {/* ---------- WEEK GRID MATRIX ---------- */}
-                  {view === "week" && (
-                    <div className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden p-3.5 sm:p-6">
-                      <div className="overflow-x-auto pb-2 custom-scrollbar">
-                        <div className="min-w-[500px] lg:min-w-full">
-                          {/* Headers */}
-                          <div className="flex gap-2.5 mb-4 pr-3">
-                            <div className="w-[140px] sm:w-[190px] flex-shrink-0" />
-                            {dateRange.map((d) => {
-                              const isToday = d === today;
-                              return (
-                                <div key={d} className="flex-1 text-center">
-                                  <div className={`py-1.5 px-2 rounded-xl transition-colors ${
-                                    isToday ? "bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B] font-bold" : ""
-                                  }`}>
-                                    <span className="text-[10px] uppercase font-bold text-stone-400 block">{getDayName(d)}</span>
-                                    <span className={`text-base sm:text-lg font-black font-heading ${isToday ? "" : "text-stone-700 dark:text-stone-200"}`}>
-                                      {new Date(d + "T00:00:00").getDate()}
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                            <div className="w-14 flex-shrink-0 text-center flex items-center justify-center">
-                              <span className="text-[10px] uppercase font-bold text-stone-400">Rate</span>
-                            </div>
-                          </div>
-
-                          {/* Rows */}
-                          <div className="space-y-2.5">
-                            {habits.map((h) => {
-                              const completedCount = dateRange.filter((d) => completedLogs[h.id]?.has(d)).length;
-                              const completionRate = Math.round((completedCount / dateRange.length) * 100);
-
-                              return (
-                                <div
-                                  key={h.id}
-                                  className="group flex items-center gap-2.5 bg-stone-50/70 dark:bg-[#1A1A22]/40 rounded-2xl p-2.5 sm:p-3 border border-stone-100 dark:border-[#272732]/70 hover:border-stone-200 dark:hover:border-[#383848] transition-colors"
-                                >
-                                  {/* Habit Label */}
-                                  <div className="flex items-center gap-2.5 w-[140px] sm:w-[190px] flex-shrink-0 pr-2">
-                                    <div className="w-2 h-7 sm:h-8 rounded-full flex-shrink-0" style={{ backgroundColor: h.color }} />
-                                    <span className="font-bold text-xs sm:text-sm truncate text-stone-800 dark:text-stone-200" title={h.name}>
-                                      {h.name}
-                                    </span>
-                                  </div>
-
-                                  {/* Checkboxes */}
-                                  <div className="flex-1 grid grid-cols-7 gap-2">
-                                    {dateRange.map((d) => {
-                                      const done = completedLogs[h.id]?.has(d);
-                                      const isFrozen = frozenLogs[h.id]?.has(d);
-                                      const isToday = d === today;
-                                      return (
-                                        <button
-                                          key={d}
-                                          onClick={() => toggleHabit(h.id, d, !done)}
-                                          className={`aspect-square rounded-xl flex items-center justify-center transition-all ${
-                                            done
-                                              ? "scale-102 shadow-xs text-white"
-                                              : isFrozen
-                                              ? "bg-orange-500/20 border border-[#EA580C] text-[#EA580C] dark:text-[#F59E0B]"
-                                              : "bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] hover:border-stone-400"
-                                          } ${isToday && !done && !isFrozen ? "ring-2 ring-orange-500/20 border-[#EA580C]" : ""}`}
-                                          style={done ? { backgroundColor: h.color, borderColor: h.color } : {}}
-                                          title={isFrozen ? "Streak Shield Active" : done ? "Completed" : "Not yet done"}
-                                        >
-                                          {done && <Check className="w-3.5 h-3.5 transition-transform scale-100" />}
-                                          {isFrozen && <Shield className="w-3.5 h-3.5" />}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-
-                                  {/* Rate Badge */}
-                                  <div className="w-14 flex-shrink-0 text-center">
-                                    <span className="text-xs font-black font-heading text-stone-700 dark:text-stone-300">{completionRate}%</span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ---------- MONTH / YEAR HEATMAP VIEWS ---------- */}
-                  {view !== "week" && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {habits.map((h) => {
-                        const completedCount = dateRange.filter((d) => completedLogs[h.id]?.has(d)).length;
-                        const completionRate = Math.round((completedCount / dateRange.length) * 100);
-
-                        return (
-                          <div key={h.id} className="bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] rounded-2xl p-5 shadow-xs">
-                            <div className="flex items-center justify-between mb-4">
-                              <div className="flex items-center gap-2.5 max-w-[65%]">
-                                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: h.color }} />
-                                <h3 className="font-bold text-sm truncate text-stone-800 dark:text-stone-200" title={h.name}>{h.name}</h3>
-                              </div>
-                              <div className="text-right">
-                                <span className="text-lg font-black font-heading text-stone-900 dark:text-white leading-none">{completionRate}%</span>
-                                <span className="text-[10px] text-stone-400 block font-semibold">{completedCount}/{dateRange.length}d</span>
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto custom-scrollbar pr-1">
-                              {dateRange.map((d) => {
-                                const done = completedLogs[h.id]?.has(d);
-                                const isFrozen = frozenLogs[h.id]?.has(d);
-                                return (
-                                  <div
-                                    key={d}
-                                    className="w-3.5 h-3.5 rounded-[3px] transition-colors"
-                                    style={{ backgroundColor: done ? h.color : isFrozen ? "#EA580C" : undefined }}
-                                    title={`${formatDate(d)}${isFrozen ? " (Shielded)" : ""}`}
-                                  >
-                                    {!done && !isFrozen && <div className="w-full h-full bg-stone-100 dark:bg-[#1A1A22] rounded-[3px]" />}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </>
-              ) : (
-                /* ---------- LIST VIEW ---------- */
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {habits.map((h) => {
-                    const completedCount = dateRange.filter((d) => completedLogs[h.id]?.has(d)).length;
-                    const completionRate = Math.round((completedCount / dateRange.length) * 100);
-
-                    return (
-                      <div key={h.id} className="bg-white dark:bg-[#121218] rounded-2xl p-5 border border-stone-200/80 dark:border-[#272732] shadow-xs">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: h.color }} />
-                            <div>
-                              <h3 className="font-bold text-sm text-stone-800 dark:text-stone-200 truncate">{h.name}</h3>
-                              <p className="text-[11px] text-stone-400">{completedCount} times completed</p>
-                            </div>
-                          </div>
-                          <span className="text-lg font-black font-heading text-stone-900 dark:text-white">{completionRate}%</span>
-                        </div>
-                        <div className="h-2 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{ width: `${completionRate}%`, backgroundColor: h.color }}
-                          />
-                        </div>
-                      </div>
-                    );
                   })}
                 </div>
-              )}
-            </div>
+              </div>
+            ) : boardMode === "week" ? (
+              /* ━━━━━ MODE 2: COMPACT WEEKLY MATRIX ━━━━━ */
+              <div className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl p-4 sm:p-6 shadow-xs overflow-x-auto">
+                <div className="min-w-[520px]">
+                  <div className="flex gap-2 mb-3">
+                    <div className="w-44 flex-shrink-0 text-eyebrow text-[#71717A] flex items-center">Habit</div>
+                    {weekDates.map((d) => (
+                      <div key={d} className="flex-1 text-center">
+                        <span
+                          className={`text-[10px] font-bold uppercase block ${
+                            d === today ? "text-[#E54837] dark:text-[#FF5C4A]" : "text-[#71717A]"
+                          }`}
+                        >
+                          {getDayName(d)}
+                        </span>
+                        <span className="text-xs font-extrabold font-numeric">
+                          {new Date(d + "T00:00:00").getDate()}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="w-12 text-center text-[10px] font-bold uppercase text-[#71717A]">Rate</div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {filteredHabits.map((h) => {
+                      const cnt = weekDates.filter((d) => completedLogs[h.id]?.has(d)).length;
+                      const rate = Math.round((cnt / 7) * 100);
+                      const habitColor = h.color || "#FF5C4A";
+                      return (
+                        <div
+                          key={h.id}
+                          className="flex items-center gap-2 p-2.5 rounded-2xl bg-[#FAF9F6] dark:bg-[#151519] border border-[#E2DFD7] dark:border-[#24242A]"
+                        >
+                          <div className="w-44 flex-shrink-0 flex items-center gap-2 pr-2">
+                            <span className="w-2 h-5 rounded-full flex-shrink-0" style={{ backgroundColor: habitColor }} />
+                            <span className="text-xs font-bold truncate">{h.name}</span>
+                          </div>
+                          <div className="flex-1 grid grid-cols-7 gap-1.5">
+                            {weekDates.map((d) => {
+                              const dDone = completedLogs[h.id]?.has(d);
+                              const dFrozen = frozenLogs[h.id]?.has(d);
+                              return (
+                                <button
+                                  key={d}
+                                  onClick={() => toggleHabit(h.id, d, !dDone)}
+                                  className={`aspect-square rounded-xl flex items-center justify-center transition-all ${
+                                    dDone
+                                      ? "text-white"
+                                      : dFrozen
+                                      ? "bg-[#F5B942]/20 border border-[#F5B942] text-[#D99B26] dark:text-[#F5B942]"
+                                      : "bg-white dark:bg-[#1B1B20] border border-[#E2DFD7] dark:border-[#27272E]"
+                                  }`}
+                                  style={dDone ? { backgroundColor: habitColor } : {}}
+                                >
+                                  {dDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                                  {dFrozen && <Shield className="w-3.5 h-3.5" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="w-12 text-center text-xs font-black font-numeric text-[#141416] dark:text-[#FAFAFA]">
+                            {rate}%
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* ━━━━━ MODE 3: STRUCTURED 90-DAY (7×13) CALENDAR CONTRIBUTION MATRIX ━━━━━ */
+              <div className="space-y-4">
+                {filteredHabits.map((h) => {
+                  const allMatrixDays = calendarWeeks13.flat().filter((d) => d <= today);
+                  const cnt = allMatrixDays.filter((d) => completedLogs[h.id]?.has(d)).length;
+                  const rate = allMatrixDays.length === 0 ? 0 : Math.round((cnt / allMatrixDays.length) * 100);
+                  const currentStreak = getStreak(h.id, today);
+                  const habitColor = h.color || "#FF5C4A";
+
+                  return (
+                    <div
+                      key={h.id}
+                      className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl p-5 sm:p-6 shadow-xs"
+                    >
+                      {/* Matrix Header */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: habitColor }} />
+                          <h3 className="font-bold text-sm sm:text-base truncate text-[#141416] dark:text-[#FAFAFA]">
+                            {h.name}
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs font-bold font-numeric">
+                          <span className="inline-flex items-center gap-1 text-[#E54837] dark:text-[#FF5C4A]">
+                            <Flame className="w-3.5 h-3.5 fill-current" />
+                            {currentStreak}d streak
+                          </span>
+                          <span className="text-[#71717A]">•</span>
+                          <span className="text-[#52525B] dark:text-[#A1A1AA]">
+                            {cnt} / {allMatrixDays.length} days ({rate}%)
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 7-Row x 13-Column Calendar Matrix */}
+                      <div className="overflow-x-auto pb-2 custom-scrollbar">
+                        <div className="inline-flex flex-col gap-1.5 min-w-max">
+                          {/* Month Header Row */}
+                          <div className="flex items-center gap-1.5 pl-6">
+                            {calendarWeeks13.map((week, wIdx) => {
+                              const firstDay = new Date(week[0] + "T00:00:00");
+                              const prevFirst =
+                                wIdx > 0 ? new Date(calendarWeeks13[wIdx - 1][0] + "T00:00:00") : null;
+                              const showMonth = wIdx === 0 || (prevFirst && firstDay.getMonth() !== prevFirst.getMonth());
+                              return (
+                                <div key={wIdx} className="w-4 text-[10px] font-bold text-[#71717A]">
+                                  {showMonth ? firstDay.toLocaleDateString("en-US", { month: "short" }) : ""}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Weekday Rows + Columns */}
+                          <div className="flex gap-1.5">
+                            {/* Weekday labels */}
+                            <div className="flex flex-col justify-between py-0.5 pr-1 text-[9px] font-bold text-[#71717A] w-5">
+                              <span>M</span>
+                              <span>W</span>
+                              <span>F</span>
+                              <span>S</span>
+                            </div>
+
+                            {/* 13 Week Columns */}
+                            {calendarWeeks13.map((week, wIdx) => (
+                              <div key={wIdx} className="flex flex-col gap-1.5">
+                                {week.map((dayStr) => {
+                                  const isFuture = dayStr > today;
+                                  const dDone = completedLogs[h.id]?.has(dayStr);
+                                  const dFrozen = frozenLogs[h.id]?.has(dayStr);
+                                  const isDayToday = dayStr === today;
+
+                                  if (isFuture) {
+                                    return <div key={dayStr} className="w-4 h-4 rounded-[4px] opacity-20 bg-[#ECEAE4] dark:bg-[#1A1A20]" />;
+                                  }
+
+                                  return (
+                                    <button
+                                      key={dayStr}
+                                      onClick={() => toggleHabit(h.id, dayStr, !dDone)}
+                                      title={`${formatDate(dayStr)}${dDone ? " • Done" : dFrozen ? " • Shielded" : " • Missed"}`}
+                                      className={`w-4 h-4 rounded-[4px] transition-transform hover:scale-125 ${
+                                        dDone
+                                          ? ""
+                                          : dFrozen
+                                          ? "bg-[#F5B942]"
+                                          : "bg-[#ECEAE4] dark:bg-[#1B1B20] border border-[#E2DFD7]/80 dark:border-[#26262E]"
+                                      } ${isDayToday ? "ring-1 ring-[#141416] dark:ring-[#FAFAFA]" : ""}`}
+                                      style={dDone ? { backgroundColor: habitColor } : {}}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Matrix Footer Legend */}
+                      <div className="mt-3 pt-3 border-t border-[#E2DFD7]/60 dark:border-[#24242A] flex items-center justify-between text-[10px] font-bold text-[#71717A]">
+                        <span>Last 13 Weeks (Click any tile to edit)</span>
+                        <div className="flex items-center gap-3">
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-[3px] bg-[#ECEAE4] dark:bg-[#1B1B20] border border-[#E2DFD7] dark:border-[#26262E]" />
+                            Missed
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-[3px] bg-[#F5B942]" />
+                            Shielded
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded-[3px]" style={{ backgroundColor: habitColor }} />
+                            Completed
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
+
+          {/* RIGHT COMPANION RAIL (4 cols) */}
+          <aside className="xl:col-span-4 space-y-4">
+            {/* Today's Completion Pulse */}
+            <div className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl p-5 sm:p-6 shadow-xs">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <span className="text-eyebrow text-[#71717A]">
+                    {selectedDate === today ? "Today's Goal" : formatDate(selectedDate)}
+                  </span>
+                  <h2 className="text-lg font-extrabold font-display mt-0.5">
+                    {selectedCompletedCount} of {habits.length} completed
+                  </h2>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] text-xs font-bold font-numeric">
+                  <Flame className="w-3.5 h-3.5 fill-current" />
+                  {bestActiveStreak}d best
+                </span>
+              </div>
+
+              <div className="flex items-center gap-5">
+                <div className="relative w-24 h-24 flex-shrink-0">
+                  <svg className="transform -rotate-90 w-full h-full" viewBox="0 0 100 100">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      stroke="currentColor"
+                      strokeWidth="10"
+                      fill="transparent"
+                      className="text-[#ECEAE4] dark:text-[#1D1D22]"
+                    />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      stroke="url(#studioGaugeGrad)"
+                      strokeWidth="10"
+                      fill="transparent"
+                      strokeDasharray={264}
+                      strokeDashoffset={264 - 264 * selectedProgressRate}
+                      strokeLinecap="round"
+                      className="transition-all duration-700 ease-out"
+                    />
+                    <defs>
+                      <linearGradient id="studioGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#FF5C4A" />
+                        <stop offset="100%" stopColor="#F5B942" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-xl font-extrabold font-display font-numeric">
+                      {Math.round(selectedProgressRate * 100)}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 flex-1">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                    {habits.length === 0
+                      ? "Add your first habit to start tracking daily wins."
+                      : remainingCount === 0
+                      ? "All done! Your streak chain is locked in for today."
+                      : `${remainingCount} more ${remainingCount === 1 ? "habit" : "habits"} left to close today's ring.`}
+                  </p>
+                  <button
+                    onClick={() => setShowWeeklyReview(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline"
+                  >
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>Weekly Scorecard ({weekPercent}%) →</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Streak Shields Widget */}
+            <div className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-[#D99B26]/15 text-[#D99B26] dark:text-[#F5B942] flex items-center justify-center">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold">Streak Shields</h3>
+                    <p className="text-[11px] text-[#71717A]">Resets every Monday</p>
+                  </div>
+                </div>
+                <span className="text-sm font-black font-numeric text-[#D99B26] dark:text-[#F5B942]">
+                  {availableShields}/2
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[0, 1].map((idx) => {
+                  const active = idx < availableShields;
+                  return (
+                    <div
+                      key={idx}
+                      className={`py-2 px-3 rounded-xl border text-center text-xs font-bold flex items-center justify-center gap-1.5 ${
+                        active
+                          ? "bg-[#D99B26]/12 border-[#D99B26]/30 text-[#D99B26] dark:text-[#F5B942]"
+                          : "bg-[#F5F4F0] dark:bg-[#151519] border-[#E2DFD7] dark:border-[#24242A] text-[#71717A]"
+                      }`}
+                    >
+                      <Shield className="w-3.5 h-3.5" />
+                      <span>{active ? "Ready" : "Used"}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Companion Shortcuts */}
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/focus"
+                className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] hover:border-[#E54837]/40 rounded-2xl p-4 shadow-xs transition-all group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#E54837]/10 text-[#E54837] dark:text-[#FF5C4A] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                  <Timer className="w-4 h-4" />
+                </div>
+                <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Focus Timer</p>
+                <p className="text-[11px] text-[#71717A] mt-0.5">25m deep sprint</p>
+              </Link>
+
+              <Link
+                href="/journal"
+                className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] hover:border-[#D99B26]/40 rounded-2xl p-4 shadow-xs transition-all group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#D99B26]/12 text-[#D99B26] dark:text-[#F5B942] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Daily Journal</p>
+                <p className="text-[11px] text-[#71717A] mt-0.5">Evening reflection</p>
+              </Link>
+            </div>
+          </aside>
         </div>
       </main>
 
-      {/* Floating Action Button (Mobile Only) */}
+      {/* Mobile Floating Action Button */}
       <button
         onClick={() => setShowAddHabit(true)}
-        className="sm:hidden fixed bottom-20 right-5 w-13 h-13 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-full shadow-lg shadow-orange-600/35 flex items-center justify-center active:scale-90 transition-transform z-30"
-        title="Forge Ritual"
+        className="sm:hidden fixed bottom-20 right-5 w-13 h-13 bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-30"
+        title="New Habit"
       >
-        <Plus className="w-6 h-6" />
+        <Plus className="w-6 h-6 text-[#FF5C4A] dark:text-[#E54837]" />
       </button>
 
       {/* Modals */}
@@ -1193,7 +1268,7 @@ export default function DashboardPage() {
         <WeeklyReviewModal
           habits={habits}
           logs={completedLogs}
-          weekDates={dateRange.slice(0, 7)}
+          weekDates={weekDates}
           streakFreezesAvailable={availableShields}
           onClose={() => setShowWeeklyReview(false)}
         />
@@ -1218,8 +1293,8 @@ export default function DashboardPage() {
         <StreakShareModal
           habitName={activeShareHabit.name}
           streakCount={activeShareHabit.streak}
-          userName={user.displayName || user.email?.split("@")[0] || "Ritualist"}
-          completionRate={progressPercent}
+          userName={user.displayName || user.email?.split("@")[0] || "Habit Builder"}
+          completionRate={weekPercent}
           onClose={() => setActiveShareHabit(null)}
         />
       )}

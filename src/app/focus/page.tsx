@@ -8,9 +8,9 @@ import { Play, Pause, RotateCcw, Coffee, Brain, Zap, Settings2, Sparkles } from 
 type TimerMode = "focus" | "shortBreak" | "longBreak";
 
 const MODES: Record<TimerMode, { label: string; minutes: number; color: string; icon: React.ReactNode; gradient: string }> = {
-  focus: { label: "Deep Focus", minutes: 25, color: "#EA580C", icon: <Brain className="w-4 h-4" />, gradient: "from-[#EA580C] to-[#C2410C]" },
-  shortBreak: { label: "Short Break", minutes: 5, color: "#F59E0B", icon: <Coffee className="w-4 h-4" />, gradient: "from-[#F59E0B] to-[#CA8A04]" },
-  longBreak: { label: "Long Break", minutes: 15, color: "#10B981", icon: <Zap className="w-4 h-4" />, gradient: "from-[#10B981] to-[#0D7B54]" },
+  focus: { label: "Deep Focus", minutes: 25, color: "#E54837", icon: <Brain className="w-4 h-4" />, gradient: "from-[#E54837] to-[#D99B26]" },
+  shortBreak: { label: "Short Break", minutes: 5, color: "#D97706", icon: <Coffee className="w-4 h-4" />, gradient: "from-[#D97706] to-[#F59E0B]" },
+  longBreak: { label: "Long Break", minutes: 15, color: "#D99B26", icon: <Zap className="w-4 h-4" />, gradient: "from-[#D99B26] to-[#C93A2B]" },
 };
 
 export default function FocusTimerPage() {
@@ -91,20 +91,19 @@ export default function FocusTimerPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-[#EA580C]/25">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64">
       <TopNav />
 
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-4 sm:px-6 max-w-xl mx-auto space-y-6">
-        {/* Mode Selector Tabs */}
-        <div className="flex gap-2 justify-center">
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-4 sm:px-6 max-w-xl mx-auto space-y-6">
+        <div className="flex gap-2 justify-center flex-wrap">
           {(Object.entries(MODES) as [TimerMode, typeof MODES.focus][]).map(([key, cfg]) => (
             <button
               key={key}
               onClick={() => switchMode(key)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 mode === key
-                  ? `bg-gradient-to-r ${cfg.gradient} text-white shadow-md shadow-orange-500/20`
-                  : "bg-white dark:bg-[#121218] text-stone-600 dark:text-[#9090A0] border border-stone-200/80 dark:border-[#272732] hover:border-stone-300 dark:hover:border-stone-700"
+                  ? `bg-gradient-to-r ${cfg.gradient} text-white shadow-md`
+                  : "bg-white dark:bg-[#111114] text-[#52525B] dark:text-[#A1A1AA] border border-[#E2DFD7] dark:border-[#24242A] hover:border-[#E54837]/40"
               }`}
             >
               {cfg.icon}
@@ -113,18 +112,25 @@ export default function FocusTimerPage() {
           ))}
         </div>
 
-        {/* Circular Clock Display */}
         <div className="flex justify-center my-4">
           <div className="relative w-64 h-64 sm:w-76 sm:h-76">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 300 300">
               <circle
-                cx="150" cy="150" r="135"
-                fill="none" stroke="currentColor" strokeWidth="6"
-                className="text-stone-200 dark:text-[#1A1A22]"
+                cx="150"
+                cy="150"
+                r="135"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="7"
+                className="text-[#E2DFD7] dark:text-[#1A1A20]"
               />
               <circle
-                cx="150" cy="150" r="135"
-                fill="none" strokeWidth="6" strokeLinecap="round"
+                cx="150"
+                cy="150"
+                r="135"
+                fill="none"
+                strokeWidth="7"
+                strokeLinecap="round"
                 style={{
                   stroke: MODES[mode].color,
                   strokeDasharray: circumference,
@@ -134,49 +140,49 @@ export default function FocusTimerPage() {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-5xl sm:text-6xl font-extrabold font-display font-numeric tracking-tight text-slate-900 dark:text-white">
+              <span className="text-5xl sm:text-6xl font-extrabold font-display font-numeric tracking-tight text-[#141416] dark:text-[#FAFAFA]">
                 {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
               </span>
-              <span className="text-eyebrow text-slate-400 dark:text-zinc-500 mt-2 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span className="text-eyebrow text-[#52525B] dark:text-[#A1A1AA] mt-2 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#E54837] dark:text-[#FF5C4A]" />
                 {MODES[mode].label}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Controls Bar */}
         <div className="flex items-center justify-center gap-4">
           <button
             onClick={resetTimer}
-            className="w-11 h-11 rounded-xl bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] flex items-center justify-center hover:bg-stone-50 dark:hover:bg-[#1A1A22] transition-all active:scale-95 shadow-xs text-stone-500 dark:text-stone-400"
+            className="w-11 h-11 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] flex items-center justify-center hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] transition-all active:scale-95 shadow-xs text-[#52525B] dark:text-[#A1A1AA]"
             title="Reset timer"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button
             onClick={toggleTimer}
-            className="w-14 h-14 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white flex items-center justify-center shadow-lg shadow-orange-500/25 hover:shadow-orange-500/35 hover:scale-105 transition-all active:scale-95"
+            className="w-14 h-14 rounded-2xl bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white flex items-center justify-center shadow-lg shadow-black/20 hover:scale-105 transition-all active:scale-95"
             title={isRunning ? "Pause" : "Start"}
           >
             {isRunning ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
           </button>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="w-11 h-11 rounded-xl bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] flex items-center justify-center hover:bg-stone-50 dark:hover:bg-[#1A1A22] transition-all active:scale-95 shadow-xs text-stone-500 dark:text-stone-400"
+            className="w-11 h-11 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] flex items-center justify-center hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] transition-all active:scale-95 shadow-xs text-[#52525B] dark:text-[#A1A1AA]"
             title="Timer options"
           >
             <Settings2 className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Custom Duration Panel */}
         {showSettings && (
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 space-y-3 shadow-xs">
-            <h3 className="text-xs font-bold text-stone-500 dark:text-[#9090A0] uppercase tracking-wider">Durations (Minutes)</h3>
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 space-y-3 shadow-xs">
+            <h3 className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] uppercase tracking-wider">
+              Durations (Minutes)
+            </h3>
             {(Object.entries(MODES) as [TimerMode, typeof MODES.focus][]).map(([key, cfg]) => (
               <div key={key} className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">{cfg.label}</span>
+                <span className="text-xs font-semibold text-[#141416] dark:text-[#FAFAFA]">{cfg.label}</span>
                 <input
                   type="number"
                   min={1}
@@ -187,26 +193,27 @@ export default function FocusTimerPage() {
                     setCustomMinutes((prev) => ({ ...prev, [key]: val }));
                     if (mode === key && !isRunning) setTimeLeft(val * 60);
                   }}
-                  className="w-18 rounded-lg border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#0B0B0F] px-3 py-1 text-xs text-center font-bold text-stone-900 dark:text-white outline-none focus:border-[#EA580C]"
+                  className="w-18 rounded-lg border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3 py-1 text-xs text-center font-bold text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
                 />
               </div>
             ))}
           </div>
         )}
 
-        {/* Productivity Counters */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#EA580C]">{sessions}</div>
-            <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Sessions</div>
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-4 text-center shadow-xs">
+            <div className="text-2xl font-black font-heading text-[#E54837] dark:text-[#FF5C4A]">{sessions}</div>
+            <div className="text-[10px] text-[#71717A] font-bold uppercase tracking-wider mt-0.5">Sessions</div>
           </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#F59E0B]">{Math.round(totalFocusTime)}</div>
-            <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Min Focused</div>
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-4 text-center shadow-xs">
+            <div className="text-2xl font-black font-heading text-[#D97706] dark:text-[#FBBF24]">{Math.round(totalFocusTime)}</div>
+            <div className="text-[10px] text-[#71717A] font-bold uppercase tracking-wider mt-0.5">Min Focused</div>
           </div>
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-4 text-center shadow-xs">
-            <div className="text-2xl font-black font-heading text-[#10B981]">{sessions > 0 ? Math.floor(sessions / 4) : 0}</div>
-            <div className="text-[10px] text-stone-400 dark:text-[#9090A0] font-bold uppercase tracking-wider mt-0.5">Full Cycles</div>
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-4 text-center shadow-xs">
+            <div className="text-2xl font-black font-heading text-[#D99B26] dark:text-[#F5B942]">
+              {sessions > 0 ? Math.floor(sessions / 4) : 0}
+            </div>
+            <div className="text-[10px] text-[#71717A] font-bold uppercase tracking-wider mt-0.5">Full Cycles</div>
           </div>
         </div>
       </main>

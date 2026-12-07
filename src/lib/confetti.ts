@@ -17,15 +17,13 @@ interface ConfettiParticle {
 }
 
 const RITUALIS_CONFETTI_COLORS = [
-  "#EA580C", // Terracotta Copper
-  "#F59E0B", // Honey Amber
-  "#10B981", // Forest Jade
-  "#D9531E", // Rust Ochre
-  "#059669", // Deep Emerald
-  "#FBBF24", // Luminous Gold Spark
-  "#F07A50", // Soft Terracotta
-  "#CA8A04", // Antique Bronze
-  "#FFFFFF", // Pure Light
+  "#FF5C4A", // Luminous Vermilion
+  "#E54837", // Coral
+  "#F5B942", // Burnished Champagne
+  "#FAFAFA", // Pure Silk
+  "#A1A1AA", // Machined Silver
+  "#F97316", // Amber Ember
+  "#FB7185", // Soft Rose
 ];
 
 /**

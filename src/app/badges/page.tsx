@@ -67,26 +67,26 @@ const RARITY_CONFIG: Record<
 > = {
   common: {
     label: "Common",
-    border: "border-stone-200 dark:border-[#272732]",
-    bg: "bg-stone-100 dark:bg-[#1A1A22]",
+    border: "border-[#E2DFD7] dark:border-[#24242A]",
+    bg: "bg-stone-100 dark:bg-[#1A1A20]",
     text: "text-stone-600 dark:text-stone-400",
     glow: "shadow-xs",
     gradient: "from-stone-500 to-stone-700",
   },
   uncommon: {
     label: "Uncommon",
-    border: "border-emerald-500/40 dark:border-emerald-500/30",
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
-    text: "text-emerald-700 dark:text-emerald-400",
-    glow: "shadow-xs shadow-emerald-500/15",
-    gradient: "from-emerald-700 to-teal-600",
+    border: "border-rose-500/40 dark:border-rose-500/30",
+    bg: "bg-rose-500/10 dark:bg-rose-500/15",
+    text: "text-rose-600 dark:text-rose-400",
+    glow: "shadow-xs shadow-rose-500/15",
+    gradient: "from-rose-600 to-rose-600",
   },
   rare: {
     label: "Rare",
-    border: "border-orange-500/50 dark:border-orange-500/40",
-    bg: "bg-orange-500/10 dark:bg-orange-500/15",
+    border: "border-[#E54837]/45 dark:border-[#E54837]/40",
+    bg: "bg-[#E54837]/10 dark:bg-[#E54837]/15",
     text: "text-orange-700 dark:text-orange-400",
-    glow: "shadow-sm shadow-orange-500/20",
+    glow: "shadow-sm shadow-black/15",
     gradient: "from-orange-600 to-amber-600",
   },
   epic: {
@@ -103,7 +103,7 @@ const RARITY_CONFIG: Record<
     bg: "bg-amber-500/15 dark:bg-amber-500/20",
     text: "text-amber-600 dark:text-amber-300",
     glow: "shadow-md shadow-amber-500/30 ring-1 ring-amber-400/40",
-    gradient: "from-amber-500 via-orange-500 to-emerald-600",
+    gradient: "from-amber-500 via-orange-500 to-rose-500",
   },
 };
 
@@ -1096,8 +1096,8 @@ export default function BadgesPage() {
 
   if (!user || loading) {
     return (
-      <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
+        <div className="w-9 h-9 border-3 border-[#E54837]/25 border-t-[#E54837] rounded-full animate-spin" />
       </div>
     );
   }
@@ -1105,13 +1105,13 @@ export default function BadgesPage() {
   const completionRatio = Math.round((earnedAll.length / BADGE_DEFINITIONS.length) * 100);
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-stone-100 selection:bg-orange-500/25">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-stone-900 dark:text-stone-100 selection:bg-orange-500/25 lg:pl-64">
       <TopNav />
 
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-3.5 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
 
         {/* ━━━━━ TROPHY SHOWCASE BANNER ━━━━━ */}
-        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-orange-600/25">
+        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-black/20">
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F59E0B]/20 rounded-full blur-2xl pointer-events-none" />
 
@@ -1165,14 +1165,14 @@ export default function BadgesPage() {
 
         {/* ━━━━━ NEXT BADGE SPOTLIGHT ━━━━━ */}
         {nextClosestBadge && (
-          <div className="bg-white dark:bg-[#121218] border border-[#EA580C]/30 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#111114] border border-[#E54837]/30 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${RARITY_CONFIG[nextClosestBadge.rarity].gradient} flex items-center justify-center text-white flex-shrink-0 shadow-sm`}>
                 {nextClosestBadge.icon}
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/10 text-[#EA580C] dark:text-[#F59E0B]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E54837]/10 text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]">
                     Next to unlock
                   </span>
                   <span className="text-[10px] font-bold text-stone-400 capitalize">{nextClosestBadge.rarity} tier</span>
@@ -1180,7 +1180,7 @@ export default function BadgesPage() {
                 <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-white mt-0.5">
                   {nextClosestBadge.name}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-[#9090A0] leading-snug">{nextClosestBadge.desc}</p>
+                <p className="text-xs text-stone-500 dark:text-[#A1A1AA] leading-snug">{nextClosestBadge.desc}</p>
               </div>
             </div>
 
@@ -1190,12 +1190,12 @@ export default function BadgesPage() {
               const pct = Math.round((p.current / p.target) * 100);
               return (
                 <div className="w-full sm:w-48 space-y-1.5 flex-shrink-0">
-                  <div className="flex justify-between text-[11px] font-bold text-stone-500 dark:text-[#9090A0]">
+                  <div className="flex justify-between text-[11px] font-bold text-stone-500 dark:text-[#A1A1AA]">
                     <span>{p.current} / {p.target} {p.unit}</span>
-                    <span className="text-[#EA580C] dark:text-[#F59E0B] font-black">{pct}%</span>
+                    <span className="text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B] font-black">{pct}%</span>
                   </div>
-                  <div className="h-2 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#EA580C] to-[#10B981] rounded-full transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-2 bg-stone-100 dark:bg-[#1A1A20] rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[#E54837] to-[#D99B26] rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -1206,16 +1206,16 @@ export default function BadgesPage() {
         {/* ━━━━━ SUMMARY METRICS ━━━━━ */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
           {[
-            { label: "Active Habits", value: badgeData.totalHabits, color: "text-[#EA580C] dark:text-[#F59E0B]" },
+            { label: "Active Habits", value: badgeData.totalHabits, color: "text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]" },
             { label: "Check-ins", value: badgeData.totalCompletions, color: "text-[#F59E0B]" },
-            { label: "Best Streak", value: `${badgeData.bestStreak}d`, color: "text-[#10B981]" },
+            { label: "Best Streak", value: `${badgeData.bestStreak}d`, color: "text-[#FF5C4A]" },
             { label: "Perfect Days", value: badgeData.totalPerfectDays, color: "text-[#F59E0B]" },
-            { label: "Days Active", value: badgeData.totalDaysActive, color: "text-[#EA580C]" },
-            { label: "Categories", value: badgeData.categoriesUsed, color: "text-[#10B981]" },
+            { label: "Days Active", value: badgeData.totalDaysActive, color: "text-[#E54837] dark:text-[#FF5C4A]" },
+            { label: "Categories", value: badgeData.categoriesUsed, color: "text-[#FF5C4A]" },
           ].map((s) => (
             <div
               key={s.label}
-              className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-3.5 text-center shadow-xs"
+              className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-3.5 text-center shadow-xs"
             >
               <div className={`text-xl sm:text-2xl font-black font-heading ${s.color}`}>{s.value}</div>
               <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider mt-0.5">{s.label}</div>
@@ -1234,8 +1234,8 @@ export default function BadgesPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   selectedCategory === cat
-                    ? "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-xs"
-                    : "bg-white dark:bg-[#121218] text-stone-600 dark:text-[#9090A0] border border-stone-200/80 dark:border-[#272732] hover:bg-stone-50 dark:hover:bg-[#1A1A22]"
+                    ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
+                    : "bg-white dark:bg-[#111114] text-stone-600 dark:text-[#A1A1AA] border border-[#E2DFD7] dark:border-[#24242A] hover:bg-stone-50 dark:hover:bg-[#1A1A20]"
                 }`}
               >
                 <span>{cat}</span>
@@ -1262,7 +1262,7 @@ export default function BadgesPage() {
                   <div
                     key={badge.id}
                     onClick={() => setSelectedBadge(badge)}
-                    className={`group bg-white dark:bg-[#121218] rounded-2xl p-4 border ${rarity.border} ${rarity.glow} hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col items-center text-center relative overflow-hidden select-none`}
+                    className={`group bg-white dark:bg-[#111114] rounded-2xl p-4 border ${rarity.border} ${rarity.glow} hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col items-center text-center relative overflow-hidden select-none`}
                   >
                     <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${rarity.gradient} flex items-center justify-center text-white mb-3 shadow-md group-hover:scale-105 transition-transform`}>
                       {badge.icon}
@@ -1271,11 +1271,11 @@ export default function BadgesPage() {
                     <h3 className="font-bold text-xs text-stone-900 dark:text-white truncate w-full mb-1">
                       {badge.name}
                     </h3>
-                    <p className="text-[10px] text-stone-500 dark:text-[#9090A0] line-clamp-2 leading-relaxed mb-3">
+                    <p className="text-[10px] text-stone-500 dark:text-[#A1A1AA] line-clamp-2 leading-relaxed mb-3">
                       {badge.desc}
                     </p>
 
-                    <div className="mt-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F59E0B]/10 text-[#EA580C] dark:text-[#F59E0B] text-[10px] font-bold">
+                    <div className="mt-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F59E0B]/10 text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B] text-[10px] font-bold">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Unlocked</span>
                     </div>
@@ -1302,28 +1302,28 @@ export default function BadgesPage() {
                   <div
                     key={badge.id}
                     onClick={() => setSelectedBadge(badge)}
-                    className="bg-white/60 dark:bg-[#121218]/50 rounded-2xl p-4 border border-stone-200/60 dark:border-[#272732]/60 opacity-80 hover:opacity-100 transition-opacity flex flex-col items-center text-center cursor-pointer select-none"
+                    className="bg-white/60 dark:bg-[#111114]/50 rounded-2xl p-4 border border-[#E2DFD7]/60 dark:border-[#24242A]/60 opacity-80 hover:opacity-100 transition-opacity flex flex-col items-center text-center cursor-pointer select-none"
                   >
-                    <div className="w-11 h-11 rounded-xl bg-stone-100 dark:bg-[#1A1A22] flex items-center justify-center text-stone-400 mb-3">
+                    <div className="w-11 h-11 rounded-xl bg-stone-100 dark:bg-[#1A1A20] flex items-center justify-center text-stone-400 mb-3">
                       {badge.icon}
                     </div>
 
                     <h3 className="font-bold text-xs text-stone-800 dark:text-stone-200 truncate w-full mb-1">
                       {badge.name}
                     </h3>
-                    <p className="text-[10px] text-stone-400 dark:text-[#9090A0] line-clamp-2 leading-relaxed mb-3">
+                    <p className="text-[10px] text-stone-400 dark:text-[#A1A1AA] line-clamp-2 leading-relaxed mb-3">
                       {badge.desc}
                     </p>
 
                     {/* Progress Bar */}
                     <div className="w-full mt-auto space-y-1">
-                      <div className="h-1.5 w-full bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-stone-100 dark:bg-[#1A1A20] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#EA580C] to-[#10B981] rounded-full transition-all"
+                          className="h-full bg-gradient-to-r from-[#E54837] to-[#D99B26] rounded-full transition-all"
                           style={{ width: `${percent}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[9px] font-bold text-stone-400 dark:text-[#9090A0]">
+                      <div className="flex justify-between text-[9px] font-bold text-stone-400 dark:text-[#A1A1AA]">
                         <span>{prog.current}/{prog.target}</span>
                         <span>{percent}%</span>
                       </div>
@@ -1343,12 +1343,12 @@ export default function BadgesPage() {
           onClick={() => setSelectedBadge(null)}
         >
           <div
-            className="bg-white dark:bg-[#121218] rounded-3xl p-6 border border-stone-200 dark:border-[#272732] shadow-2xl max-w-sm w-full relative"
+            className="bg-white dark:bg-[#111114] rounded-3xl p-6 border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl max-w-sm w-full relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedBadge(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-[#1A1A22] text-stone-400"
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-[#1A1A20] text-stone-400"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1358,13 +1358,13 @@ export default function BadgesPage() {
             </div>
 
             <div className="text-center space-y-1 mb-4">
-              <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-[#1A1A22] text-stone-500 dark:text-[#9090A0]">
+              <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-[#1A1A20] text-stone-500 dark:text-[#A1A1AA]">
                 {selectedBadge.category} · {selectedBadge.rarity}
               </span>
               <h3 className="text-lg font-black font-heading text-stone-900 dark:text-white mt-1">
                 {selectedBadge.name}
               </h3>
-              <p className="text-xs text-stone-500 dark:text-[#9090A0]">
+              <p className="text-xs text-stone-500 dark:text-[#A1A1AA]">
                 {selectedBadge.desc}
               </p>
             </div>
@@ -1376,16 +1376,16 @@ export default function BadgesPage() {
               const pct = Math.min(Math.round((p.current / p.target) * 100), 100);
 
               return (
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A22]/60 border border-stone-200/60 dark:border-[#272732]/60 space-y-2 mb-4">
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A20]/60 border border-[#E2DFD7]/60 dark:border-[#24242A]/60 space-y-2 mb-4">
                   <div className="flex justify-between text-xs font-bold text-stone-600 dark:text-stone-300">
                     <span>Target Metric</span>
                     <span>{p.current} / {p.target} {p.unit}</span>
                   </div>
                   <div className="h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${isEarned ? 'bg-[#F59E0B]' : 'bg-gradient-to-r from-[#EA580C] to-[#10B981]'}`} style={{ width: `${pct}%` }} />
+                    <div className={`h-full rounded-full transition-all ${isEarned ? 'bg-[#F59E0B]' : 'bg-gradient-to-r from-[#E54837] to-[#D99B26]'}`} style={{ width: `${pct}%` }} />
                   </div>
                   <div className="text-center">
-                    <span className={`text-[11px] font-bold ${isEarned ? 'text-[#EA580C] dark:text-[#F59E0B]' : 'text-stone-400'}`}>
+                    <span className={`text-[11px] font-bold ${isEarned ? 'text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]' : 'text-stone-400'}`}>
                       {isEarned ? "✓ Badge Earned and Validated" : `${100 - pct}% remaining to unlock`}
                     </span>
                   </div>
@@ -1395,7 +1395,7 @@ export default function BadgesPage() {
 
             <button
               onClick={() => setSelectedBadge(null)}
-              className="w-full py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-md shadow-orange-600/20"
+              className="w-full py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-md shadow-orange-600/20"
             >
               Close
             </button>

@@ -1,11 +1,11 @@
 {
-    "name": "Ritualis — Elevate Every Day",
+    "name": "Ritualis — Daily Habit Studio",
     "short_name": "Ritualis",
-    "description": "Elevate daily habits into sacred rituals. Track streaks and achieve self-mastery.",
+    "description": "Build habits you actually look forward to coming back to. Track streaks, stack daily routines, and grow consistently.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#0B0B0F",
-    "theme_color": "#7C3AED",
+    "background_color": "#09090B",
+    "theme_color": "#E54837",
     "orientation": "any",
     "icons": [
         {

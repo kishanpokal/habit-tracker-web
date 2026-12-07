@@ -12,7 +12,6 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { Mail, Shield, Key, User, CheckCircle2, AlertCircle, SlidersHorizontal, ArrowRight } from "lucide-react";
 
 export default function ProfilePage() {
@@ -88,44 +87,42 @@ export default function ProfilePage() {
   const userInitial = user.displayName?.charAt(0) || user.email?.charAt(0) || "U";
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-slate-900 dark:text-white selection:bg-[#EA580C]/20">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64">
       <TopNav />
 
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
-        {/* Profile Card Header */}
-        <div className="bg-white dark:bg-[#121218] rounded-3xl border border-stone-200/80 dark:border-[#272732] overflow-hidden shadow-xs">
-          <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] h-28 relative">
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-3.5 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
+        <div className="bg-white dark:bg-[#111114] rounded-3xl border border-[#E2DFD7] dark:border-[#24242A] overflow-hidden shadow-xs">
+          <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] h-28 relative">
             <div className="absolute -bottom-10 left-6">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#F59E0B] flex items-center justify-center text-white text-2xl font-black font-display shadow-xl ring-4 ring-white dark:ring-[#121218]">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#E54837] to-[#D99B26] flex items-center justify-center text-white text-2xl font-black font-display shadow-xl ring-4 ring-white dark:ring-[#111114]">
                 {userInitial.toUpperCase()}
               </div>
             </div>
           </div>
 
           <div className="pt-14 pb-6 px-6">
-            <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-black font-display text-[#141416] dark:text-[#FAFAFA]">
               {user.displayName || user.email?.split("@")[0]}
             </h1>
-            <div className="flex items-center gap-2 mt-1 text-xs text-slate-500 dark:text-[#9090A0]">
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
+            <div className="flex items-center gap-2 mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
+              <Mail className="w-3.5 h-3.5 text-[#71717A]" />
               <span>{user.email}</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span className="text-[11px] text-[#F59E0B] font-bold">
+              <Shield className="w-3.5 h-3.5 text-[#E54837] dark:text-[#FF5C4A]" />
+              <span className="text-[11px] text-[#E54837] dark:text-[#FF5C4A] font-bold">
                 {user.emailVerified ? "Email verified" : "Email pending verification"}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Feedback Alert */}
         {message.text && (
           <div
             className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
               message.type === "success"
-                ? "bg-orange-50 dark:bg-[#EA580C]/10 border-orange-200 dark:border-[#EA580C]/30 text-orange-700 dark:text-[#F07A50]"
-                : "bg-yellow-50 dark:bg-[#F59E0B]/10 border-yellow-200 dark:border-[#F59E0B]/30 text-yellow-700 dark:text-[#F59E0B]"
+                ? "bg-[#E54837]/10 border-[#E54837]/30 text-[#E54837] dark:text-[#FF5C4A]"
+                : "bg-[#D97706]/10 border-[#D97706]/30 text-[#D97706] dark:text-[#FBBF24]"
             }`}
           >
             {message.type === "success" ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
@@ -133,11 +130,10 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Display Name Box */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-[#EA580C]" />
-            <h2 className="text-sm font-bold">Profile Identity</h2>
+            <User className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />
+            <h2 className="text-sm font-bold">Profile Name</h2>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5">
             <input
@@ -145,31 +141,30 @@ export default function ProfilePage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your display name"
-              className="flex-1 rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
+              className="flex-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2.5 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
             />
             <button
               onClick={handleUpdateProfile}
               disabled={saving}
-              className="px-5 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white rounded-xl font-black text-xs shadow-md shadow-orange-500/20 transition-all active:scale-95 disabled:opacity-50"
+              className="px-5 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] hover:brightness-105 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-95 disabled:opacity-50"
             >
-              {saving ? "Saving..." : "Save Identity"}
+              {saving ? "Saving..." : "Save Name"}
             </button>
           </div>
         </div>
 
-        {/* Habit Management Hub */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3.5">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#EA580C]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#D99B26] dark:text-[#F5B942]" />
               <h2 className="text-sm font-bold">Habit Management</h2>
             </div>
-            <span className="text-xs font-bold text-slate-500 dark:text-[#9090A0]">
-              {habits.length} {habits.length === 1 ? "routine" : "routines"} configured
+            <span className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA]">
+              {habits.length} {habits.length === 1 ? "habit" : "habits"} active
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#9090A0]">
-            Review your complete habit registry, reconfigure target frequencies, customize theme accents, or manage existing routines.
+          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            Review your habit list, adjust weekly targets, or customize colors.
           </p>
 
           {habits.length > 0 && (
@@ -177,14 +172,14 @@ export default function ProfilePage() {
               {habits.slice(0, 6).map((h) => (
                 <span
                   key={h.id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#1A1A22] border border-stone-200/60 dark:border-[#272732] text-[11px] font-bold text-slate-700 dark:text-slate-300"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A] text-[11px] font-bold text-[#141416] dark:text-[#FAFAFA]"
                 >
                   <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: h.color }} />
                   <span className="truncate max-w-[120px]">{h.name}</span>
                 </span>
               ))}
               {habits.length > 6 && (
-                <span className="px-2 py-1 text-[10px] font-bold text-slate-400 dark:text-[#9090A0] self-center">
+                <span className="px-2 py-1 text-[10px] font-bold text-[#71717A] self-center">
                   +{habits.length - 6} more
                 </span>
               )}
@@ -194,20 +189,19 @@ export default function ProfilePage() {
           <div className="pt-1">
             <Link
               href="/habits"
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white rounded-xl font-bold text-xs shadow-md shadow-orange-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 bg-gradient-to-r from-[#E54837] to-[#D99B26] hover:brightness-105 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
             >
-              <span>Access & Manage Habit List</span>
+              <span>Manage All Habits</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
 
-        {/* Password Security */}
         {isEmailUser && (
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3">
             <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-[#F59E0B]" />
-              <h2 className="text-sm font-bold">Security Credentials</h2>
+              <Key className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />
+              <h2 className="text-sm font-bold">Password &amp; Security</h2>
             </div>
             <div className="space-y-2.5">
               <input
@@ -215,26 +209,26 @@ export default function ProfilePage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Current password"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
               />
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="New password (min 6 characters)"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
               />
               <input
                 type="password"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                 placeholder="Confirm new password"
-                className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
               />
               <button
                 onClick={handleChangePassword}
                 disabled={changingPassword}
-                className="w-full py-2.5 bg-[#1A1A22] hover:bg-[#272732] text-white rounded-xl font-bold text-xs border border-[#272732] transition-all active:scale-95 disabled:opacity-50"
+                className="w-full py-2.5 bg-[#141416] hover:bg-[#24242A] dark:bg-[#ECEAE4] dark:text-[#141416] text-white rounded-xl font-bold text-xs transition-all active:scale-95 disabled:opacity-50"
               >
                 {changingPassword ? "Updating password..." : "Update Password"}
               </button>
@@ -242,18 +236,17 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Account Details Overview */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-2.5 text-xs text-slate-900 dark:text-white">
-          <div className="flex items-center justify-between py-1.5 border-b border-stone-100 dark:border-[#272732]">
-            <span className="text-slate-500 dark:text-[#9090A0]">Sign-in Provider</span>
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-2.5 text-xs">
+          <div className="flex items-center justify-between py-1.5 border-b border-[#E2DFD7] dark:border-[#24242A]">
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Sign-in Provider</span>
             <span className="font-bold">{user.providerData[0]?.providerId === "google.com" ? "Google" : "Email & Password"}</span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-stone-100 dark:border-[#272732]">
-            <span className="text-slate-500 dark:text-[#9090A0]">Account Created</span>
+          <div className="flex items-center justify-between py-1.5 border-b border-[#E2DFD7] dark:border-[#24242A]">
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Account Created</span>
             <span className="font-bold">{user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : "N/A"}</span>
           </div>
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-slate-500 dark:text-[#9090A0]">Last Sign-in</span>
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Last Sign-in</span>
             <span className="font-bold">{user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).toLocaleDateString() : "N/A"}</span>
           </div>
         </div>

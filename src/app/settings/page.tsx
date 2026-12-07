@@ -21,7 +21,7 @@ export default function SettingsPage() {
       setDeleting(true);
       await deleteUser(user);
       router.replace("/landing");
-    } catch (err: any) {
+    } catch {
       alert("Please sign out and sign back in before deleting your account (re-authentication required).");
       setDeleting(false);
       setShowDeleteConfirm(false);
@@ -31,31 +31,30 @@ export default function SettingsPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-slate-900 dark:text-white selection:bg-[#EA580C]/20">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64">
       <TopNav />
 
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
-        <h1 className="text-2xl font-black font-display tracking-tight">App Preferences</h1>
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-3.5 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
+        <h1 className="text-2xl font-black font-display tracking-tight">Settings</h1>
 
-        {/* Appearance Mode */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <Palette className="w-4 h-4 text-[#EA580C]" />
-            <h2 className="text-sm font-bold">Theme & Appearance</h2>
+            <Palette className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />
+            <h2 className="text-sm font-bold">Theme &amp; Appearance</h2>
           </div>
           <div className="grid grid-cols-3 gap-3">
             {[
-              { key: "light", label: "Luminous Canvas", icon: <Sun className="w-5 h-5 text-[#F59E0B]" /> },
-              { key: "dark", label: "Obsidian Void", icon: <Moon className="w-5 h-5 text-[#EA580C]" /> },
-              { key: "system", label: "System Sync", icon: <Monitor className="w-5 h-5 text-[#9090A0]" /> },
+              { key: "light", label: "Warm Stone", icon: <Sun className="w-5 h-5 text-[#D99B26]" /> },
+              { key: "dark", label: "Obsidian Black", icon: <Moon className="w-5 h-5 text-[#FF5C4A]" /> },
+              { key: "system", label: "System Sync", icon: <Monitor className="w-5 h-5 text-[#A1A1AA]" /> },
             ].map((opt) => (
               <button
                 key={opt.key}
                 onClick={() => setTheme(opt.key)}
                 className={`flex flex-col items-center gap-2 p-3.5 rounded-xl border-2 transition-all ${
                   theme === opt.key
-                    ? "border-[#EA580C] bg-[#EA580C]/10 text-[#EA580C] shadow-xs"
-                    : "border-stone-200 dark:border-[#272732] hover:border-stone-300 dark:hover:border-stone-700 text-slate-600 dark:text-[#9090A0]"
+                    ? "border-[#E54837] dark:border-[#FF5C4A] bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] shadow-xs"
+                    : "border-[#E2DFD7] dark:border-[#24242A] hover:border-[#E54837]/40 text-[#52525B] dark:text-[#A1A1AA]"
                 }`}
               >
                 {opt.icon}
@@ -65,21 +64,26 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* System Capabilities */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#F59E0B]" />
-            <h2 className="text-sm font-bold">Included Ecosystem Modules</h2>
+            <Shield className="w-4 h-4 text-[#D99B26] dark:text-[#F5B942]" />
+            <h2 className="text-sm font-bold">Included Habit Tools</h2>
           </div>
           <div className="flex flex-wrap gap-2">
             {[
-              "Habit Matrix", "Streak Counter", "Consistency Index", "75 Badges",
-              "Focus Clock", "Reflection Journal", "Milestone Targets", "Data Export",
-              "PWA Offline Ready", "Zero Latency",
+              "Daily Check-In",
+              "7-Day Chains",
+              "Streak Shields",
+              "75+ Badges",
+              "Focus Timer",
+              "Daily Journal",
+              "Milestone Goals",
+              "PDF & CSV Export",
+              "Cloud Sync",
             ].map((f) => (
               <span
                 key={f}
-                className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#1A1A22] text-xs font-bold text-slate-600 dark:text-slate-300 border border-stone-200/60 dark:border-[#272732]"
+                className="px-3 py-1 rounded-lg bg-[#F5F4F0] dark:bg-[#09090B] text-xs font-bold text-[#141416] dark:text-[#FAFAFA] border border-[#E2DFD7] dark:border-[#24242A]"
               >
                 {f}
               </span>
@@ -87,33 +91,31 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* About App */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-2 text-xs">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-2 text-xs">
           <div className="flex items-center gap-2 mb-2">
-            <Info className="w-4 h-4 text-[#EA580C]" />
-            <h2 className="text-sm font-bold">App Specification</h2>
+            <Info className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />
+            <h2 className="text-sm font-bold">About Ritualis</h2>
           </div>
-          <div className="flex justify-between py-1.5 border-b border-stone-100 dark:border-[#272732]">
-            <span className="text-slate-500 dark:text-[#9090A0]">Release Version</span>
-            <span className="font-bold text-[#EA580C]">Ritualis 6.0 (Terracotta Copper & Forest Jade)</span>
+          <div className="flex justify-between py-1.5 border-b border-[#E2DFD7] dark:border-[#24242A]">
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Design Edition</span>
+            <span className="font-bold text-[#E54837] dark:text-[#FF5C4A]">Ritualis Studio (Obsidian Black &amp; Vermilion)</span>
           </div>
-          <div className="flex justify-between py-1.5 border-b border-stone-100 dark:border-[#272732]">
-            <span className="text-slate-500 dark:text-[#9090A0]">Engine</span>
+          <div className="flex justify-between py-1.5 border-b border-[#E2DFD7] dark:border-[#24242A]">
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Engine</span>
             <span className="font-bold">Next.js 16 App Router + React 19</span>
           </div>
           <div className="flex justify-between py-1.5">
-            <span className="text-slate-500 dark:text-[#9090A0]">Cloud Storage</span>
+            <span className="text-[#52525B] dark:text-[#A1A1AA]">Cloud Storage</span>
             <span className="font-bold">Firebase Cloud Firestore</span>
           </div>
         </div>
 
-        {/* Account Deletion Area */}
-        <div className="bg-white dark:bg-[#121218] rounded-2xl border border-[#272732] p-5 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <Trash2 className="w-4 h-4 text-[#F59E0B]" />
-            <h2 className="text-sm font-bold text-[#F59E0B]">Danger Zone</h2>
+            <Trash2 className="w-4 h-4 text-[#EA580C]" />
+            <h2 className="text-sm font-bold text-[#EA580C]">Danger Zone</h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-[#9090A0]">
+          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
             Permanently delete your account and all associated habit check-ins and journal entries.
           </p>
           {showDeleteConfirm ? (
@@ -121,13 +123,13 @@ export default function SettingsPage() {
               <button
                 onClick={handleDeleteAccount}
                 disabled={deleting}
-                className="flex-1 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl text-xs font-bold hover:brightness-110 transition-colors disabled:opacity-50 shadow-md shadow-orange-500/20"
+                className="flex-1 py-2.5 bg-[#EA580C] text-white rounded-xl text-xs font-bold hover:brightness-110 transition-colors disabled:opacity-50 shadow-md"
               >
                 {deleting ? "Deleting account..." : "Confirm Account Deletion"}
               </button>
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="px-4 py-2.5 border border-stone-200 dark:border-[#272732] rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300"
+                className="px-4 py-2.5 border border-[#E2DFD7] dark:border-[#24242A] rounded-xl text-xs font-bold text-[#141416] dark:text-[#FAFAFA]"
               >
                 Cancel
               </button>
@@ -135,7 +137,7 @@ export default function SettingsPage() {
           ) : (
             <button
               onClick={() => setShowDeleteConfirm(true)}
-              className="px-4 py-2 border border-[#F59E0B]/40 text-[#F59E0B] hover:bg-[#F59E0B]/10 rounded-xl text-xs font-bold transition-colors"
+              className="px-4 py-2 border border-[#EA580C]/40 text-[#EA580C] hover:bg-[#EA580C]/10 rounded-xl text-xs font-bold transition-colors"
             >
               Delete My Account
             </button>

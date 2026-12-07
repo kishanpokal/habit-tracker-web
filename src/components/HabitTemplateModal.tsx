@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
@@ -9,45 +9,43 @@ import { X, Sparkles, Check, Search } from "lucide-react";
 
 const TEMPLATE_GROUPS = [
   {
-    name: "🏋️ Health & Vitality",
+    name: "🌿 Health & Energy",
     templates: [
-      { name: "Drink 2.5L mineral water", color: "#10B981", category: "Health", targetDays: 7 },
-      { name: "30 min workout / training", color: "#EA580C", category: "Fitness", targetDays: 5 },
-      { name: "10,000 steps walked", color: "#F59E0B", category: "Fitness", targetDays: 6 },
-      { name: "Zero processed sugar", color: "#059669", category: "Health", targetDays: 6 },
-      { name: "10 min posture stretch", color: "#D9531E", category: "Fitness", targetDays: 5 },
-      { name: "Essential multivitamins", color: "#CA8A04", category: "Health", targetDays: 7 },
+      { name: "Drink 2.5L mineral water", color: "#E54837", category: "Health", targetDays: 7 },
+      { name: "30 min workout / movement", color: "#D99B26", category: "Fitness", targetDays: 5 },
+      { name: "10,000 steps walked", color: "#D97706", category: "Fitness", targetDays: 6 },
+      { name: "Zero processed sugar", color: "#E54837", category: "Health", targetDays: 6 },
+      { name: "10 min morning stretch", color: "#EA580C", category: "Fitness", targetDays: 5 },
+      { name: "Daily vitamins", color: "#0284C7", category: "Health", targetDays: 7 },
     ],
   },
   {
-    name: "🧠 Deep Execution",
+    name: "☀️ Focus & Routine",
     templates: [
-      { name: "Wake up by 6:30 AM", color: "#F59E0B", category: "Productivity", targetDays: 6 },
-      { name: "Zero social media before 11 AM", color: "#EA580C", category: "Productivity", targetDays: 5 },
-      { name: "Daily priority list written", color: "#F07A50", category: "Productivity", targetDays: 7 },
-      { name: "2 hours uninterrupted deep work", color: "#CA8A04", category: "Productivity", targetDays: 5 },
-      { name: "Inbox zero / communication sweep", color: "#10B981", category: "Productivity", targetDays: 5 },
-      { name: "Plan tomorrow evening protocol", color: "#D9531E", category: "Productivity", targetDays: 7 },
+      { name: "Wake up by 6:30 AM", color: "#D97706", category: "Productivity", targetDays: 6 },
+      { name: "No social media before 11 AM", color: "#EA580C", category: "Productivity", targetDays: 5 },
+      { name: "Write top 3 priorities", color: "#E54837", category: "Productivity", targetDays: 7 },
+      { name: "90 min deep focus block", color: "#D99B26", category: "Productivity", targetDays: 5 },
+      { name: "Inbox zero sweep", color: "#0284C7", category: "Productivity", targetDays: 5 },
+      { name: "Plan tomorrow before sleep", color: "#E54837", category: "Productivity", targetDays: 7 },
     ],
   },
   {
-    name: "📚 Knowledge & Intellect",
+    name: "📚 Learning & Craft",
     templates: [
-      { name: "Read 25 pages non-fiction", color: "#F59E0B", category: "Learning", targetDays: 6 },
-      { name: "Practice coding / building", color: "#EA580C", category: "Learning", targetDays: 5 },
-      { name: "Write daily journal entry", color: "#10B981", category: "Learning", targetDays: 7 },
-      { name: "Review technical papers or audio", color: "#D9531E", category: "Learning", targetDays: 4 },
-      { name: "Language practice (15 min)", color: "#CA8A04", category: "Learning", targetDays: 6 },
+      { name: "Read 20 pages", color: "#D97706", category: "Learning", targetDays: 6 },
+      { name: "Practice coding / building", color: "#D99B26", category: "Learning", targetDays: 5 },
+      { name: "Write daily journal entry", color: "#E54837", category: "Learning", targetDays: 7 },
+      { name: "Language practice (15 min)", color: "#9333EA", category: "Learning", targetDays: 6 },
     ],
   },
   {
-    name: "🧘 Mindfulness & Balance",
+    name: "🧘 Calm & Sleep",
     templates: [
-      { name: "15 min morning breathwork", color: "#10B981", category: "Mindfulness", targetDays: 7 },
-      { name: "Evening gratitude reflection", color: "#F59E0B", category: "Mindfulness", targetDays: 7 },
-      { name: "Digital sunset by 10 PM", color: "#71717A", category: "Mindfulness", targetDays: 6 },
-      { name: "Walk in open air", color: "#059669", category: "Mindfulness", targetDays: 4 },
-      { name: "Cold shower / recovery reset", color: "#EA580C", category: "Mindfulness", targetDays: 5 },
+      { name: "10 min morning breathwork", color: "#E54837", category: "Mindfulness", targetDays: 7 },
+      { name: "Evening gratitude note", color: "#D97706", category: "Mindfulness", targetDays: 7 },
+      { name: "Screens off by 10 PM", color: "#64748B", category: "Mindfulness", targetDays: 6 },
+      { name: "Walk outside in sunlight", color: "#E54837", category: "Mindfulness", targetDays: 5 },
     ],
   },
 ];
@@ -89,7 +87,7 @@ export default function HabitTemplateModal({ onClose }: HabitTemplateModalProps)
       });
       setAddedHabits((prev) => new Set(prev).add(template.name));
       addToast("success", `Added "${template.name}"!`);
-    } catch (err) {
+    } catch {
       addToast("error", "Failed to add habit template");
     } finally {
       setAdding(null);
@@ -97,17 +95,16 @@ export default function HabitTemplateModal({ onClose }: HabitTemplateModalProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-[#121218] shadow-2xl border border-stone-200 dark:border-[#272732] overflow-hidden my-auto flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] p-5 text-white flex items-center justify-between flex-shrink-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="w-full max-w-xl rounded-3xl bg-white dark:bg-[#111114] shadow-2xl border border-[#E2DFD7] dark:border-[#24242A] overflow-hidden my-auto flex flex-col max-h-[90vh]">
+        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] p-5 text-white flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-black font-display">Habit Library</h2>
-              <p className="text-white/80 text-xs font-semibold">Curated high-performance routines</p>
+              <h2 className="text-lg font-black font-display text-white">Habit Templates</h2>
+              <p className="text-white/80 text-xs font-medium">One-tap habits to get started fast</p>
             </div>
           </div>
           <button
@@ -118,25 +115,25 @@ export default function HabitTemplateModal({ onClose }: HabitTemplateModalProps)
           </button>
         </div>
 
-        {/* Search */}
-        <div className="p-4 border-b border-stone-100 dark:border-[#272732] flex-shrink-0">
+        <div className="p-4 border-b border-[#E2DFD7] dark:border-[#24242A] flex-shrink-0">
           <div className="relative">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search templates (e.g. sleep, focus, water)..."
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-slate-50 dark:bg-[#1A1A22] pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-[#EA580C]"
+              placeholder="Search habits (e.g. water, sleep, focus)..."
+              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] pl-8 pr-3 py-2 text-xs text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837]"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
-        {/* Templates List */}
         <div className="p-5 overflow-y-auto space-y-5 flex-1 custom-scrollbar">
           {filteredGroups.map((group) => (
             <div key={group.name} className="space-y-2.5">
-              <h3 className="text-xs font-bold text-slate-400 dark:text-[#9090A0] uppercase tracking-wider">{group.name}</h3>
+              <h3 className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] uppercase tracking-wider">
+                {group.name}
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {group.templates.map((t) => {
                   const isAdded = addedHabits.has(t.name);
@@ -147,24 +144,24 @@ export default function HabitTemplateModal({ onClose }: HabitTemplateModalProps)
                       disabled={adding === t.name || isAdded}
                       className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all ${
                         isAdded
-                          ? "bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]"
-                          : "bg-white dark:bg-[#1A1A22] border-stone-200/80 dark:border-[#272732] hover:border-[#EA580C]"
+                          ? "bg-[#E54837]/10 border-[#E54837]/30 text-[#E54837] dark:text-[#FF5C4A]"
+                          : "bg-[#FAF9F6] dark:bg-[#16161B] border-[#E2DFD7] dark:border-[#24242A] hover:border-[#E54837]"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                        <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 shadow-sm" style={{ backgroundColor: t.color }} />
+                        <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: t.color }} />
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{t.name}</p>
-                          <p className="text-[10px] text-slate-400 dark:text-[#9090A0]">{t.targetDays} days/wk</p>
+                          <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA] truncate">{t.name}</p>
+                          <p className="text-[10px] text-[#71717A] dark:text-[#A1A1AA]">{t.targetDays} days/wk</p>
                         </div>
                       </div>
 
                       {isAdded ? (
-                        <span className="flex items-center gap-0.5 text-[10px] font-bold text-[#10B981]">
+                        <span className="flex items-center gap-0.5 text-[10px] font-bold text-[#E54837] dark:text-[#FF5C4A]">
                           <Check className="w-3 h-3" /> Added
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400 dark:text-[#9090A0] font-bold hover:text-[#EA580C]">+</span>
+                        <span className="text-sm text-[#E54837] dark:text-[#FF5C4A] font-bold">+</span>
                       )}
                     </button>
                   );

@@ -13,7 +13,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
-import { Flame, Lock, Mail, Eye, EyeOff, CheckCircle2, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff, CheckCircle2, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
 import RitualisLogo from "@/components/RitualisLogo";
 
 export default function RegisterPage() {
@@ -57,8 +57,8 @@ export default function RegisterPage() {
     if (score <= 1) return { text: "Basic", color: "bg-[#71717A]", width: "20%" };
     if (score <= 2) return { text: "Fair", color: "bg-[#EA580C]", width: "40%" };
     if (score <= 3) return { text: "Good", color: "bg-[#F59E0B]", width: "60%" };
-    if (score <= 4) return { text: "Strong", color: "bg-[#10B981]", width: "80%" };
-    return { text: "Unbreakable", color: "bg-[#059669]", width: "100%" };
+    if (score <= 4) return { text: "Strong", color: "bg-[#D99B26]", width: "80%" };
+    return { text: "Great", color: "bg-[#E54837]", width: "100%" };
   };
 
   const handleRegister = async () => {
@@ -118,29 +118,32 @@ export default function RegisterPage() {
   const strength = getPasswordStrength();
 
   return (
-    <div className="min-h-screen bg-[#0B0B0F] text-white flex overflow-x-hidden selection:bg-[#EA580C]/20">
-      {/* ━━━━━ LEFT PANEL (Desktop) ━━━━━ */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center p-12 bg-[#0B0B0F] border-r border-[#272732]">
-        <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-[#EA580C]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-[#F59E0B]/12 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] flex overflow-x-hidden">
+      {/* Left Panel (Desktop) */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center p-12 bg-[#ECEAE4]/70 dark:bg-[#111114] border-r border-[#E2DFD7] dark:border-[#24242A]">
+        <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-[#E54837]/12 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-[#F59E0B]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-md text-center">
-          <Link href="/" className="inline-block mb-6 hover:scale-105 transition-transform">
+          <Link href="/" className="inline-block mb-6 hover:scale-[1.02] transition-transform">
             <RitualisLogo size="hero" animated={true} />
           </Link>
-          <p className="text-[#9090A0] text-sm leading-relaxed mb-8 font-medium">
-            Create your space for daily discipline, thoughtful reflections, and habit mastery. Free forever.
+          <p className="text-[#52525B] dark:text-[#A1A1AA] text-sm leading-relaxed mb-8 font-medium">
+            Create your calm space for daily habits, thoughtful reflections, and consistent growth. Free forever.
           </p>
 
           <div className="space-y-2.5 text-left">
             {[
-              "Real-time streak analytics & consistency index",
-              "Interactive daily reflection journal with mood pulse tracking",
-              "75 unlockable achievement badges across 5 rarity tiers",
-              "100% private and synchronized across all your devices",
+              "Visual 7-day chains, heatmaps & streak shields",
+              "Interactive daily journal with mood tracking",
+              "75+ milestone badges as your streaks compound",
+              "Private and synced across all your devices",
             ].map((f) => (
-              <div key={f} className="flex items-center gap-3 p-3 rounded-xl bg-[#121218] border border-[#272732] text-xs font-semibold text-stone-300">
-                <CheckCircle2 className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
+              <div
+                key={f}
+                className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-xs font-semibold text-[#141416] dark:text-[#FAFAFA] shadow-xs"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A] flex-shrink-0" />
                 <span>{f}</span>
               </div>
             ))}
@@ -148,21 +151,21 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* ━━━━━ RIGHT REGISTER FORM ━━━━━ */}
+      {/* Right Register Form */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-8 py-10 relative">
         {successAnimation && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-[#121218] rounded-3xl p-8 border border-[#272732] shadow-2xl text-center max-w-sm w-full">
-              <div className="w-16 h-16 bg-[#EA580C]/15 text-[#EA580C] border border-[#EA580C]/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#111114] rounded-3xl p-8 border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl text-center max-w-sm w-full">
+              <div className="w-16 h-16 bg-[#E54837]/12 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/25 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <ShieldCheck className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-black font-display mb-1 text-white">Account Created!</h3>
-              <p className="text-xs text-[#9090A0] mb-5 leading-relaxed">
+              <h3 className="text-xl font-black font-display mb-1 text-[#141416] dark:text-[#FAFAFA]">Account Created!</h3>
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mb-5 leading-relaxed">
                 A verification link has been sent to your email. Please verify your email, then sign in.
               </p>
               <Link
                 href="/login"
-                className="w-full py-2.5 px-4 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-xl font-black text-xs inline-block transition-transform hover:scale-105 shadow-lg shadow-orange-500/25"
+                className="w-full py-2.5 px-4 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl font-bold text-xs inline-block transition-transform hover:scale-105 shadow-lg shadow-black/20"
               >
                 Proceed to Sign In →
               </Link>
@@ -171,39 +174,37 @@ export default function RegisterPage() {
         )}
 
         <div className="w-full max-w-md">
-          {/* Mobile Logo */}
           <Link href="/" className="lg:hidden flex items-center justify-center mb-8">
             <RitualisLogo size="sm" animated={true} />
           </Link>
 
           <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-[#141416] dark:text-[#FAFAFA]">
               Create Account
             </h2>
-            <p className="text-[#94A3B8] text-xs sm:text-sm mt-1 font-normal">
+            <p className="text-[#52525B] dark:text-[#A1A1AA] text-xs sm:text-sm mt-1 font-normal">
               Start your habit journey in less than 30 seconds
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {info && (
-            <div className="mb-4 p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-semibold flex items-center gap-2">
-              <div className="w-3.5 h-3.5 border-2 border-orange-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+            <div className="mb-4 p-3 rounded-xl bg-[#E54837]/10 border border-[#E54837]/25 text-[#E54837] dark:text-[#FF5C4A] text-xs font-semibold flex items-center gap-2">
+              <div className="w-3.5 h-3.5 border-2 border-[#E54837] dark:border-[#FF5C4A] border-t-transparent rounded-full animate-spin flex-shrink-0" />
               <span>{info}</span>
             </div>
           )}
 
-          {/* Google Sign-up */}
           <button
             onClick={handleGoogleSignUp}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-[#121218] hover:bg-[#1A1A22] border border-[#272732] text-slate-200 font-bold text-xs sm:text-sm transition-all active:scale-[0.99] disabled:opacity-50 mb-5 shadow-xs"
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-white dark:bg-[#111114] hover:bg-[#ECEAE4]/60 dark:hover:bg-[#1A1A20] border border-[#E2DFD7] dark:border-[#24242A] text-[#141416] dark:text-[#FAFAFA] font-bold text-xs sm:text-sm transition-all active:scale-[0.99] disabled:opacity-50 mb-5 shadow-xs"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.56c2.08-1.92 3.28-4.74 3.28-8.1z" />
@@ -215,41 +216,41 @@ export default function RegisterPage() {
           </button>
 
           <div className="flex items-center gap-3 mb-5">
-            <div className="flex-1 h-px bg-[#272732]" />
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">or email</span>
-            <div className="flex-1 h-px bg-[#272732]" />
+            <div className="flex-1 h-px bg-[#E2DFD7] dark:bg-[#24242A]" />
+            <span className="text-[10px] uppercase tracking-wider text-[#71717A] font-bold">or email</span>
+            <div className="flex-1 h-px bg-[#E2DFD7] dark:bg-[#24242A]" />
           </div>
 
           <div className="space-y-3.5 mb-5">
             <div>
-              <label className="text-xs font-bold text-slate-300 mb-1.5 block">Email Address</label>
+              <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">Email Address</label>
               <div className="relative">
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@domain.com"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9"
+                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#111114] px-3.5 py-2.5 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] placeholder:text-[#71717A] outline-none focus:border-[#E54837] dark:focus:border-[#FF5C4A] focus:ring-2 focus:ring-[#E54837]/20 transition-all pl-9"
                 />
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 mb-1.5 block">Create Password</label>
+              <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">Create Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9 pr-10"
+                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#111114] px-3.5 py-2.5 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] placeholder:text-[#71717A] outline-none focus:border-[#E54837] dark:focus:border-[#FF5C4A] focus:ring-2 focus:ring-[#E54837]/20 transition-all pl-9 pr-10"
                 />
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -257,32 +258,32 @@ export default function RegisterPage() {
 
               {password && (
                 <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 h-1 bg-[#272732] rounded-full overflow-hidden">
+                  <div className="flex-1 h-1 bg-[#E2DFD7] dark:bg-[#24242A] rounded-full overflow-hidden">
                     <div
                       className={`h-full ${strength.color} rounded-full transition-all duration-300`}
                       style={{ width: strength.width }}
                     />
                   </div>
-                  <span className="text-[10px] font-bold text-[#9090A0]">{strength.text}</span>
+                  <span className="text-[10px] font-bold text-[#52525B] dark:text-[#A1A1AA]">{strength.text}</span>
                 </div>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 mb-1.5 block">Confirm Password</label>
+              <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">Confirm Password</label>
               <div className="relative">
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your password"
-                  className="w-full rounded-xl border border-[#272732] bg-[#121218] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-[#EA580C]/20 transition-all pl-9"
+                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#111114] px-3.5 py-2.5 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] placeholder:text-[#71717A] outline-none focus:border-[#E54837] dark:focus:border-[#FF5C4A] focus:ring-2 focus:ring-[#E54837]/20 transition-all pl-9"
                   onKeyDown={(e) => e.key === "Enter" && handleRegister()}
                 />
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
               {confirmPassword && password !== confirmPassword && (
-                <p className="text-[10px] text-[#F59E0B] mt-1 font-semibold">Passwords do not match</p>
+                <p className="text-[10px] text-[#EA580C] mt-1 font-semibold">Passwords do not match</p>
               )}
             </div>
           </div>
@@ -290,7 +291,7 @@ export default function RegisterPage() {
           <button
             onClick={handleRegister}
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg shadow-orange-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-[#E54837] to-[#D99B26] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-lg shadow-black/20 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -305,15 +306,15 @@ export default function RegisterPage() {
             )}
           </button>
 
-          <p className="text-center text-xs text-[#9090A0] mt-6">
+          <p className="text-center text-xs text-[#52525B] dark:text-[#A1A1AA] mt-6">
             Already have an account?{" "}
-            <Link href="/login" className="text-[#F59E0B] hover:underline font-bold transition-colors">
+            <Link href="/login" className="text-[#E54837] dark:text-[#FF5C4A] hover:underline font-bold transition-colors">
               Sign in →
             </Link>
           </p>
 
           <p className="text-center mt-3">
-            <Link href="/landing" className="text-[11px] text-slate-500 hover:text-slate-400 transition-colors">
+            <Link href="/landing" className="text-[11px] text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
               ← Return to homepage
             </Link>
           </p>

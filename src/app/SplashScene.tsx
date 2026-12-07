@@ -9,7 +9,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 const STAGE_COLORS = [
   { primary: "#22d3ee", emissive: "#06b6d4", name: "CYAN_SPARK" },
-  { primary: "#10b981", emissive: "#059669", name: "EMERALD_MOMENTUM" },
+  { primary: "#10b981", emissive: "#C93A2B", name: "EMERALD_MOMENTUM" },
   { primary: "#f59e0b", emissive: "#d97706", name: "AMBER_CONSISTENCY" },
   { primary: "#ea580c", emissive: "#c2410c", name: "COPPER_MASTERY" },
   { primary: "#f07a50", emissive: "#d9531e", name: "TERRACOTTA_LAUNCH" },

@@ -216,12 +216,12 @@ export default function BeginnerManifestWizard({
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="bg-white dark:bg-[#121218] border border-stone-200 dark:border-[#272732] rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto"
+          className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto"
         >
           {/* Top Progress Bar */}
-          <div className="bg-stone-100 dark:bg-[#1A1A22] h-1.5 w-full">
+          <div className="bg-stone-100 dark:bg-[#1A1A20] h-1.5 w-full">
             <div
-              className="bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] h-full transition-all duration-300"
+              className="bg-gradient-to-r from-[#E54837] via-[#D99B26] to-[#D97706] h-full transition-all duration-300"
               style={{ width: `${(step / 4) * 100}%` }}
             />
           </div>
@@ -229,10 +229,10 @@ export default function BeginnerManifestWizard({
           {/* Modal Header */}
           <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-[#20202C] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-orange-500/15 text-[#EA580C] font-black text-xs flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-[#E54837]/15 text-[#E54837] dark:text-[#FF5C4A] font-black text-xs flex items-center justify-center">
                 {step}
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-[#9090A0]">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-[#A1A1AA]">
                 Step {step} of 4:{" "}
                 {step === 1 && "Choose Your Desire"}
                 {step === 2 && "Review Your Blueprint"}
@@ -258,7 +258,7 @@ export default function BeginnerManifestWizard({
                   <h3 className="text-xl sm:text-2xl font-black font-heading text-stone-900 dark:text-white">
                     What would you love to attract?
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-500 dark:text-[#9090A0] mt-1">
+                  <p className="text-xs sm:text-sm text-stone-500 dark:text-[#A1A1AA] mt-1">
                     Pick whatever feels most exciting or important right now. There are no wrong answers!
                   </p>
                 </div>
@@ -273,19 +273,19 @@ export default function BeginnerManifestWizard({
                         onClick={() => applyPreset(p)}
                         className={`p-4 rounded-2xl text-left border transition-all flex items-start gap-3 relative ${
                           isSelected
-                            ? "border-[#EA580C] bg-orange-500/10 ring-2 ring-[#EA580C]/30 dark:border-[#EA580C]"
-                            : "border-stone-200/80 dark:border-[#272732] bg-stone-50 dark:bg-[#16161E] hover:border-[#EA580C]/50"
+                            ? "border-[#E54837] bg-[#E54837]/10 ring-2 ring-[#E54837]/30 dark:border-[#E54837]"
+                            : "border-[#E2DFD7] dark:border-[#24242A] bg-stone-50 dark:bg-[#16161E] hover:border-[#E54837]/50"
                         }`}
                       >
                         <span className="text-2xl flex-shrink-0">{p.emoji}</span>
                         <div className="space-y-1">
                           <h4 className="text-sm font-bold text-stone-900 dark:text-white">{p.title}</h4>
-                          <p className="text-[11px] text-stone-500 dark:text-[#9090A0] leading-snug">
+                          <p className="text-[11px] text-stone-500 dark:text-[#A1A1AA] leading-snug">
                             {p.subtitle}
                           </p>
                         </div>
                         {isSelected && (
-                          <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#EA580C] text-white flex items-center justify-center">
+                          <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#E54837] text-white flex items-center justify-center">
                             <Check className="w-3 h-3" />
                           </div>
                         )}
@@ -298,8 +298,8 @@ export default function BeginnerManifestWizard({
                 <div
                   className={`p-4 rounded-2xl border transition-all space-y-2 ${
                     isCustom
-                      ? "border-[#EA580C] bg-orange-500/10 ring-2 ring-[#EA580C]/30"
-                      : "border-stone-200/80 dark:border-[#272732] bg-stone-50 dark:bg-[#16161E]"
+                      ? "border-[#E54837] bg-[#E54837]/10 ring-2 ring-[#E54837]/30"
+                      : "border-[#E2DFD7] dark:border-[#24242A] bg-stone-50 dark:bg-[#16161E]"
                   }`}
                 >
                   <div className="flex items-center gap-2 cursor-pointer" onClick={() => applyCustom()}>
@@ -320,7 +320,7 @@ export default function BeginnerManifestWizard({
                       setVisionDesc(`Living and enjoying: ${wish}`);
                     }}
                     placeholder="e.g., Passing my driving test with ease, landing a dream client, or buying my first car"
-                    className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-white dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#EA580C] text-stone-900 dark:text-white"
+                    className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#1A1A20] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#E54837] text-stone-900 dark:text-white"
                   />
                 </div>
 
@@ -330,7 +330,7 @@ export default function BeginnerManifestWizard({
                       soundFX.playStepChime(1);
                       setStep(2);
                     }}
-                    className="w-full py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-black/20 hover:opacity-95 transition-all flex items-center justify-center gap-2"
                   >
                     <span>Next: View Your Manifestation Blueprint</span>
                     <ArrowRight className="w-4 h-4" />
@@ -346,15 +346,15 @@ export default function BeginnerManifestWizard({
                   <h3 className="text-xl sm:text-2xl font-black font-heading text-stone-900 dark:text-white">
                     Here is your 3-Part Blueprint
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-500 dark:text-[#9090A0] mt-1">
+                  <p className="text-xs sm:text-sm text-stone-500 dark:text-[#A1A1AA] mt-1">
                     We automatically created your affirmation, vision picture, and daily micro-habit. You can edit any of them!
                   </p>
                 </div>
 
                 {/* 1. Affirmation */}
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] space-y-2">
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-[#E2DFD7] dark:border-[#24242A] space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#EA580C] uppercase tracking-wider">
+                    <span className="text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] uppercase tracking-wider">
                       1. Your Daily Affirmation
                     </span>
                     <span className="text-[10px] text-stone-400">(Say this once a day)</span>
@@ -363,12 +363,12 @@ export default function BeginnerManifestWizard({
                     value={affirmationText}
                     onChange={(e) => setAffirmationText(e.target.value)}
                     rows={2}
-                    className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-white dark:bg-[#1A1A22] p-3 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-900 dark:text-white resize-none"
+                    className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#1A1A20] p-3 text-xs sm:text-sm font-bold outline-none focus:border-[#E54837] text-stone-900 dark:text-white resize-none"
                   />
                 </div>
 
                 {/* 2. Vision Picture */}
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] space-y-2">
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-[#E2DFD7] dark:border-[#24242A] space-y-2">
                   <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider block">
                     2. Your Visual Anchor
                   </span>
@@ -381,22 +381,22 @@ export default function BeginnerManifestWizard({
                         value={visionTitle}
                         onChange={(e) => setVisionTitle(e.target.value)}
                         placeholder="Vision Title"
-                        className="w-full text-xs sm:text-sm font-bold bg-transparent outline-none border-b border-stone-200 dark:border-[#272732] pb-1 text-stone-900 dark:text-white"
+                        className="w-full text-xs sm:text-sm font-bold bg-transparent outline-none border-b border-[#E2DFD7] dark:border-[#24242A] pb-1 text-stone-900 dark:text-white"
                       />
                       <input
                         value={visionDesc}
                         onChange={(e) => setVisionDesc(e.target.value)}
                         placeholder="Short description"
-                        className="w-full text-[11px] text-stone-500 dark:text-[#9090A0] bg-transparent outline-none"
+                        className="w-full text-[11px] text-stone-500 dark:text-[#A1A1AA] bg-transparent outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* 3. Daily Action Bridge */}
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] space-y-2">
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-[#E2DFD7] dark:border-[#24242A] space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-rose-500 dark:text-rose-400 uppercase tracking-wider">
                       3. The Action Bridge (1 Micro-Habit)
                     </span>
                     <span className="text-[10px] text-stone-400">(The secret ingredient!)</span>
@@ -405,9 +405,9 @@ export default function BeginnerManifestWizard({
                     value={visionHabit}
                     onChange={(e) => setVisionHabit(e.target.value)}
                     placeholder="e.g., 2 minute morning stretch"
-                    className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-white dark:bg-[#1A1A22] px-3.5 py-2 text-xs sm:text-sm font-medium outline-none focus:border-[#EA580C] text-stone-900 dark:text-white"
+                    className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#1A1A20] px-3.5 py-2 text-xs sm:text-sm font-medium outline-none focus:border-[#E54837] text-stone-900 dark:text-white"
                   />
-                  <p className="text-[11px] text-stone-400 dark:text-[#9090A0]">
+                  <p className="text-[11px] text-stone-400 dark:text-[#A1A1AA]">
                     This tiny physical action convinces your brain that you are serious and actively moving towards your goal.
                   </p>
                 </div>
@@ -415,14 +415,14 @@ export default function BeginnerManifestWizard({
                 <div className="flex gap-2 pt-2">
                   <button
                     onClick={() => setStep(1)}
-                    className="px-4 py-3 border border-stone-200 dark:border-[#272732] rounded-2xl text-xs font-bold hover:bg-stone-100 dark:hover:bg-[#1A1A22] flex items-center gap-1.5"
+                    className="px-4 py-3 border border-[#E2DFD7] dark:border-[#24242A] rounded-2xl text-xs font-bold hover:bg-stone-100 dark:hover:bg-[#1A1A20] flex items-center gap-1.5"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back</span>
                   </button>
                   <button
                     onClick={handleStartStep3}
-                    className="flex-1 py-3 bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2"
+                    className="flex-1 py-3 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-black/20 hover:opacity-95 transition-all flex items-center justify-center gap-2"
                   >
                     <span>Next: 30-Second Feeling Exercise</span>
                     <ArrowRight className="w-4 h-4" />
@@ -441,7 +441,7 @@ export default function BeginnerManifestWizard({
                   <h3 className="text-xl sm:text-2xl font-black font-heading text-stone-900 dark:text-white mt-1">
                     Feel It For 30 Seconds
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#9090A0] max-w-sm mx-auto mt-1">
+                  <p className="text-xs text-stone-500 dark:text-[#A1A1AA] max-w-sm mx-auto mt-1">
                     Manifestation works through emotion. When you feel the relief of having it, your brain starts treating it as real.
                   </p>
                 </div>
@@ -449,18 +449,18 @@ export default function BeginnerManifestWizard({
                 {/* Breathing & Timer Circle */}
                 <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
                   {/* Outer pulse */}
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-orange-500/20 via-amber-500/20 to-emerald-500/10 animate-ping duration-[3000ms]" />
-                  <div className="absolute inset-2 rounded-full border border-orange-500/30 dark:border-orange-500/20 animate-pulse duration-[2000ms]" />
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-orange-500/20 via-amber-500/20 to-rose-500/10 animate-ping duration-[3000ms]" />
+                  <div className="absolute inset-2 rounded-full border border-[#E54837]/30 dark:border-[#E54837]/25 animate-pulse duration-[2000ms]" />
 
                   {/* Center Circle */}
-                  <div className="w-32 h-32 rounded-full bg-gradient-to-br from-[#EA580C] to-[#CA8A04] flex flex-col items-center justify-center text-white shadow-xl shadow-orange-500/30 relative z-10">
+                  <div className="w-32 h-32 rounded-full bg-gradient-to-br from-[#E54837] to-[#CA8A04] flex flex-col items-center justify-center text-white shadow-xl shadow-orange-500/30 relative z-10">
                     <span className="text-4xl font-black font-heading">{secondsLeft}</span>
                     <span className="text-[10px] uppercase font-bold tracking-wider text-white/80">Seconds</span>
                   </div>
                 </div>
 
                 {/* Guided Prompts */}
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-stone-200/80 dark:border-[#272732] max-w-md mx-auto">
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#16161E] border border-[#E2DFD7] dark:border-[#24242A] max-w-md mx-auto">
                   <p className="text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-200 leading-relaxed transition-all">
                     &ldquo;{getStep3Prompt()}&rdquo;
                   </p>
@@ -480,7 +480,7 @@ export default function BeginnerManifestWizard({
             {/* ━━━ STEP 4: CELEBRATION & 1-CLICK SAVE ━━━ */}
             {step === 4 && (
               <div className="text-center space-y-6 py-3">
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-emerald-500/25">
+                <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-rose-500 to-rose-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-rose-500/25">
                   <Check className="w-8 h-8" />
                 </div>
 
@@ -494,21 +494,21 @@ export default function BeginnerManifestWizard({
                 </div>
 
                 {/* Summary Card */}
-                <div className="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-left max-w-md mx-auto space-y-2.5">
-                  <span className="text-[10px] font-black uppercase text-[#EA580C] dark:text-[#F59E0B] block">
+                <div className="p-4 rounded-2xl bg-[#E54837]/10 border border-[#E54837]/25 text-left max-w-md mx-auto space-y-2.5">
+                  <span className="text-[10px] font-black uppercase text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B] block">
                     What We&apos;re Saving For You:
                   </span>
                   <div className="space-y-1.5 text-xs text-stone-800 dark:text-stone-200 font-medium">
                     <div className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <Check className="w-3.5 h-3.5 text-rose-500" />
                       <span><strong>Daily Affirmation:</strong> &ldquo;{affirmationText.slice(0, 45)}...&rdquo;</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <Check className="w-3.5 h-3.5 text-rose-500" />
                       <span><strong>Vision Board Card:</strong> {visionTitle}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <Check className="w-3.5 h-3.5 text-rose-500" />
                       <span><strong>Micro-Habit:</strong> {visionHabit}</span>
                     </div>
                   </div>
@@ -516,7 +516,7 @@ export default function BeginnerManifestWizard({
 
                 <button
                   onClick={handleFinalSave}
-                  className="w-full py-3.5 bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#10B981] text-white rounded-2xl text-sm font-black shadow-xl shadow-orange-500/30 hover:opacity-95 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-gradient-to-r from-[#E54837] via-[#D99B26] to-[#D97706] text-white rounded-2xl text-sm font-black shadow-xl shadow-orange-500/30 hover:opacity-95 transition-all flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-[#F59E0B]" />
                   <span>Lock It In & Open My Sanctuary</span>

@@ -39,12 +39,12 @@ type Goal = {
 };
 
 const GOAL_CATEGORIES = [
-  { key: "health", label: "🏋️ Health", color: "from-[#EA580C] to-[#C2410C]" },
-  { key: "career", label: "💼 Career", color: "from-[#F59E0B] to-[#D97706]" },
-  { key: "learning", label: "📚 Learning", color: "from-[#10B981] to-[#059669]" },
-  { key: "fitness", label: "🏃 Fitness", color: "from-[#EA580C] to-[#F59E0B]" },
-  { key: "finance", label: "💰 Finance", color: "from-[#CA8A04] to-[#F59E0B]" },
-  { key: "personal", label: "🌟 Personal", color: "from-[#059669] to-[#10B981]" },
+  { key: "health", label: "🏋️ Health", color: "from-[#E54837] to-[#D99B26]" },
+  { key: "career", label: "💼 Career", color: "from-[#D97706] to-[#F59E0B]" },
+  { key: "learning", label: "📚 Learning", color: "from-[#D99B26] to-[#C93A2B]" },
+  { key: "fitness", label: "🏃 Fitness", color: "from-[#E54837] to-[#E54837]" },
+  { key: "finance", label: "💰 Finance", color: "from-[#CA8A04] to-[#D97706]" },
+  { key: "personal", label: "🌟 Personal", color: "from-[#C93A2B] to-[#D99B26]" },
 ];
 
 export default function GoalsPage() {
@@ -110,32 +110,31 @@ export default function GoalsPage() {
     addToast("info", "Goal removed");
   };
 
-  const filtered = filter === "all"
-    ? goals
-    : filter === "active"
-    ? goals.filter((g) => !g.completed)
-    : filter === "done"
-    ? goals.filter((g) => g.completed)
-    : goals.filter((g) => g.category === filter);
+  const filtered =
+    filter === "all"
+      ? goals
+      : filter === "active"
+      ? goals.filter((g) => !g.completed)
+      : filter === "done"
+      ? goals.filter((g) => g.completed)
+      : goals.filter((g) => g.category === filter);
 
   const activeCount = goals.filter((g) => !g.completed).length;
   const doneCount = goals.filter((g) => g.completed).length;
 
   if (!user || loading) {
     return (
-      <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-orange-500/20 border-t-[#EA580C] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
+        <div className="w-9 h-9 border-3 border-[#E54837]/20 border-t-[#E54837] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] dark:bg-[#0B0B0F] text-stone-900 dark:text-white selection:bg-[#EA580C]/20">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64">
       <TopNav />
-      <main className="pt-16 sm:pt-20 lg:pt-22 pb-32 lg:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
-
-        {/* Header */}
-        <div className="bg-gradient-to-r from-[#EA580C] via-[#C2410C] to-[#F59E0B] rounded-2xl sm:rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg shadow-orange-500/25">
+      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-3.5 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
+        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] rounded-2xl sm:rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-lg shadow-black/15">
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 flex items-center justify-between flex-wrap gap-4">
             <div>
@@ -143,10 +142,12 @@ export default function GoalsPage() {
                 <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
                   <Target className="w-5 h-5 text-white" />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Milestone Goals</h1>
+                <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-white">
+                  Milestone Goals
+                </h1>
               </div>
               <p className="text-white/90 text-xs sm:text-sm font-medium font-numeric">
-                {activeCount} active targets · {doneCount} completed objectives
+                {activeCount} active targets · {doneCount} completed
               </p>
             </div>
             <button
@@ -159,48 +160,55 @@ export default function GoalsPage() {
           </div>
         </div>
 
-        {/* Add Goal Form */}
         {showAdd && (
-          <div className="bg-white dark:bg-[#121218] rounded-2xl border border-stone-200/80 dark:border-[#272732] p-5 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white">Define Target Objective</h3>
+          <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-5 shadow-xs space-y-4">
+            <h3 className="text-sm font-bold font-display text-[#141416] dark:text-[#FAFAFA]">Define Goal</h3>
             <input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What do you want to accomplish?"
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm font-bold outline-none focus:border-[#EA580C] text-stone-800 dark:text-stone-200"
+              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-4 py-2.5 text-xs sm:text-sm font-bold outline-none focus:border-[#E54837] text-[#141416] dark:text-[#FAFAFA]"
             />
             <textarea
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              placeholder="Why is this important to your growth?"
-              className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#EA580C] resize-none min-h-[60px] text-stone-800 dark:text-stone-200"
+              placeholder="Why is this meaningful to you?"
+              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-[#E54837] resize-none min-h-[60px] text-[#141416] dark:text-[#FAFAFA]"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-bold text-stone-400 dark:text-[#9090A0] uppercase tracking-wider mb-1 block">Target Deadline</label>
+                <label className="text-[10px] font-bold text-[#71717A] uppercase tracking-wider mb-1 block">
+                  Target Date
+                </label>
                 <input
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3 py-2 text-xs outline-none text-stone-800 dark:text-stone-200"
+                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3 py-2 text-xs outline-none text-[#141416] dark:text-[#FAFAFA]"
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-stone-400 dark:text-[#9090A0] uppercase tracking-wider mb-1 block">Category</label>
+                <label className="text-[10px] font-bold text-[#71717A] uppercase tracking-wider mb-1 block">
+                  Category
+                </label>
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3 py-2 text-xs outline-none font-bold text-stone-800 dark:text-stone-200"
+                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3 py-2 text-xs outline-none font-bold text-[#141416] dark:text-[#FAFAFA]"
                 >
                   {GOAL_CATEGORIES.map((c) => (
-                    <option key={c.key} value={c.key}>{c.label}</option>
+                    <option key={c.key} value={c.key}>
+                      {c.label}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-stone-400 dark:text-[#9090A0] uppercase tracking-wider mb-1.5 block">Sub-Milestones</label>
+              <label className="text-[10px] font-bold text-[#71717A] uppercase tracking-wider mb-1.5 block">
+                Milestones
+              </label>
               {newMilestones.map((m, i) => (
                 <div key={i} className="flex gap-2 mb-2">
                   <input
@@ -211,14 +219,14 @@ export default function GoalsPage() {
                       setNewMilestones(u);
                     }}
                     placeholder={`Milestone ${i + 1}`}
-                    className="flex-1 rounded-xl border border-stone-200 dark:border-[#272732] bg-stone-50 dark:bg-[#1A1A22] px-3 py-2 text-xs outline-none text-stone-800 dark:text-stone-200"
+                    className="flex-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3 py-2 text-xs outline-none text-[#141416] dark:text-[#FAFAFA]"
                   />
                 </div>
               ))}
               <button
                 type="button"
                 onClick={() => setNewMilestones([...newMilestones, ""])}
-                className="text-xs text-[#EA580C] dark:text-[#F59E0B] font-bold hover:underline"
+                className="text-xs text-[#E54837] dark:text-[#FF5C4A] font-bold hover:underline"
               >
                 + Add another milestone
               </button>
@@ -227,13 +235,13 @@ export default function GoalsPage() {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={handleAdd}
-                className="flex-1 py-2.5 bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:opacity-95 text-white rounded-xl text-xs font-bold shadow-xs transition-all active:scale-[0.99]"
+                className="flex-1 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] hover:brightness-105 text-white rounded-xl text-xs font-bold shadow-xs transition-all active:scale-[0.99]"
               >
-                Create Target
+                Create Goal
               </button>
               <button
                 onClick={() => setShowAdd(false)}
-                className="px-4 py-2.5 border border-stone-200 dark:border-[#272732] rounded-xl text-xs font-bold hover:bg-stone-100 dark:hover:bg-[#1A1A22]"
+                className="px-4 py-2.5 border border-[#E2DFD7] dark:border-[#24242A] rounded-xl text-xs font-bold hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20]"
               >
                 Cancel
               </button>
@@ -241,7 +249,6 @@ export default function GoalsPage() {
           </div>
         )}
 
-        {/* Filter Pills */}
         <div className="flex gap-2 overflow-x-auto pb-1">
           {[
             { key: "all", label: `All (${goals.length})` },
@@ -253,8 +260,8 @@ export default function GoalsPage() {
               onClick={() => setFilter(f.key)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 filter === f.key
-                  ? "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-xs"
-                  : "bg-white dark:bg-[#121218] border border-stone-200/80 dark:border-[#272732] text-stone-600 dark:text-[#9090A0]"
+                  ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
+                  : "bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#52525B] dark:text-[#A1A1AA]"
               }`}
             >
               {f.label}
@@ -262,13 +269,12 @@ export default function GoalsPage() {
           ))}
         </div>
 
-        {/* Goals List */}
         {filtered.length === 0 && (
-          <div className="text-center py-14 bg-white dark:bg-[#121218] rounded-3xl border border-stone-200/80 dark:border-[#272732] p-8 shadow-xs">
-            <Target className="w-10 h-10 mx-auto text-stone-300 dark:text-stone-600 mb-3" />
-            <h3 className="text-base font-bold text-stone-800 dark:text-stone-200 mb-1">No goals found</h3>
-            <p className="text-xs text-stone-400 dark:text-[#9090A0] max-w-xs mx-auto">
-              Set your target milestones to keep your long-term ambitions organized.
+          <div className="text-center py-14 bg-white dark:bg-[#111114] rounded-3xl border border-[#E2DFD7] dark:border-[#24242A] p-8 shadow-xs">
+            <Target className="w-10 h-10 mx-auto text-[#71717A] mb-3" />
+            <h3 className="text-base font-bold text-[#141416] dark:text-[#FAFAFA] mb-1">No goals found</h3>
+            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-xs mx-auto">
+              Break your bigger aspirations into simple milestones.
             </p>
           </div>
         )}
@@ -286,39 +292,45 @@ export default function GoalsPage() {
             return (
               <div
                 key={goal.id}
-                className={`bg-white dark:bg-[#121218] rounded-2xl border shadow-xs transition-all p-5 ${
+                className={`bg-white dark:bg-[#111114] rounded-2xl border shadow-xs transition-all p-5 ${
                   goal.completed
-                    ? "border-[#F59E0B]/40 bg-[#F59E0B]/5"
-                    : "border-stone-200/80 dark:border-[#272732]"
+                    ? "border-[#E54837]/40 bg-[#E54837]/[0.04]"
+                    : "border-[#E2DFD7] dark:border-[#24242A]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       {goal.completed ? (
-                        <Award className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
+                        <Award className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24] flex-shrink-0" />
                       ) : (
-                        <TrendingUp className="w-4 h-4 text-[#EA580C] flex-shrink-0" />
+                        <TrendingUp className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A] flex-shrink-0" />
                       )}
-                      <h3 className={`text-sm sm:text-base font-bold ${goal.completed ? "line-through text-stone-400" : "text-stone-900 dark:text-white"}`}>
+                      <h3
+                        className={`text-sm sm:text-base font-bold ${
+                          goal.completed ? "line-through text-[#71717A]" : "text-[#141416] dark:text-[#FAFAFA]"
+                        }`}
+                      >
                         {goal.title}
                       </h3>
                     </div>
-                    {goal.description && <p className="text-xs text-stone-500 dark:text-[#9090A0] mt-0.5">{goal.description}</p>}
+                    {goal.description && <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">{goal.description}</p>}
                     <div className="flex items-center gap-2 mt-2.5">
                       {cat && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-[#1A1A22] text-stone-600 dark:text-stone-300">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA]">
                           {cat.label}
                         </span>
                       )}
                       {daysLeft !== null && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                          daysLeft < 0
-                            ? "bg-orange-500/15 text-[#EA580C] dark:text-[#F07A50]"
-                            : daysLeft <= 7
-                            ? "bg-[#F59E0B]/15 text-[#F59E0B]"
-                            : "bg-stone-100 dark:bg-[#1A1A22] text-stone-500"
-                        }`}>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                            daysLeft < 0
+                              ? "bg-[#EA580C]/15 text-[#EA580C]"
+                              : daysLeft <= 7
+                              ? "bg-[#D97706]/15 text-[#D97706] dark:text-[#FBBF24]"
+                              : "bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA]"
+                          }`}
+                        >
                           <Calendar className="w-3 h-3" />
                           {daysLeft < 0 ? `${Math.abs(daysLeft)}d overdue` : `${daysLeft}d left`}
                         </span>
@@ -328,45 +340,45 @@ export default function GoalsPage() {
 
                   <button
                     onClick={() => deleteGoal(goal.id)}
-                    className="text-stone-400 hover:text-[#EA580C] transition-colors p-1"
+                    className="text-[#71717A] hover:text-[#EA580C] transition-colors p-1"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Progress bar */}
                 {totalM > 0 && (
                   <div className="mb-3">
-                    <div className="flex justify-between text-[10px] font-bold text-stone-400 mb-1">
+                    <div className="flex justify-between text-[10px] font-bold text-[#71717A] mb-1">
                       <span>{doneM}/{totalM} milestones reached</span>
-                      <span className="text-[#EA580C] dark:text-[#F59E0B] font-black">{progress}%</span>
+                      <span className="text-[#E54837] dark:text-[#FF5C4A] font-black">{progress}%</span>
                     </div>
-                    <div className="h-2 bg-stone-100 dark:bg-[#1A1A22] rounded-full overflow-hidden">
+                    <div className="h-2 bg-[#ECEAE4] dark:bg-[#09090B] rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          goal.completed ? "bg-[#F59E0B]" : "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
-                        }`}
+                        className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#E54837] to-[#D99B26]"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
                   </div>
                 )}
 
-                {/* Milestones Checklist */}
                 {goal.milestones?.length > 0 && (
                   <div className="space-y-1.5 pt-1">
                     {goal.milestones.map((m, i) => (
                       <button
                         key={i}
                         onClick={() => toggleMilestone(goal.id, i)}
-                        className="w-full flex items-center gap-2.5 text-left p-2 rounded-xl hover:bg-stone-50 dark:hover:bg-[#1A1A22]/60 transition-colors group"
+                        className="w-full flex items-center gap-2.5 text-left p-2 rounded-xl hover:bg-[#F5F4F0] dark:hover:bg-[#1A1A20] transition-colors group"
                       >
                         {m.done ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#F59E0B] flex-shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A] flex-shrink-0" />
                         ) : (
-                          <Circle className="w-4 h-4 text-stone-300 dark:text-stone-600 group-hover:text-[#EA580C] flex-shrink-0 transition-colors" />
+                          <Circle className="w-4 h-4 text-[#D4D4D8] dark:text-[#383842] group-hover:text-[#E54837] flex-shrink-0 transition-colors" />
                         )}
-                        <span className={`text-xs font-medium ${m.done ? "line-through text-stone-400" : "text-stone-700 dark:text-stone-300"}`}>
+                        <span
+                          className={`text-xs font-medium ${
+                            m.done ? "line-through text-[#71717A]" : "text-[#141416] dark:text-[#FAFAFA]"
+                          }`}
+                        >
                           {m.text}
                         </span>
                       </button>

@@ -15,9 +15,8 @@ import { useToast } from "@/components/Toast";
 import DashboardHeroBento from "@/components/dashboard/DashboardHeroBento";
 import WeekCalendarRibbon from "@/components/dashboard/WeekCalendarRibbon";
 import HabitCard from "@/components/dashboard/HabitCard";
-import HabitBoardCompact from "@/components/dashboard/HabitBoardCompact";
 import WeekMatrixView from "@/components/dashboard/WeekMatrixView";
-import HeatmapMatrixView from "@/components/dashboard/HeatmapMatrixView";
+import MonthCalendarView from "@/components/dashboard/MonthCalendarView";
 import CompanionRail from "@/components/dashboard/CompanionRail";
 import SpotlightCard from "@/components/dashboard/SpotlightCard";
 import {
@@ -25,9 +24,10 @@ import {
   Habit,
   HabitLogMap,
   LogDetail,
-  TimeOfDay,
+  MAX_WEEKLY_SHIELDS,
   addDays,
-  buildCalendarWeeks,
+  countShieldsInWeek,
+  formatDate,
   getToday,
   getWeekDateRange,
 } from "@/components/dashboard/types";
@@ -46,15 +46,11 @@ import { triggerConfetti } from "@/lib/confetti";
 import {
   Plus,
   Sparkles,
-  Sun,
-  Sunset,
-  Moon,
-  Clock,
   CheckCheck,
-  LayoutGrid,
-  LayoutList,
-  Grid3X3,
-  Flame,
+  CalendarCheck2,
+  CalendarRange,
+  CalendarDays,
+  Shield,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -84,23 +80,16 @@ export default function DashboardPage() {
   const [logDetails, setLogDetails] = useState<{ [key: string]: LogDetail }>({});
 
   // UI State
-  const [boardMode, setBoardMode] = useState<BoardMode>("cards");
-  const [activeRoutine, setActiveRoutine] = useState<"all" | TimeOfDay>("all");
+  const [boardMode, setBoardMode] = useState<BoardMode>("today");
+  const [shieldMode, setShieldMode] = useState(false);
   const [selectedDate, setSelectedDate] = useState(getToday());
   const [weekAnchor, setWeekAnchor] = useState(getToday());
 
   const today = useMemo(getToday, []);
-  const [availableShields, setAvailableShields] = useState(2);
+  const [availableShields, setAvailableShields] = useState(MAX_WEEKLY_SHIELDS);
 
   /* ------------------ Date Ranges ------------------ */
   const weekDates = useMemo(() => getWeekDateRange(weekAnchor), [weekAnchor]);
-
-  const chain14Days = useMemo(
-    () => Array.from({ length: 14 }).map((_, i) => addDays(selectedDate, i - 13)),
-    [selectedDate]
-  );
-
-  const calendarWeeks13 = useMemo(() => buildCalendarWeeks(today, 13), [today]);
 
   /* ------------------ Auth & Firestore Sync ------------------ */
   useEffect(() => {
@@ -244,20 +233,19 @@ export default function DashboardPage() {
 
   const toggleStreakFreeze = async (habitId: string, date: string) => {
     if (!user) return;
+    if (date > today) {
+      addToast("info", "Streak shields can only protect today or past missed days.");
+      return;
+    }
+
     const key = `${habitId}_${date}`;
     const prev = logDetails[key] || {};
     const willFreeze = !prev.isFrozen;
 
     if (willFreeze) {
-      const weekSet = new Set(getWeekDateRange(date));
-      let usedInWeek = 0;
-      Object.values(frozenLogs).forEach((dates) => {
-        dates.forEach((d) => {
-          if (weekSet.has(d)) usedInWeek++;
-        });
-      });
+      const usedInWeek = countShieldsInWeek(frozenLogs, date);
 
-      if (usedInWeek >= 2) {
+      if (usedInWeek >= MAX_WEEKLY_SHIELDS) {
         addToast(
           "warning",
           "Weekly shield limit reached! You get 2 streak shields per week (resets Monday)."
@@ -266,7 +254,7 @@ export default function DashboardPage() {
       }
 
       soundFX.playStreakShield();
-      addToast("info", "Streak shield activated! Your streak is protected.");
+      addToast("info", `Streak shield activated for ${date === today ? "today" : formatDate(date)}!`);
     } else {
       soundFX.playClick();
       addToast("info", "Streak shield removed.");
@@ -315,18 +303,9 @@ export default function DashboardPage() {
   );
 
   /* ------------------ Computations ------------------ */
-  const filteredHabits = useMemo(() => {
-    if (activeRoutine === "all") return habits;
-    return habits.filter(
-      (h) => h.timeOfDay === activeRoutine || (!h.timeOfDay && activeRoutine === "anytime")
-    );
-  }, [habits, activeRoutine]);
-
-  const completeCurrentRoutine = async () => {
+  const completePendingDay = async () => {
     if (!user) return;
-    const habitsToComplete = filteredHabits.filter(
-      (h) => !completedLogs[h.id]?.has(selectedDate)
-    );
+    const habitsToComplete = habits.filter((h) => !completedLogs[h.id]?.has(selectedDate));
 
     if (habitsToComplete.length === 0) return;
 
@@ -387,16 +366,6 @@ export default function DashboardPage() {
     }, 0);
   }, [habits, completedLogs]);
 
-  const routineCounts = useMemo(() => {
-    return {
-      all: habits.length,
-      morning: habits.filter((h) => h.timeOfDay === "morning").length,
-      afternoon: habits.filter((h) => h.timeOfDay === "afternoon").length,
-      evening: habits.filter((h) => h.timeOfDay === "evening").length,
-      anytime: habits.filter((h) => !h.timeOfDay || h.timeOfDay === "anytime").length,
-    };
-  }, [habits]);
-
   const handleSelectDateFromRibbon = (dateStr: string) => {
     setSelectedDate(dateStr);
   };
@@ -449,90 +418,33 @@ export default function DashboardPage() {
           onShareTopStreak={(habit) => setActiveShareHabit(habit)}
         />
 
-        {/* ━━━━━ SLEEK 7-DAY INTERACTIVE CALENDAR RIBBON ━━━━━ */}
-        <WeekCalendarRibbon
-          weekDates={weekDates}
-          selectedDate={selectedDate}
-          today={today}
-          habits={habits}
-          completedLogs={completedLogs}
-          onSelectDate={handleSelectDateFromRibbon}
-          onShiftWeek={handleShiftWeek}
-          onJumpToday={handleJumpToday}
-        />
+        {/* ━━━━━ INTERACTIVE CALENDAR RIBBON (TODAY VIEW) ━━━━━ */}
+        {boardMode === "today" && (
+          <WeekCalendarRibbon
+            weekDates={weekDates}
+            selectedDate={selectedDate}
+            today={today}
+            habits={habits}
+            completedLogs={completedLogs}
+            onSelectDate={handleSelectDateFromRibbon}
+            onShiftWeek={handleShiftWeek}
+            onJumpToday={handleJumpToday}
+          />
+        )}
 
         {/* ━━━━━ MAIN WORKSPACE: HABIT BOARD + COMPANION RAIL ━━━━━ */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* CENTER WORKSPACE (8 cols) */}
           <div className="xl:col-span-8 space-y-4">
-            {/* Toolbar */}
-            <SpotlightCard className="p-2 sm:p-2.5" spotlightOpacity={0.04}>
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-                {/* Routine Time Filters */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-0.5 md:pb-0 custom-scrollbar">
+            {/* Production Toolbar: Today | Week | Month */}
+            <SpotlightCard className="p-2.5 sm:p-3" spotlightOpacity={0.04}>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                {/* Clean 3-Mode Segmented Switcher */}
+                <div className="inline-flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#16161C] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242C]">
                   {[
-                    { id: "all", label: "All", count: routineCounts.all, icon: Sparkles },
-                    { id: "morning", label: "Morning", count: routineCounts.morning, icon: Sun },
-                    { id: "afternoon", label: "Noon", count: routineCounts.afternoon, icon: Sunset },
-                    { id: "evening", label: "Night", count: routineCounts.evening, icon: Moon },
-                    ...(routineCounts.anytime > 0
-                      ? [{ id: "anytime", label: "Anytime", count: routineCounts.anytime, icon: Clock }]
-                      : []),
-                  ].map((tab) => {
-                    const Icon = tab.icon;
-                    const active = activeRoutine === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveRoutine(tab.id as "all" | TimeOfDay)}
-                        className={`relative px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                          active
-                            ? "text-white dark:text-[#09090B]"
-                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
-                        }`}
-                      >
-                        {active && (
-                          <motion.div
-                            layoutId="routineTabPill"
-                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] shadow-xs"
-                          />
-                        )}
-                        <Icon className="w-3.5 h-3.5 relative z-10" />
-                        <span className="relative z-10">{tab.label}</span>
-                        {tab.count > 0 && (
-                          <span
-                            className={`relative z-10 text-[10px] font-numeric px-1.5 py-0.5 rounded-full leading-none ${
-                              active
-                                ? "bg-white/18 dark:bg-black/12 text-white dark:text-[#09090B]"
-                                : "bg-[#ECEAE4] dark:bg-[#1E1E26] text-[#71717A]"
-                            }`}
-                          >
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-
-                  {filteredHabits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
-                    <button
-                      onClick={completeCurrentRoutine}
-                      className="ml-1 px-3 py-1.5 rounded-xl text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] bg-[#E54837]/10 dark:bg-[#FF5C4A]/14 border border-[#E54837]/25 hover:bg-[#E54837]/16 flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5" />
-                      <span>Check All</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Board View Switcher */}
-                <div className="flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#16161C] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242C] self-start md:self-auto">
-                  {[
-                    { id: "cards", label: "Cards", icon: LayoutGrid },
-                    { id: "board", label: "14-Day Grid", icon: LayoutList },
-                    { id: "week", label: "Week", icon: Grid3X3 },
-                    { id: "heatmap", label: "90-Day", icon: Flame },
+                    { id: "today", label: "Today", icon: CalendarCheck2 },
+                    { id: "week", label: "Week", icon: CalendarRange },
+                    { id: "month", label: "Month", icon: CalendarDays },
                   ].map((m) => {
                     const Icon = m.icon;
                     const active = boardMode === m.id;
@@ -540,7 +452,7 @@ export default function DashboardPage() {
                       <button
                         key={m.id}
                         onClick={() => setBoardMode(m.id as BoardMode)}
-                        className={`relative px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`relative px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                           active
                             ? "text-[#141416] dark:text-[#FAFAFA]"
                             : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
@@ -563,6 +475,30 @@ export default function DashboardPage() {
                     );
                   })}
                 </div>
+
+                {/* Right Contextual Bar */}
+                <div className="flex items-center gap-2 ml-auto">
+                  <span
+                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7] dark:border-[#24242C] text-[11px] font-bold text-[#B45309] dark:text-[#F5B942] font-numeric"
+                    title="Weekly Streak Shields remaining (resets Monday)"
+                  >
+                    <Shield className="w-3.5 h-3.5 fill-current opacity-85" />
+                    <span>
+                      {availableShields}/{MAX_WEEKLY_SHIELDS} shields
+                    </span>
+                  </span>
+
+                  {boardMode === "today" &&
+                    habits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
+                      <button
+                        onClick={completePendingDay}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] bg-[#E54837]/10 dark:bg-[#FF5C4A]/14 border border-[#E54837]/25 hover:bg-[#E54837]/16 flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>Check All</span>
+                      </button>
+                    )}
+                </div>
               </div>
             </SpotlightCard>
 
@@ -576,8 +512,7 @@ export default function DashboardPage() {
                   Build your daily habit sanctuary
                 </h3>
                 <p className="text-[#52525B] dark:text-[#A1A1AA] text-sm max-w-sm mx-auto mb-6">
-                  Start with 2 or 3 tiny daily wins. Every checked habit lights up your 14-day chain
-                  and 90-day streak grid.
+                  Start with 2 or 3 tiny daily wins. Track cleanly across Today, Week, and Month views.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
@@ -594,49 +529,28 @@ export default function DashboardPage() {
                   </button>
                 </div>
               </SpotlightCard>
-            ) : filteredHabits.length === 0 ? (
-              <SpotlightCard className="p-8 text-center" spotlightOpacity={0.05}>
-                <p className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-2">
-                  No habits in this time block yet.
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                  <button
-                    onClick={() => setActiveRoutine("all")}
-                    className="text-xs font-bold text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] cursor-pointer"
-                  >
-                    Show All Habits
-                  </button>
-                  <span className="text-[#D4D4D8] dark:text-[#3F3F46]">•</span>
-                  <button
-                    onClick={() => setShowAddHabit(true)}
-                    className="text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline cursor-pointer"
-                  >
-                    + Add a habit
-                  </button>
-                </div>
-              </SpotlightCard>
             ) : (
               <AnimatePresence mode="wait">
-                {boardMode === "cards" && (
+                {boardMode === "today" && (
                   <motion.div
-                    key="cards"
+                    key="today"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22 }}
                     className="space-y-3"
                   >
-                    {filteredHabits.map((h) => (
+                    {habits.map((h) => (
                       <HabitCard
                         key={h.id}
                         habit={h}
                         selectedDate={selectedDate}
                         today={today}
-                        chain14Days={chain14Days}
                         completedLogs={completedLogs}
                         frozenLogs={frozenLogs}
                         logDetails={logDetails}
                         streak={getStreak(h.id, selectedDate)}
+                        availableShields={availableShields}
                         onToggleHabit={toggleHabit}
                         onAdjustCounter={adjustCounter}
                         onToggleStreakFreeze={toggleStreakFreeze}
@@ -645,33 +559,6 @@ export default function DashboardPage() {
                         onEditHabit={setEditingHabit}
                       />
                     ))}
-                  </motion.div>
-                )}
-
-                {boardMode === "board" && (
-                  <motion.div
-                    key="board"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22 }}
-                  >
-                    <HabitBoardCompact
-                      habits={filteredHabits}
-                      selectedDate={selectedDate}
-                      chain14Days={chain14Days}
-                      completedLogs={completedLogs}
-                      frozenLogs={frozenLogs}
-                      logDetails={logDetails}
-                      getStreak={getStreak}
-                      onSelectDate={handleSelectDateFromRibbon}
-                      onToggleHabit={toggleHabit}
-                      onAdjustCounter={adjustCounter}
-                      onToggleStreakFreeze={toggleStreakFreeze}
-                      onOpenNote={setActiveNoteHabit}
-                      onOpenShare={setActiveShareHabit}
-                      onEditHabit={setEditingHabit}
-                    />
                   </motion.div>
                 )}
 
@@ -684,34 +571,43 @@ export default function DashboardPage() {
                     transition={{ duration: 0.22 }}
                   >
                     <WeekMatrixView
-                      habits={filteredHabits}
+                      habits={habits}
                       weekDates={weekDates}
                       today={today}
                       selectedDate={selectedDate}
                       completedLogs={completedLogs}
                       frozenLogs={frozenLogs}
+                      getStreak={getStreak}
+                      shieldMode={shieldMode}
+                      onToggleShieldMode={setShieldMode}
                       onToggleHabit={toggleHabit}
+                      onToggleStreakFreeze={toggleStreakFreeze}
                       onSelectDate={handleSelectDateFromRibbon}
+                      onShiftWeek={handleShiftWeek}
+                      onJumpToday={handleJumpToday}
                     />
                   </motion.div>
                 )}
 
-                {boardMode === "heatmap" && (
+                {boardMode === "month" && (
                   <motion.div
-                    key="heatmap"
+                    key="month"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22 }}
                   >
-                    <HeatmapMatrixView
-                      habits={filteredHabits}
-                      calendarWeeks13={calendarWeeks13}
+                    <MonthCalendarView
+                      habits={habits}
                       today={today}
                       completedLogs={completedLogs}
                       frozenLogs={frozenLogs}
+                      availableShields={availableShields}
                       getStreak={getStreak}
+                      shieldMode={shieldMode}
+                      onToggleShieldMode={setShieldMode}
                       onToggleHabit={toggleHabit}
+                      onToggleStreakFreeze={toggleStreakFreeze}
                     />
                   </motion.div>
                 )}
@@ -723,11 +619,13 @@ export default function DashboardPage() {
           <CompanionRail
             habits={habits}
             completedLogs={completedLogs}
+            frozenLogs={frozenLogs}
+            weekDates={weekDates}
             selectedDate={selectedDate}
+            today={today}
             availableShields={availableShields}
             weekPercent={weekPercent}
-            activeRoutine={activeRoutine}
-            onSelectRoutine={setActiveRoutine}
+            onToggleStreakFreeze={toggleStreakFreeze}
             onOpenWeeklyReview={() => setShowWeeklyReview(true)}
           />
         </div>

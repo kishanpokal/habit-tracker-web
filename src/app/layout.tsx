@@ -1,50 +1,71 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono, Newsreader, Courier_Prime, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import ThemeProvider from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/Toast";
 
-const plusJakarta = Plus_Jakarta_Sans({
+// Self-hosted font files avoid Next.js Turbopack/Google Fonts `/l/font?kit=` build failures.
+const plusJakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
 });
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: "100 900",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-mono",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 800",
 });
 
-const newsreader = Newsreader({
+const newsreader = localFont({
+  src: [
+    {
+      path: "./fonts/newsreader-latin-wght-normal.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+    {
+      path: "./fonts/newsreader-latin-wght-italic.woff2",
+      weight: "200 800",
+      style: "italic",
+    },
+  ],
   variable: "--font-serif",
-  subsets: ["latin"],
   display: "swap",
-  style: ["normal", "italic"],
 });
 
-const courierPrime = Courier_Prime({
+const courierPrime = localFont({
+  src: [
+    {
+      path: "./fonts/courier-prime-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/courier-prime-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-typewriter",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "700"],
 });
 
-const caveat = Caveat({
+const caveat = localFont({
+  src: "./fonts/caveat-latin-wght-normal.woff2",
   variable: "--font-handwriting",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
 export const viewport: Viewport = {

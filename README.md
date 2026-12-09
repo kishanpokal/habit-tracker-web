@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🎯 Ritualis — Elevate Every Day
+# Ritualis: Daily Habit Studio
 
-### An Elevated, Sacred Habit & Daily Practice Progressive Web App
+### Personal Habit Ledger, Pomodoro Focus Studio & Journal PWA
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.1-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
@@ -11,7 +11,7 @@
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
 [![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa)](https://web.dev/progressive-web-apps/)
 
-**Ritualis** is a professional-grade, full-stack habit and sacred routine tracking application designed to help users build unbreakable consistency, track daily rituals, and achieve personal self-mastery. Built with modern web technologies and a stunning Royal Amethyst & Gilded Gold glassmorphism UI.
+**Ritualis** is a full-stack habit and daily practice progressive web app built on a **Risograph Duotone Studio Log** design system (`Bricolage Grotesque`, `Hanken Grotesk`, `Source Serif 4`, and `JetBrains Mono`) with Daylight Paper and Dark Inkwell themes.
 
 [Live Demo](#) · [Report Bug](https://github.com/kishanpokal/habit-tracker-web/issues) · [Request Feature](https://github.com/kishanpokal/habit-tracker-web/issues)
 
@@ -23,28 +23,28 @@
 
 | Landing Page | Dashboard | Analytics |
 |:---:|:---:|:---:|
-| Animated hero with floating orbs | Real-time habit grid with streaks | 10+ chart visualizations |
+| Live Habit Workbench | Today, Week Grid & Month ledger | 13 telemetry visualizations |
 
-| Focus Timer | Badges (50) | Daily Journal |
+| Focus Timer | Badges (75) | Daily Journal |
 |:---:|:---:|:---:|
-| Pomodoro with SVG ring | 6 achievement categories | Mood tracking + gratitude |
+| Pomodoro with SVG dial | 6 achievement categories across 5 tiers | 6-mood logging + paper spreads |
 
 ---
 
-## ✨ Features at a Glance
+## Features at a Glance
 
 | Category | Features |
 |---|---|
-| **Habit Tracking** | Create, edit, delete, archive habits · Color coding · Category tags · Target days · Streak tracking |
-| **Advanced Analytics** | 10+ Recharts visualizations · Completion heatmap · Radar charts · Trend analysis · AI-style insights · CSV & PDF export |
-| **Gamification** | 50 achievement badges across 6 categories · Progress tracking · Stats dashboard |
-| **Focus Timer** | Pomodoro technique · SVG ring animation · Auto-switching modes · Customizable durations · Session tracking |
-| **Daily Journal** | 5-mood tracker · Daily reflection & gratitude · Journal streak · Recent entries sidebar |
-| **Goals System** | Milestone-based goals · Progress bars · 6 categories · Deadline tracking · Auto-completion |
-| **Habit Templates** | 28 pre-built habits · 5 categories · One-click add · Search filter |
-| **User Management** | Firebase Auth (Email + Google) · Email verification · Profile page · Display name · Password change |
-| **UI/UX** | Dark/Light theme toggle · Toast notifications · Daily motivational quotes · Responsive design · Glassmorphism |
-| **PWA** | Installable on mobile · Manifest configured · Offline-ready architecture |
+| **Habit Tracking** | Boolean, numeric, and abstinence engines · Two weekly Streak Shields · Color coding · Target days |
+| **Telemetry Analytics** | 13 Recharts visualizations · 16-week intensity heatmap · Radar & trend analysis · CSV & PDF export |
+| **Gamification** | 75 progression badges across 6 categories and 5 rarity tiers · Real-time milestone tracking |
+| **Focus Timer** | Pomodoro technique · SVG registration dial · Synthesized ambient noise · Habit linking |
+| **Daily Journal** | 6-mood tracker · Ruled, dot-grid, square-grid & blank paper spreads · Zen folio mode |
+| **Goals System** | Milestone-based goals · Sub-target checklists · Deadlines · Auto-completion |
+| **Habit Templates** | 20 curated starter templates across 4 groups · One-click add · Search filter |
+| **User Management** | Firebase Auth (Email + Google) · Email verification · Profile page · JSON backup export |
+| **UI/UX** | Daylight Paper / Dark Inkwell theme toggle · Command Palette (`Cmd/Ctrl + K`) · Toast notifications |
+| **PWA** | Installable on mobile · Web manifest configured · Cloud Firestore sync |
 
 ---
 
@@ -304,7 +304,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 | **Styling** | Tailwind CSS v4 | Utility-first CSS with dark mode support |
 | **Auth** | Firebase Authentication | Email/password + Google OAuth + email verification |
 | **Database** | Cloud Firestore | Real-time NoSQL database with offline support |
-| **Charts** | Recharts | 10+ chart types (Area, Bar, Pie, Radar, Line) |
+| **Charts** | Recharts | 13 chart cards (Area, Bar, Heatmap, Radar, Line) |
 | **PDF Export** | jsPDF | Client-side PDF report generation |
 | **Theming** | next-themes | System/manual dark and light mode |
 | **Icons** | Lucide React | 1000+ beautiful SVG icons |
@@ -330,14 +330,14 @@ A comprehensive **3-tab analytics interface**:
 - **Patterns**: Weekly rhythm bars, monthly comparison, habit heatmap
 - **Export**: CSV download and PDF report generation
 
-### 3. Gamification (50 Badges)
-Badges across 6 categories with **real-time Firestore calculations**:
-- 🔥 **Streaks** (10): From 3-day to 365-day streaks
-- ✅ **Completions** (10): From 1 to 2,000 check-ins
-- 📦 **Collection** (8): Tracking multiple habits simultaneously
-- ⭐ **Perfection** (8): Consecutive perfect days
-- ⏰ **Activity** (8): Days active, weekend warrior, early bird
-- ✨ **Special** (6): Category diversity, explorer, early adopter
+### 3. Gamification (75 Badges)
+Badges across 6 categories and 5 rarity tiers with **real-time Firestore calculations**:
+- Streaks (from 3-day to 365-day records)
+- Completions (check-in volume milestones)
+- Collection (active habit depth)
+- Perfection (perfect days & weekly consistency)
+- Activity (weekend steadiness, time-of-day anchors)
+- Special (category diversity, exploration, early wins)
 
 ### 4. Focus Timer (Pomodoro)
 A **SVG ring-animated** timer implementing the Pomodoro Technique:

@@ -1,131 +1,127 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
+import RitualisLogo from "@/components/RitualisLogo";
+import LiveHabitLab from "@/components/landing/LiveHabitLab";
+import {
+  HERO_CONTENT,
+  SUITE_TABS,
+  DAILY_LOOP_STEPS,
+  CODEX_FEATURE_SPLIT,
+  HONEST_FAQ,
+  CTA_FOOTER_CONTENT,
+} from "@/content/site";
 import {
   ArrowRight,
   Check,
-  Flame,
-  ShieldCheck,
-  Sun,
-  Moon,
-  Sunset,
-  BookOpen,
+  Shield,
   Timer,
-  Volume2,
-  VolumeX,
-  CalendarDays,
+  BookOpen,
+  BarChart3,
+  LayoutDashboard,
+  Moon,
+  Sun,
+  ChevronDown,
+  Flame,
 } from "lucide-react";
-import RitualisLogo from "@/components/RitualisLogo";
-import LiveHabitLab from "@/components/landing/LiveHabitLab";
-import { soundFX } from "@/lib/soundEffects";
-import { useAuth } from "@/context/AuthContext";
 
-// Deterministic 18-week sample heatmap for the product preview card
-const SAMPLE_HEATMAP = Array.from({ length: 18 }, (_, week) =>
-  Array.from({ length: 7 }, (_, day) => {
-    const idx = week * 7 + day;
-    if (idx === 45 || idx === 88) return 4; // Streak Shield used
-    if ((idx * 7 + 3) % 11 === 0) return 0; // Missed
-    if ((idx * 3 + 1) % 5 === 0) return 2; // Partial
-    return 3; // Full green day
-  })
-);
+const SUITE_ICONS = {
+  today: LayoutDashboard,
+  focus: Timer,
+  journal: BookOpen,
+  analytics: BarChart3,
+} as const;
 
 export default function LandingPage() {
   const { user } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [isMuted, setIsMuted] = useState(soundFX.getMuted());
+  const [activeSuiteId, setActiveSuiteId] =
+    useState<(typeof SUITE_TABS)[number]["id"]>("today");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 16);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const toggleSound = () => {
-    const next = soundFX.toggleMute();
-    setIsMuted(next);
-    if (!next) soundFX.playClick();
+  const handleToggleTheme = () => {
+    const currentlyDark =
+      resolvedTheme === "dark" ||
+      (typeof document !== "undefined" &&
+        document.documentElement.classList.contains("dark"));
+    setTheme(currentlyDark ? "light" : "dark");
   };
 
+  const activeSuite =
+    SUITE_TABS.find((t) => t.id === activeSuiteId) || SUITE_TABS[0];
+  const SuiteIcon = SUITE_ICONS[activeSuite.id];
+
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] overflow-x-hidden transition-colors">
-      {/* ━━━━━ TOP NAVIGATION BAR ━━━━━ */}
-      <header
-        className={`sticky top-0 z-40 transition-all duration-200 ${
-          scrolled
-            ? "bg-[#F5F4F0]/92 dark:bg-[#09090B]/92 backdrop-blur-xl border-b border-[#E2DFD7] dark:border-[#24242A]"
-            : "bg-transparent border-b border-transparent"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center">
-            <RitualisLogo size="sm" animated={false} />
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA]">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-40 bg-[#EEF3F8]/95 dark:bg-[#0E121E]/95 border-b border-[#111524]/14 dark:border-[#F3F6FA]/14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex-shrink-0">
+            <RitualisLogo size="sm" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-xs font-bold text-[#52525B] dark:text-[#A1A1AA]">
-            <a href="#preview" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
-              Live Board
+          <nav
+            aria-label="Landing sections"
+            className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#4A5568] dark:text-[#98A4BE]"
+          >
+            <a
+              href="#suite-preview"
+              className="hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
+            >
+              Workspace
             </a>
-            <a href="#daily-loop" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
-              How It Works
+            <a
+              href="#daily-loop"
+              className="hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
+            >
+              Method
             </a>
-            <a href="#features" className="hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors">
-              Features
+            <a
+              href="#faq"
+              className="hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
+            >
+              FAQ
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            {mounted && (
-              <button
-                onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-                aria-label="Toggle theme"
-                className="p-2 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
-              >
-                {resolvedTheme === "dark" ? (
-                  <Sun className="w-4 h-4 text-[#FBBF24]" />
-                ) : (
-                  <Moon className="w-4 h-4 text-[#141416]" />
-                )}
-              </button>
-            )}
-
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <button
-              onClick={toggleSound}
-              aria-label="Toggle sound"
-              className="p-2 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#E54837] dark:hover:text-[#FF5C4A] transition-colors"
-              title={isMuted ? "Unmute sound effects" : "Mute sound effects"}
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label="Toggle color theme"
+              className="w-11 h-11 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/25 bg-white dark:bg-[#161B2A] flex items-center justify-center text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors"
             >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />}
+              <Sun className="w-4 h-4 text-[#F5B942] hidden dark:block" />
+              <Moon className="w-4 h-4 text-[#1E449E] dark:hidden" />
             </button>
 
             {user ? (
               <Link
                 href="/dashboard"
-                className="px-4 py-2 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-sm hover:opacity-90 transition-all flex items-center gap-1.5"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[44px]"
               >
                 <span>Open Today</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="px-3 py-2 rounded-xl text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
+                  className="inline-flex items-center px-3 py-2 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/25 bg-white dark:bg-[#161B2A] text-xs sm:text-sm font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors min-h-[44px]"
                 >
-                  Sign In
+                  Sign in
                 </Link>
                 <Link
-                  href="/register"
-                  className="px-4 py-2 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-sm hover:opacity-90 transition-all"
+                  href="/register?from=demo"
+                  className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[44px]"
                 >
-                  Start Free
+                  <span className="sm:hidden">Start</span>
+                  <span className="hidden sm:inline">{HERO_CONTENT.primaryCtaGuest}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </>
             )}
@@ -133,242 +129,441 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* ━━━━━ ASYMMETRIC SPLIT HERO WITH LIVE APP BOARD ━━━━━ */}
-      <section id="preview" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-16 sm:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left: Clear Editorial Pitch */}
-          <div className="lg:col-span-5 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 border border-[#E54837]/20 text-[11px] font-bold text-[#E54837] dark:text-[#FF5C4A]">
-              <Flame className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#FB923C] fill-current" />
-              <span>Designed to bring you back every day</span>
+      <main>
+        {/* Asymmetric Hero Section */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 lg:pt-12 lg:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-6 space-y-4 sm:space-y-6 pt-0 sm:pt-1">
+              <h1 className="display-hero text-[#111524] dark:text-[#F3F6FA]">
+                {HERO_CONTENT.headlineLine1}{" "}
+                <span className="text-[#C53024] dark:text-[#F26457]">
+                  {HERO_CONTENT.headlineAccent}
+                </span>
+              </h1>
+
+              <p className="text-sm sm:text-lg text-[#4A5568] dark:text-[#98A4BE] leading-snug sm:leading-relaxed max-w-xl">
+                {HERO_CONTENT.lead}
+              </p>
+
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
+                {user ? (
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[48px]"
+                  >
+                    <span>{HERO_CONTENT.primaryCtaAuthed}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <Link
+                    href="/register?from=demo"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-3 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[48px]"
+                  >
+                    <span className="sm:hidden">Start free</span>
+                    <span className="hidden sm:inline">Start free ledger</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
+
+                <a
+                  href="#suite-preview"
+                  className="hidden lg:inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#111524]/25 dark:border-[#F3F6FA]/25 bg-white dark:bg-[#161B2A] text-sm font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors min-h-[48px]"
+                >
+                  <span>{HERO_CONTENT.secondaryCta}</span>
+                </a>
+                <a
+                  href="#live-workbench"
+                  className="lg:hidden inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-lg border border-[#111524]/25 dark:border-[#F3F6FA]/25 bg-white dark:bg-[#161B2A] text-sm font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors min-h-[48px]"
+                >
+                  <span className="sm:hidden">Try live log</span>
+                  <span className="hidden sm:inline">Try live workbench</span>
+                </a>
+              </div>
+
+              {/* Hairline Specification Ledger (Desktop) */}
+              <div className="hidden lg:grid pt-4 border-t border-[#111524]/15 dark:border-[#F3F6FA]/14 grid-cols-3 gap-3 text-xs font-mono text-[#111524] dark:text-[#F3F6FA]">
+                {HERO_CONTENT.trustStrip.map((spec) => (
+                  <div key={spec} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#1E449E] dark:text-[#6B94FF] flex-shrink-0 mt-0.5" />
+                    <span className="leading-snug">{spec}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold font-display tracking-tight leading-[1.06] text-[#141416] dark:text-[#FAFAFA]">
-              Make checking in the best part of your day.
-            </h1>
+            {/* Right Interactive Live Workbench Column */}
+            <div className="lg:col-span-6 space-y-4">
+              <LiveHabitLab />
 
-            <p className="text-base sm:text-lg text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-              See your 14-day habit chains at a glance, tap to check off routines, protect busy days with Streak Shields, and reflect in a calm paper journal.
-            </p>
+              {/* Hairline Specification Ledger (Mobile/Tablet below interactive sheet) */}
+              <div className="lg:hidden pt-3 border-t border-[#111524]/15 dark:border-[#F3F6FA]/14 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-[#111524] dark:text-[#F3F6FA]">
+                {HERO_CONTENT.trustStrip.map((spec) => (
+                  <div key={spec} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#1E449E] dark:text-[#6B94FF] flex-shrink-0 mt-0.5" />
+                    <span className="leading-snug">{spec}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
-              <Link
-                href={user ? "/dashboard" : "/register"}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white text-sm font-bold shadow-lg shadow-black/15 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+        {/* Interactive Workspace Suite Preview */}
+        <section
+          id="suite-preview"
+          className="border-t border-[#111524]/14 dark:border-[#F3F6FA]/14 bg-white dark:bg-[#161B2A] py-14 sm:py-16"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="max-w-xl space-y-2">
+                <h2 className="display-section text-[#111524] dark:text-[#F3F6FA]">
+                  One workspace built around your daily log.
+                </h2>
+                <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#98A4BE]">
+                  Check off habits rapidly on desktop or phone, inspect telemetry when you need clarity, and store reflection pages cleanly in one synced notebook.
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Workspace suite modules"
+                className="flex flex-wrap lg:flex-nowrap gap-2 flex-shrink-0"
               >
-                <span>{user ? "Go to Today's Board" : "Create Free Habit Board"}</span>
+                {SUITE_TABS.map((tab) => {
+                  const Icon = SUITE_ICONS[tab.id];
+                  const active = tab.id === activeSuiteId;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveSuiteId(tab.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold whitespace-nowrap transition-colors min-h-[44px] ${
+                        active
+                          ? "bg-[#1E449E] border-[#1E449E] text-white dark:bg-[#6B94FF] dark:border-[#6B94FF] dark:text-[#0E121E]"
+                          : "bg-[#EEF3F8] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF]"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <h3 className="text-2xl sm:text-3xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                  {activeSuite.title}
+                </h3>
+
+                <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#98A4BE] leading-relaxed">
+                  {activeSuite.summary}
+                </p>
+
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF] border border-[#1E449E]/25">
+                  <SuiteIcon className="w-3.5 h-3.5" />
+                  <span>{activeSuite.telemetryLabel}</span>
+                </div>
+
+                <ul className="space-y-2.5 pt-2">
+                  {activeSuite.highlights.map((bullet) => (
+                    <li
+                      key={bullet}
+                      className="flex items-start gap-2.5 text-sm text-[#111524] dark:text-[#F3F6FA]"
+                    >
+                      <Check className="w-4 h-4 text-[#C53024] dark:text-[#F26457] flex-shrink-0 mt-0.5" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-2">
+                  <Link
+                    href={user ? activeSuite.route : "/register?from=demo"}
+                    className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[#1E449E] dark:text-[#6B94FF] hover:text-[#C53024] dark:hover:text-[#F26457] transition-colors"
+                  >
+                    <span>
+                      {user ? `Open ${activeSuite.label}` : `Explore ${activeSuite.label}`}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Flattened Specimen Panel (1px divider sheet inside main section) */}
+              <div className="lg:col-span-6 lg:border-l border-t lg:border-t-0 border-[#111524]/15 dark:border-[#F3F6FA]/14 pt-6 lg:pt-0 lg:pl-8 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#111524]/12 dark:border-[#F3F6FA]/12 pb-3">
+                  <span className="font-mono text-xs font-bold text-[#4A5568] dark:text-[#98A4BE]">
+                    {activeSuite.route}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#C53024] dark:text-[#F26457]">
+                    SPECIMEN
+                  </span>
+                </div>
+
+                {activeSuite.id === "today" && (
+                  <div className="divide-y divide-[#111524]/12 dark:divide-[#F3F6FA]/12">
+                    {[
+                      { label: "Morning · Stretch & Mobility", state: "Stamped", tone: "done" },
+                      { label: "Anytime · Hydrate 6 / 8 glasses", state: "+1 Step", tone: "active" },
+                      { label: "Evening · Reading Journal", state: "Shield Ready", tone: "shield" },
+                    ].map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex items-center justify-between gap-3 py-3"
+                      >
+                        <span className="text-sm font-semibold">{row.label}</span>
+                        <span
+                          className={`font-mono text-xs font-bold px-2.5 py-1 rounded whitespace-nowrap flex-shrink-0 ${
+                            row.tone === "done"
+                              ? "bg-[#C53024] text-white dark:bg-[#F26457] dark:text-[#0E121E]"
+                              : row.tone === "active"
+                              ? "bg-[#1E449E] text-white dark:bg-[#6B94FF] dark:text-[#0E121E]"
+                              : "bg-[#FEF3C7] text-[#B45309] dark:bg-[#F5B942]/20 dark:text-[#F5B942]"
+                          }`}
+                        >
+                          {row.state}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeSuite.id === "focus" && (
+                  <div className="space-y-4 py-2 text-center">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#1E449E] dark:text-[#6B94FF]">
+                      <Timer className="w-4 h-4" />
+                      <span>LINKED TO: Deep Coding Practice</span>
+                    </div>
+                    <div className="text-5xl font-display font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                      25:00
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                      <div className="p-2 rounded bg-[#C53024] text-white font-bold">Focus 25m</div>
+                      <div className="p-2 rounded bg-white dark:bg-[#161B2A]">Short 5m</div>
+                      <div className="p-2 rounded bg-white dark:bg-[#161B2A]">Long 15m</div>
+                    </div>
+                  </div>
+                )}
+
+                {activeSuite.id === "journal" && (
+                  <div className="space-y-3 notebook-paper-ruled rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/15 p-4 bg-white dark:bg-[#161B2A]">
+                    <div className="flex items-center justify-between font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                      <span>Codex Sheet · Ruled Paper</span>
+                      <span>Source Serif 4</span>
+                    </div>
+                    <p className="font-serif italic text-base text-[#111524] dark:text-[#F3F6FA] leading-relaxed">
+                      Stopped multitasking between tabs after lunch. Twenty minutes on paper kept the afternoon routine steady.
+                    </p>
+                  </div>
+                )}
+
+                {activeSuite.id === "analytics" && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {[85, 100, 72, 94, 88, 64, 96].map((val, i) => (
+                        <div key={i} className="space-y-1 text-center">
+                          <div className="h-20 rounded bg-white dark:bg-[#161B2A] flex items-end p-1 border border-[#111524]/10 dark:border-[#F3F6FA]/10">
+                            <div
+                              className="w-full rounded-sm bg-[#1E449E] dark:bg-[#6B94FF]"
+                              style={{ height: `${val}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE]">
+                            D{i + 1}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex justify-between font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                      <span>7-day sample pattern</span>
+                      <span className="text-[#C53024] dark:text-[#F26457] font-bold">CSV / PDF Export</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Anti-Guilt Daily Loop */}
+        <section
+          id="daily-loop"
+          className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-8"
+        >
+          <div className="max-w-xl space-y-2">
+            <h2 className="display-section text-[#111524] dark:text-[#F3F6FA]">
+              Built to keep consistency alive past week two.
+            </h2>
+            <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#98A4BE]">
+              Real routines bend around travel, deadlines, and sleep. Every screen in Ritualis follows a four-step loop with zero guilt resets.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#111524]/16 dark:border-[#F3F6FA]/14 rounded-xl bg-white dark:bg-[#161B2A] divide-y sm:divide-y-0 sm:divide-x divide-[#111524]/12 dark:divide-[#F3F6FA]/12 sm:[&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 overflow-hidden">
+            {DAILY_LOOP_STEPS.map((item) => (
+              <div key={item.step} className="p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm font-extrabold text-[#C53024] dark:text-[#F26457]">
+                      {item.step}
+                    </span>
+                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#EEF3F8] dark:bg-[#0E121E] text-[#1E449E] dark:text-[#6B94FF]">
+                      {item.metric}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[#4A5568] dark:text-[#98A4BE] leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Complementary Split & Honest FAQ */}
+        <section
+          id="faq"
+          className="border-t border-[#111524]/14 dark:border-[#F3F6FA]/14 bg-white dark:bg-[#161B2A] py-14 sm:py-16"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <h2 className="display-section text-[#111524] dark:text-[#F3F6FA]">
+                {CODEX_FEATURE_SPLIT.title}
+              </h2>
+              <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#98A4BE] leading-relaxed">
+                {CODEX_FEATURE_SPLIT.lead}
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <div className="p-4 rounded-xl bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#1E449E] dark:text-[#6B94FF]">
+                    <Flame className="w-4 h-4" />
+                    <span>{CODEX_FEATURE_SPLIT.leftTitle}</span>
+                  </div>
+                  <p className="text-sm text-[#4A5568] dark:text-[#98A4BE]">
+                    {CODEX_FEATURE_SPLIT.leftSummary}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#C53024] dark:text-[#F26457]">
+                    <Shield className="w-4 h-4" />
+                    <span>{CODEX_FEATURE_SPLIT.rightTitle}</span>
+                  </div>
+                  <p className="text-sm text-[#4A5568] dark:text-[#98A4BE]">
+                    {CODEX_FEATURE_SPLIT.rightSummary}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-3">
+              {HONEST_FAQ.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={faq.question}
+                    className="rounded-xl border border-[#111524]/16 dark:border-[#F3F6FA]/16 bg-[#F7FAFD] dark:bg-[#0E121E] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#111524] dark:text-[#F3F6FA] min-h-[52px]"
+                    >
+                      <span>{faq.question}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-[#C53024]" : "text-[#4A5568]"
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16 }}
+                          className="px-5 pb-4 text-sm text-[#4A5568] dark:text-[#98A4BE] leading-relaxed border-t border-[#111524]/10 dark:border-[#F3F6FA]/10 pt-3"
+                        >
+                          {faq.answer}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Grounded End-Plate CTA */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div className="rounded-xl border border-[#111524]/25 dark:border-[#F3F6FA]/25 bg-white dark:bg-[#161B2A] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="display-section text-[#111524] dark:text-[#F3F6FA]">
+                {CTA_FOOTER_CONTENT.headline}
+              </h2>
+              <p className="text-sm sm:text-base text-[#4A5568] dark:text-[#98A4BE]">
+                {CTA_FOOTER_CONTENT.subcopy}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+              <Link
+                href={user ? "/dashboard" : "/register?from=demo"}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[48px]"
+              >
+                <span>
+                  {user
+                    ? CTA_FOOTER_CONTENT.ctaPrimaryAuthed
+                    : "Launch your ledger"}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               {!user && (
                 <Link
                   href="/login"
-                  className="px-6 py-3.5 rounded-2xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] text-[#141416] dark:text-[#FAFAFA] text-sm font-bold hover:border-[#E54837]/40 transition-all text-center"
+                  className="inline-flex items-center justify-center px-5 py-3 rounded-lg border border-[#111524]/25 dark:border-[#F3F6FA]/25 bg-[#F7FAFD] dark:bg-[#0E121E] text-sm font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors min-h-[48px]"
                 >
-                  Sign In
+                  {CTA_FOOTER_CONTENT.ctaSecondary}
                 </Link>
               )}
             </div>
-
-            {/* Grounded Feature Checklist */}
-            <div className="pt-3 grid grid-cols-3 gap-3 border-t border-[#E2DFD7] dark:border-[#24242A]">
-              <div>
-                <p className="text-base font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">14-Day</p>
-                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Chain per habit</p>
-              </div>
-              <div>
-                <p className="text-base font-extrabold font-display text-[#D99B26] dark:text-[#F5B942]">2 / wk</p>
-                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Streak shields</p>
-              </div>
-              <div>
-                <p className="text-base font-extrabold font-display text-[#D97706] dark:text-[#FBBF24]">Free</p>
-                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Synced everywhere</p>
-              </div>
-            </div>
           </div>
+        </section>
+      </main>
 
-          {/* Right: Live Interactive App Board */}
-          <div className="lg:col-span-7">
-            <LiveHabitLab />
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━━━ VISUAL PRODUCT SHOWCASE (HEATMAP + ROUTINE TIMELINE) ━━━━━ */}
-      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 border-t border-[#E2DFD7] dark:border-[#24242A]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Showcase 1: Living Heatmap + Streak Shields */}
-          <div className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A]">
-                  <CalendarDays className="w-4 h-4" />
-                  <span>Visual Consistency Grid</span>
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D99B26]/10 text-[#D99B26] dark:text-[#F5B942]">
-                  Never Miss Twice
-                </span>
-              </div>
-              <h2 className="text-2xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
-                Don&apos;t break your daily chain.
-              </h2>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
-                Every day you show up lights up another vermilion square. Have an unavoidable travel or sick day? Tap a champagne Streak Shield so your streak stays intact.
-              </p>
-            </div>
-
-            {/* Real Visual Heatmap Preview */}
-            <div className="p-4 rounded-2xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A] overflow-x-auto">
-              <div className="flex gap-1.5 min-w-max">
-                {SAMPLE_HEATMAP.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-1.5">
-                    {week.map((val, dIdx) => (
-                      <div
-                        key={dIdx}
-                        className={`w-3.5 h-3.5 rounded-[4px] ${
-                          val === 3
-                            ? "bg-[#E54837] dark:bg-[#FF5C4A]"
-                            : val === 2
-                            ? "bg-[#E54837]/45 dark:bg-[#FF5C4A]/45"
-                            : val === 4
-                            ? "bg-[#D99B26]"
-                            : "bg-[#E2DFD7] dark:bg-[#1A1A20]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between mt-3 text-[10px] font-bold text-[#71717A]">
-                <span>18 weeks of momentum</span>
-                <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-[3px] bg-[#E54837] dark:bg-[#FF5C4A]" /> Done
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-[3px] bg-[#D99B26]" /> Shielded
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Showcase 2: Routine Timeline + Focus + Journal */}
-          <div className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706] dark:text-[#FBBF24]">
-                  <Sun className="w-4 h-4" />
-                  <span>Structured by Time of Day</span>
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA]">
-                  Morning · Noon · Night
-                </span>
-              </div>
-              <h2 className="text-2xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
-                Your whole day, calmly organized.
-              </h2>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
-                Stack habits into Morning, Afternoon, and Evening blocks, run a built-in Pomodoro timer, and capture evening reflections in your personal notebook.
-              </p>
-            </div>
-
-            {/* Visual Timeline Card */}
-            <div className="space-y-2.5">
-              {[
-                { label: "Morning Anchor", progress: "3 / 3 done", pct: 100, icon: <Sun className="w-3.5 h-3.5 text-[#D97706]" />, bar: "bg-[#E54837] dark:bg-[#FF5C4A]" },
-                { label: "Afternoon Focus", progress: "1 / 2 done", pct: 50, icon: <Sunset className="w-3.5 h-3.5 text-[#D99B26]" />, bar: "bg-[#D99B26]" },
-                { label: "Evening Wind-Down", progress: "Ready tonight", pct: 20, icon: <Moon className="w-3.5 h-3.5 text-[#52525B]" />, bar: "bg-[#D97706]" },
-              ].map((block) => (
-                <div
-                  key={block.label}
-                  className="p-3.5 rounded-2xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A]"
-                >
-                  <div className="flex items-center justify-between text-xs font-bold mb-2">
-                    <span className="flex items-center gap-2 text-[#141416] dark:text-[#FAFAFA]">
-                      {block.icon}
-                      {block.label}
-                    </span>
-                    <span className="text-[#52525B] dark:text-[#A1A1AA] font-numeric">{block.progress}</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#E2DFD7] dark:bg-[#1A1A20] overflow-hidden">
-                    <div className={`h-full rounded-full ${block.bar}`} style={{ width: `${block.pct}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ━━━━━ 3-STEP DAILY LOOP ━━━━━ */}
-      <section id="daily-loop" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 border-t border-[#E2DFD7] dark:border-[#24242A]">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-          <div>
-            <span className="text-eyebrow text-[#E54837] dark:text-[#FF5C4A]">The Comeback Loop</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-display mt-1">
-              Built for real life, not perfection.
-            </h2>
-          </div>
-          <Link
-            href={user ? "/dashboard" : "/register"}
-            className="text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline flex items-center gap-1"
-          >
-            <span>Start your board in 30 seconds</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              step: "01",
-              icon: <Check className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />,
-              title: "One-Tap Daily Check-Ins",
-              desc: "Open Today's Board, tap your morning habits or +/- counters, and watch your 14-day chain fill in immediately.",
-            },
-            {
-              step: "02",
-              icon: <Timer className="w-4 h-4 text-[#D99B26] dark:text-[#F5B942]" />,
-              title: "Focus Timer & Goal Milestones",
-              desc: "Pair habits with deep-work Pomodoro sessions and track long-term milestone checklists without leaving the app.",
-            },
-            {
-              step: "03",
-              icon: <BookOpen className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />,
-              title: "Evening Journal & Badges",
-              desc: "Capture quick mood check-ins on lined paper and unlock 75+ milestone badges as your streaks compound.",
-            },
-          ].map((item) => (
-            <div
-              key={item.step}
-              className="rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] p-6 space-y-3"
+      <footer className="border-t border-[#111524]/14 dark:border-[#F3F6FA]/14 bg-white dark:bg-[#161B2A]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#4A5568] dark:text-[#98A4BE]">
+          <RitualisLogo size="sm" />
+          <div className="flex items-center gap-3">
+            <a
+              href="#live-workbench"
+              className="px-2 py-2.5 min-h-[44px] inline-flex items-center hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
             >
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A] flex items-center justify-center">
-                  {item.icon}
-                </div>
-                <span className="text-xs font-black font-numeric text-[#71717A]">{item.step}</span>
-              </div>
-              <h3 className="text-lg font-bold font-display text-[#141416] dark:text-[#FAFAFA]">{item.title}</h3>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ━━━━━ COMPACT FOOTER CTA ━━━━━ */}
-      <footer className="border-t border-[#E2DFD7] dark:border-[#24242A] bg-white/60 dark:bg-[#111114]/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <RitualisLogo size="xs" />
-            <span className="text-xs text-[#71717A]">© {new Date().getFullYear()} Ritualis</span>
-          </div>
-          <div className="flex items-center gap-3">
+              Live Demo
+            </a>
             <Link
-              href={user ? "/dashboard" : "/register"}
-              className="px-5 py-2.5 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold hover:opacity-90 transition-all"
+              href="/login"
+              className="px-2 py-2.5 min-h-[44px] inline-flex items-center hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
             >
-              {user ? "Open Dashboard →" : "Get Started Free →"}
+              Sign In
+            </Link>
+            <Link
+              href="/register"
+              className="px-2 py-2.5 min-h-[44px] inline-flex items-center hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
+            >
+              Register
             </Link>
           </div>
         </div>

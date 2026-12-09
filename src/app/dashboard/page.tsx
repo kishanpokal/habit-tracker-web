@@ -1,123 +1,156 @@
 "use client";
 
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
+import {
+  collection,
+  addDoc,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
+import { useHabits } from "@/hooks/useHabits";
+import { useToast } from "@/components/Toast";
 import TopNav from "@/components/TopNav";
 import AddHabitModal from "@/components/AddHabitModal";
 import EditHabitModal from "@/components/EditHabitModal";
 import HabitTemplateModal from "@/components/HabitTemplateModal";
 import HabitNoteModal from "@/components/HabitNoteModal";
-import StreakShareModal from "@/components/StreakShareModal";
 import WeeklyReviewModal from "@/components/WeeklyReviewModal";
-import { useToast } from "@/components/Toast";
+import StreakShareModal from "@/components/StreakShareModal";
 import DashboardHeroBento from "@/components/dashboard/DashboardHeroBento";
 import WeekCalendarRibbon from "@/components/dashboard/WeekCalendarRibbon";
 import HabitCard from "@/components/dashboard/HabitCard";
 import WeekMatrixView from "@/components/dashboard/WeekMatrixView";
 import MonthCalendarView from "@/components/dashboard/MonthCalendarView";
 import CompanionRail from "@/components/dashboard/CompanionRail";
-import SpotlightCard from "@/components/dashboard/SpotlightCard";
 import {
-  BoardMode,
+  DashboardViewMode,
   Habit,
+  HabitLogDetailMap,
   HabitLogMap,
-  LogDetail,
   MAX_WEEKLY_SHIELDS,
+  ROUTINE_BLOCKS,
   addDays,
   countShieldsInWeek,
   formatDate,
-  getToday,
-  getWeekDateRange,
+  getWeekDates,
 } from "@/components/dashboard/types";
-import {
-  collection,
-  doc,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { soundFX } from "@/lib/soundEffects";
 import { triggerConfetti } from "@/lib/confetti";
-import {
-  Plus,
-  Sparkles,
-  CheckCheck,
-  CalendarCheck2,
-  CalendarRange,
-  CalendarDays,
-  Shield,
-} from "lucide-react";
+import { DEMO_STORAGE_KEY, DemoHabitItem } from "@/components/landing/LiveHabitLab";
+import { Plus, LayoutTemplate, Sparkles, ArrowRight } from "lucide-react";
+
+const getTodayLocal = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
 
 export default function DashboardPage() {
-  const { user, loading } = useAuth();
-  const { addToast } = useToast();
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const { habits, loading: habitsLoading } = useHabits();
+  const { addToast } = useToast();
 
-  // Modals
-  const [showAddHabit, setShowAddHabit] = useState(false);
+  const today = useMemo(() => getTodayLocal(), []);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [weekAnchor, setWeekAnchor] = useState(today);
+  const [viewMode, setViewMode] = useState<DashboardViewMode>("today");
+  const [shieldMode, setShieldMode] = useState(false);
+  const [railOpen, setRailOpen] = useState(true);
+
+  const [completedLogs, setCompletedLogs] = useState<HabitLogMap>({});
+  const [frozenLogs, setFrozenLogs] = useState<HabitLogMap>({});
+  const [logDetails, setLogDetails] = useState<HabitLogDetailMap>({});
+  const [availableShields, setAvailableShields] = useState(MAX_WEEKLY_SHIELDS);
+
+  const [showAddModal, setShowAddModal] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showWeeklyReview, setShowWeeklyReview] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
-  const [activeNoteHabit, setActiveNoteHabit] = useState<{
+  const [noteTarget, setNoteTarget] = useState<{
     id: string;
     name: string;
     note?: string;
   } | null>(null);
-  const [activeShareHabit, setActiveShareHabit] = useState<{
+  const [shareTarget, setShareTarget] = useState<{
     name: string;
     streak: number;
   } | null>(null);
 
-  // Data
-  const [habits, setHabits] = useState<Habit[]>([]);
-  const [completedLogs, setCompletedLogs] = useState<HabitLogMap>({});
-  const [frozenLogs, setFrozenLogs] = useState<HabitLogMap>({});
-  const [logDetails, setLogDetails] = useState<{ [key: string]: LogDetail }>({});
+  const [demoCarryover, setDemoCarryover] = useState<DemoHabitItem[]>([]);
+  const [importingDemo, setImportingDemo] = useState(false);
 
-  // UI State
-  const [boardMode, setBoardMode] = useState<BoardMode>("today");
-  const [shieldMode, setShieldMode] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(getToday());
-  const [weekAnchor, setWeekAnchor] = useState(getToday());
-
-  const today = useMemo(getToday, []);
-  const [availableShields, setAvailableShields] = useState(MAX_WEEKLY_SHIELDS);
-
-  /* ------------------ Date Ranges ------------------ */
-  const weekDates = useMemo(() => getWeekDateRange(weekAnchor), [weekAnchor]);
-
-  /* ------------------ Auth & Firestore Sync ------------------ */
+  // Auth gate
   useEffect(() => {
-    if (loading) return;
-    if (!user) router.replace("/login");
-  }, [user, loading, router]);
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
 
+  // Check if live demo carryover items exist from LiveHabitLab
   useEffect(() => {
-    if (!user) return;
-    return onSnapshot(
-      query(collection(db, "users", user.uid, "habits"), orderBy("createdAt", "asc")),
-      (snap) => {
-        const items = snap.docs
-          .map((d) => ({ id: d.id, ...(d.data() as Omit<Habit, "id">) }))
-          .filter((h) => !h.isArchived);
-        setHabits(items);
+    try {
+      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setDemoCarryover(parsed);
+        }
       }
-    );
-  }, [user]);
+      if (typeof window !== "undefined" && window.location.search.includes("new=1")) {
+        setShowAddModal(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
+  // Keyboard navigation shortcuts (1/2/3 view switching, N new habit, CommandPalette trigger)
+  useEffect(() => {
+    const onNewEvent = () => setShowAddModal(true);
+    window.addEventListener("ritualis:new-habit", onNewEvent);
+
+    const handleKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
+      if (showAddModal || showTemplates || showWeeklyReview || Boolean(editingHabit || noteTarget || shareTarget)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "1") setViewMode("today");
+      else if (e.key === "2") setViewMode("week");
+      else if (e.key === "3") setViewMode("month");
+      else if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        setShowAddModal(true);
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+
+    return () => {
+      window.removeEventListener("ritualis:new-habit", onNewEvent);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [showAddModal, showTemplates, showWeeklyReview, editingHabit, noteTarget, shareTarget]);
+
+  // Firestore real-time logs listener
   useEffect(() => {
     if (!user) return;
-    return onSnapshot(collection(db, "users", user.uid, "habitLogs"), (snap) => {
+    const qLogs = query(collection(db, "users", user.uid, "habitLogs"));
+    const currentWeekSet = new Set(getWeekDates(today));
+
+    const unsubscribe = onSnapshot(qLogs, (snap) => {
       const cMap: HabitLogMap = {};
       const fMap: HabitLogMap = {};
-      const dMap: { [key: string]: LogDetail } = {};
-
-      const currentWeekSet = new Set(getWeekDateRange(getToday()));
+      const dMap: HabitLogDetailMap = {};
       let usedFreezesThisWeek = 0;
 
       snap.docs.forEach((d) => {
@@ -147,14 +180,75 @@ export default function DashboardPage() {
       setCompletedLogs(cMap);
       setFrozenLogs(fMap);
       setLogDetails(dMap);
-      setAvailableShields(Math.max(0, 2 - usedFreezesThisWeek));
+      setAvailableShields(Math.max(0, MAX_WEEKLY_SHIELDS - usedFreezesThisWeek));
     });
-  }, [user]);
 
-  /* ------------------ Actions ------------------ */
+    return () => unsubscribe();
+  }, [user, today]);
+
+  const weekDates = useMemo(() => getWeekDates(weekAnchor), [weekAnchor]);
+
+  const importDemoHabits = async () => {
+    if (!user || demoCarryover.length === 0) return;
+    try {
+      setImportingDemo(true);
+      const colors = ["#C53024", "#1E449E", "#B45309", "#0F766E"];
+      for (let i = 0; i < demoCarryover.length; i++) {
+        const item = demoCarryover[i];
+        const block = item.block.toLowerCase();
+        const docRef = await addDoc(collection(db, "users", user.uid, "habits"), {
+          name: item.name,
+          habitType: item.habitType,
+          targetValue: item.habitType === "numeric" ? item.target || 8 : 1,
+          unit:
+            item.habitType === "numeric"
+              ? item.unit || "units"
+              : item.habitType === "negative"
+              ? "days"
+              : "",
+          costPerDay: 0,
+          timeOfDay:
+            block === "morning" || block === "afternoon" || block === "evening"
+              ? block
+              : "anytime",
+          color: colors[i % colors.length],
+          targetDays: 7,
+          category: "Health",
+          reminderTime: null,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          notes: "Imported from Ritualis Live Demo workbench",
+          isArchived: false,
+          createdAt: serverTimestamp(),
+        });
+
+        if (item.completed || (item.habitType === "numeric" && (item.value || 0) > 0)) {
+          await setDoc(
+            doc(db, "users", user.uid, "habitLogs", `${docRef.id}_${today}`),
+            {
+              habitId: docRef.id,
+              date: today,
+              completed: !!item.completed,
+              isFrozen: false,
+              value: item.habitType === "numeric" ? item.value || 0 : item.completed ? 1 : 0,
+              note: "",
+              createdAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        }
+      }
+      localStorage.removeItem(DEMO_STORAGE_KEY);
+      setDemoCarryover([]);
+      addToast("success", "Imported your live demo habits cleanly.");
+    } catch {
+      addToast("error", "Could not import demo habits.");
+    } finally {
+      setImportingDemo(false);
+    }
+  };
+
   const toggleHabit = async (habitId: string, date: string, checked: boolean) => {
     if (!user) return;
-
     if (checked) soundFX.playHabitComplete();
     else soundFX.playHabitUndo();
 
@@ -176,10 +270,9 @@ export default function DashboardPage() {
     );
 
     if (checked) {
-      const willBeAllDone = habits.every((h) => {
-        if (h.id === habitId) return true;
-        return completedLogs[h.id]?.has(date);
-      });
+      const willBeAllDone = habits.every((h) =>
+        h.id === habitId ? true : completedLogs[h.id]?.has(date)
+      );
       if (willBeAllDone && habits.length > 0) {
         soundFX.playVictoryFanfare();
         triggerConfetti();
@@ -192,15 +285,14 @@ export default function DashboardPage() {
     const target = habit.targetValue || 1;
     const key = `${habit.id}_${date}`;
     const prev = logDetails[key] || {};
-    const currentValue = prev.value !== undefined ? prev.value : prev.completed ? target : 0;
+    const currentValue =
+      prev.value !== undefined ? prev.value : prev.completed ? target : 0;
     const newValue = Math.max(0, currentValue + delta);
     const isNowCompleted = newValue >= target;
 
     if (delta > 0) {
       soundFX.playCounterTick(true);
-      if (isNowCompleted && !prev.completed) {
-        soundFX.playHabitComplete();
-      }
+      if (isNowCompleted && !prev.completed) soundFX.playHabitComplete();
     } else {
       soundFX.playCounterTick(false);
     }
@@ -220,10 +312,9 @@ export default function DashboardPage() {
     );
 
     if (isNowCompleted && !prev.completed) {
-      const willBeAllDone = habits.every((h) => {
-        if (h.id === habit.id) return true;
-        return completedLogs[h.id]?.has(date);
-      });
+      const willBeAllDone = habits.every((h) =>
+        h.id === habit.id ? true : completedLogs[h.id]?.has(date)
+      );
       if (willBeAllDone) {
         soundFX.playVictoryFanfare();
         triggerConfetti();
@@ -234,7 +325,7 @@ export default function DashboardPage() {
   const toggleStreakFreeze = async (habitId: string, date: string) => {
     if (!user) return;
     if (date > today) {
-      addToast("info", "Streak shields can only protect today or past missed days.");
+      addToast("info", "Streak shields protect today or past missed days only.");
       return;
     }
 
@@ -244,20 +335,21 @@ export default function DashboardPage() {
 
     if (willFreeze) {
       const usedInWeek = countShieldsInWeek(frozenLogs, date);
-
       if (usedInWeek >= MAX_WEEKLY_SHIELDS) {
         addToast(
           "warning",
-          "Weekly shield limit reached! You get 2 streak shields per week (resets Monday)."
+          "Weekly allowance reached (2 Streak Shields per Mon-Sun week)."
         );
         return;
       }
-
       soundFX.playStreakShield();
-      addToast("info", `Streak shield activated for ${date === today ? "today" : formatDate(date)}!`);
+      addToast(
+        "info",
+        `Streak Shield applied for ${date === today ? "today" : formatDate(date)}.`
+      );
     } else {
       soundFX.playClick();
-      addToast("info", "Streak shield removed.");
+      addToast("info", "Streak Shield removed.");
     }
 
     await setDoc(
@@ -272,6 +364,33 @@ export default function DashboardPage() {
       },
       { merge: true }
     );
+  };
+
+  const completePendingDay = async () => {
+    if (!user) return;
+    const pending = habits.filter((h) => !completedLogs[h.id]?.has(selectedDate));
+    if (pending.length === 0) return;
+
+    soundFX.playVictoryFanfare();
+    triggerConfetti();
+
+    for (const h of pending) {
+      const key = `${h.id}_${selectedDate}`;
+      const prev = logDetails[key] || {};
+      await setDoc(
+        doc(db, "users", user.uid, "habitLogs", key),
+        {
+          habitId: h.id,
+          date: selectedDate,
+          completed: true,
+          isFrozen: false,
+          value: h.targetValue || 1,
+          note: prev.note || "",
+          createdAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
   };
 
   const getStreak = useCallback(
@@ -302,34 +421,9 @@ export default function DashboardPage() {
     [completedLogs, frozenLogs]
   );
 
-  /* ------------------ Computations ------------------ */
-  const completePendingDay = async () => {
-    if (!user) return;
-    const habitsToComplete = habits.filter((h) => !completedLogs[h.id]?.has(selectedDate));
-
-    if (habitsToComplete.length === 0) return;
-
-    soundFX.playVictoryFanfare();
-    triggerConfetti();
-
-    for (const h of habitsToComplete) {
-      const key = `${h.id}_${selectedDate}`;
-      const prev = logDetails[key] || {};
-      await setDoc(
-        doc(db, "users", user.uid, "habitLogs", key),
-        {
-          habitId: h.id,
-          date: selectedDate,
-          completed: true,
-          isFrozen: false,
-          value: h.targetValue || 1,
-          note: prev.note || "",
-          createdAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-    }
-  };
+  const selectedCompletedCount = habits.filter((h) =>
+    completedLogs[h.id]?.has(selectedDate)
+  ).length;
 
   const totalWeekPossible = habits.length * 7;
   const totalWeekCompleted = Object.values(completedLogs).reduce(
@@ -337,10 +431,9 @@ export default function DashboardPage() {
     0
   );
   const weekPercent =
-    totalWeekPossible === 0 ? 0 : Math.round((totalWeekCompleted / totalWeekPossible) * 100);
-
-  const selectedCompletedCount = habits.filter((h) => completedLogs[h.id]?.has(selectedDate)).length;
-  const selectedProgressRate = habits.length === 0 ? 0 : selectedCompletedCount / habits.length;
+    totalWeekPossible === 0
+      ? 0
+      : Math.round((totalWeekCompleted / totalWeekPossible) * 100);
 
   const { bestActiveStreak, topStreakHabit } = useMemo(() => {
     if (habits.length === 0) return { bestActiveStreak: 0, topStreakHabit: null };
@@ -356,346 +449,290 @@ export default function DashboardPage() {
     return { bestActiveStreak: best, topStreakHabit: top };
   }, [habits, getStreak, today]);
 
-  const totalQuitSavings = useMemo(() => {
-    return habits.reduce((acc, h) => {
-      if (h.habitType === "negative" && h.costPerDay && h.costPerDay > 0) {
-        const cleanDays = completedLogs[h.id]?.size || 0;
-        return acc + cleanDays * h.costPerDay;
-      }
-      return acc;
-    }, 0);
-  }, [habits, completedLogs]);
+  if (authLoading || (!user && typeof window !== "undefined")) {
+    return (
+      <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center p-6">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1E449E] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
-  const handleSelectDateFromRibbon = (dateStr: string) => {
-    setSelectedDate(dateStr);
-  };
-
-  const handleShiftWeek = (deltaDays: number) => {
-    setWeekAnchor((prev) => addDays(prev, deltaDays));
-  };
-
-  const handleJumpToday = () => {
-    setSelectedDate(today);
-    setWeekAnchor(today);
-  };
-
-  if (loading || !user) return null;
-
-  const displayName = user.displayName || user.email?.split("@")[0] || "Ritualist";
+  const userName =
+    user?.displayName || user?.email?.split("@")[0] || "Practitioner";
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] font-sans overflow-x-hidden lg:pl-64 transition-colors relative">
-      {/* Ambient Canvas Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] opacity-40 dark:opacity-25 bg-[radial-gradient(ellipse_75%_50%_at_55%_-15%,rgba(229,72,55,0.16),rgba(217,155,38,0.08)_45%,transparent_75%)]"
-      />
-
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] lg:pl-64">
       <TopNav />
 
-      <main className="relative z-10 pt-18 lg:pt-8 pb-32 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-5">
-        {/* ━━━━━ HERO COMMAND + TELEMETRY BENTO ━━━━━ */}
+      <main className="pt-20 lg:pt-8 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
         <DashboardHeroBento
-          userName={displayName}
+          userName={userName}
           selectedDate={selectedDate}
           today={today}
-          habits={habits}
-          completedLogs={completedLogs}
-          weekDates={weekDates}
-          selectedCompletedCount={selectedCompletedCount}
-          selectedProgressRate={selectedProgressRate}
-          bestActiveStreak={bestActiveStreak}
-          topStreakHabit={topStreakHabit}
+          completedCount={selectedCompletedCount}
+          totalCount={habits.length}
+          bestStreak={bestActiveStreak}
+          topStreakHabitName={topStreakHabit?.name}
           weekPercent={weekPercent}
-          totalWeekCompleted={totalWeekCompleted}
-          totalWeekPossible={totalWeekPossible}
           availableShields={availableShields}
-          totalQuitSavings={totalQuitSavings}
-          onAddHabit={() => setShowAddHabit(true)}
+          viewMode={viewMode}
+          railOpen={railOpen}
+          onToggleRail={() => setRailOpen((v) => !v)}
+          onChangeView={setViewMode}
+          onCompleteAll={completePendingDay}
+          onOpenNewHabit={() => setShowAddModal(true)}
           onOpenTemplates={() => setShowTemplates(true)}
           onOpenWeeklyReview={() => setShowWeeklyReview(true)}
-          onSelectDate={handleSelectDateFromRibbon}
-          onShareTopStreak={(habit) => setActiveShareHabit(habit)}
         />
 
-        {/* ━━━━━ INTERACTIVE CALENDAR RIBBON (TODAY VIEW) ━━━━━ */}
-        {boardMode === "today" && (
-          <WeekCalendarRibbon
-            weekDates={weekDates}
-            selectedDate={selectedDate}
-            today={today}
-            habits={habits}
-            completedLogs={completedLogs}
-            onSelectDate={handleSelectDateFromRibbon}
-            onShiftWeek={handleShiftWeek}
-            onJumpToday={handleJumpToday}
-          />
+        {/* Demo Carryover Banner for Fresh Accounts */}
+        {!habitsLoading && habits.length === 0 && demoCarryover.length > 0 && (
+          <div className="rounded-xl border-2 border-[#1E449E] dark:border-[#6B94FF] bg-[#E9EFFC] dark:bg-[#6B94FF]/15 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-display font-bold text-[#1E449E] dark:text-[#6B94FF]">
+                <Sparkles className="w-4 h-4" />
+                <span>Bring over your {demoCarryover.length} habits from the live demo</span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#111524]/80 dark:text-[#F3F6FA]/80">
+                Your interactive workbench progress is waiting in browser storage. Load all {demoCarryover.length} habits straight into your Today board.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={importDemoHabits}
+              disabled={importingDemo}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E449E] text-white text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] flex-shrink-0"
+            >
+              <span>{importingDemo ? "Importing..." : "Import Demo Habits"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         )}
 
-        {/* ━━━━━ MAIN WORKSPACE: HABIT BOARD + COMPANION RAIL ━━━━━ */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          {/* CENTER WORKSPACE (8 cols) */}
-          <div className="xl:col-span-8 space-y-4">
-            {/* Production Toolbar: Today | Week | Month */}
-            <SpotlightCard className="p-2.5 sm:p-3" spotlightOpacity={0.04}>
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                {/* Clean 3-Mode Segmented Switcher */}
-                <div className="inline-flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#16161C] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242C]">
-                  {[
-                    { id: "today", label: "Today", icon: CalendarCheck2 },
-                    { id: "week", label: "Week", icon: CalendarRange },
-                    { id: "month", label: "Month", icon: CalendarDays },
-                  ].map((m) => {
-                    const Icon = m.icon;
-                    const active = boardMode === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        onClick={() => setBoardMode(m.id as BoardMode)}
-                        className={`relative px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                          active
-                            ? "text-[#141416] dark:text-[#FAFAFA]"
-                            : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
-                        }`}
-                      >
-                        {active && (
-                          <motion.div
-                            layoutId="boardViewModePill"
-                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-lg bg-white dark:bg-[#23232C] shadow-xs border border-[#E2DFD7]/80 dark:border-[#32323D]"
-                          />
-                        )}
-                        <Icon
-                          className={`w-3.5 h-3.5 relative z-10 ${
-                            active ? "text-[#E54837] dark:text-[#FF5C4A]" : ""
-                          }`}
-                        />
-                        <span className="relative z-10">{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Primary Execution Column */}
+          <div className={railOpen ? "xl:col-span-8 space-y-5" : "xl:col-span-12 space-y-5"}>
+            {viewMode === "today" && (
+              <>
+                <WeekCalendarRibbon
+                  weekDates={weekDates}
+                  selectedDate={selectedDate}
+                  today={today}
+                  habits={habits}
+                  completedLogs={completedLogs}
+                  onSelectDate={setSelectedDate}
+                  onShiftWeek={(delta) => setWeekAnchor((prev) => addDays(prev, delta))}
+                  onJumpToday={() => {
+                    setSelectedDate(today);
+                    setWeekAnchor(today);
+                  }}
+                />
 
-                {/* Right Contextual Bar */}
-                <div className="flex items-center gap-2 ml-auto">
-                  <span
-                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7] dark:border-[#24242C] text-[11px] font-bold text-[#B45309] dark:text-[#F5B942] font-numeric"
-                    title="Weekly Streak Shields remaining (resets Monday)"
-                  >
-                    <Shield className="w-3.5 h-3.5 fill-current opacity-85" />
-                    <span>
-                      {availableShields}/{MAX_WEEKLY_SHIELDS} shields
-                    </span>
-                  </span>
-
-                  {boardMode === "today" &&
-                    habits.some((h) => !completedLogs[h.id]?.has(selectedDate)) && (
-                      <button
-                        onClick={completePendingDay}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] bg-[#E54837]/10 dark:bg-[#FF5C4A]/14 border border-[#E54837]/25 hover:bg-[#E54837]/16 flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5" />
-                        <span>Check All</span>
-                      </button>
-                    )}
-                </div>
-              </div>
-            </SpotlightCard>
-
-            {/* EMPTY STATE */}
-            {habits.length === 0 ? (
-              <SpotlightCard className="p-8 sm:p-14 text-center" spotlightOpacity={0.09}>
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E54837]/15 to-[#D99B26]/20 text-[#E54837] dark:text-[#FF5C4A] flex items-center justify-center mx-auto mb-4 border border-[#E54837]/25 shadow-sm">
-                  <Sparkles className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-extrabold font-display mb-2">
-                  Build your daily habit sanctuary
-                </h3>
-                <p className="text-[#52525B] dark:text-[#A1A1AA] text-sm max-w-sm mx-auto mb-6">
-                  Start with 2 or 3 tiny daily wins. Track cleanly across Today, Week, and Month views.
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    onClick={() => setShowAddHabit(true)}
-                    className="px-6 py-3 bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] rounded-xl font-bold text-sm shadow-md hover:opacity-90 transition-all cursor-pointer"
-                  >
-                    Create First Habit
-                  </button>
-                  <button
-                    onClick={() => setShowTemplates(true)}
-                    className="px-5 py-3 bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#141416] dark:text-[#FAFAFA] rounded-xl font-bold text-sm border border-[#E2DFD7] dark:border-[#24242A] hover:border-[#D99B26]/50 transition-colors cursor-pointer"
-                  >
-                    Browse Templates
-                  </button>
-                </div>
-              </SpotlightCard>
-            ) : (
-              <AnimatePresence mode="wait">
-                {boardMode === "today" && (
-                  <motion.div
-                    key="today"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22 }}
-                    className="space-y-3"
-                  >
-                    {habits.map((h) => (
-                      <HabitCard
-                        key={h.id}
-                        habit={h}
-                        selectedDate={selectedDate}
-                        today={today}
-                        completedLogs={completedLogs}
-                        frozenLogs={frozenLogs}
-                        logDetails={logDetails}
-                        streak={getStreak(h.id, selectedDate)}
-                        availableShields={availableShields}
-                        onToggleHabit={toggleHabit}
-                        onAdjustCounter={adjustCounter}
-                        onToggleStreakFreeze={toggleStreakFreeze}
-                        onOpenNote={setActiveNoteHabit}
-                        onOpenShare={setActiveShareHabit}
-                        onEditHabit={setEditingHabit}
+                {habitsLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((n) => (
+                      <div
+                        key={n}
+                        className="h-20 rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/12 dark:border-[#F3F6FA]/12"
                       />
                     ))}
-                  </motion.div>
-                )}
+                  </div>
+                ) : habits.length === 0 ? (
+                  <div className="rounded-xl bg-white dark:bg-[#161B2A] border-2 border-[#111524]/20 dark:border-[#F3F6FA]/20 p-8 sm:p-10 text-center space-y-4">
+                    <h2 className="text-xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                      Start with one small daily anchor
+                    </h2>
+                    <p className="text-sm text-[#4A5568] dark:text-[#98A4BE] max-w-md mx-auto">
+                      Add a custom routine or pick from our 20 curated starter templates across Health, Focus, Learning, and Calm.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddModal(true)}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#C53024] text-white text-sm font-bold shadow-[2px_2px_0px_#111524] min-h-[44px]"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Create Habit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowTemplates(true)}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] text-sm font-bold min-h-[44px]"
+                      >
+                        <LayoutTemplate className="w-4 h-4 text-[#1E449E] dark:text-[#6B94FF]" />
+                        <span>Browse 20 Templates</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {ROUTINE_BLOCKS.map((block) => {
+                      const blockHabits = habits.filter(
+                        (h) => (h.timeOfDay || "anytime") === block.id
+                      );
+                      if (blockHabits.length === 0) return null;
 
-                {boardMode === "week" && (
-                  <motion.div
-                    key="week"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22 }}
-                  >
-                    <WeekMatrixView
-                      habits={habits}
-                      weekDates={weekDates}
-                      today={today}
-                      selectedDate={selectedDate}
-                      completedLogs={completedLogs}
-                      frozenLogs={frozenLogs}
-                      getStreak={getStreak}
-                      shieldMode={shieldMode}
-                      onToggleShieldMode={setShieldMode}
-                      onToggleHabit={toggleHabit}
-                      onToggleStreakFreeze={toggleStreakFreeze}
-                      onSelectDate={handleSelectDateFromRibbon}
-                      onShiftWeek={handleShiftWeek}
-                      onJumpToday={handleJumpToday}
-                    />
-                  </motion.div>
-                )}
+                      const blockDone = blockHabits.filter((h) =>
+                        completedLogs[h.id]?.has(selectedDate)
+                      ).length;
 
-                {boardMode === "month" && (
-                  <motion.div
-                    key="month"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22 }}
-                  >
-                    <MonthCalendarView
-                      habits={habits}
-                      today={today}
-                      completedLogs={completedLogs}
-                      frozenLogs={frozenLogs}
-                      availableShields={availableShields}
-                      getStreak={getStreak}
-                      shieldMode={shieldMode}
-                      onToggleShieldMode={setShieldMode}
-                      onToggleHabit={toggleHabit}
-                      onToggleStreakFreeze={toggleStreakFreeze}
-                    />
-                  </motion.div>
+                      return (
+                        <section key={block.id} className="space-y-2.5">
+                          <div className="flex items-center justify-between px-1 border-b border-[#111524]/12 dark:border-[#F3F6FA]/12 pb-1.5">
+                            <div>
+                              <h2 className="text-base font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
+                                {block.label}
+                              </h2>
+                            </div>
+                            <span className="font-mono text-xs font-bold text-[#1E449E] dark:text-[#6B94FF]">
+                              {blockDone}/{blockHabits.length} done
+                            </span>
+                          </div>
+
+                          <div className="space-y-2.5">
+                            {blockHabits.map((habit) => {
+                              const key = `${habit.id}_${selectedDate}`;
+                              const done = !!completedLogs[habit.id]?.has(selectedDate);
+                              const isFrozen = !!frozenLogs[habit.id]?.has(selectedDate);
+                              const streak = getStreak(habit.id, selectedDate);
+                              const detail = logDetails[key] || {};
+
+                              return (
+                                <HabitCard
+                                  key={habit.id}
+                                  habit={habit}
+                                  selectedDate={selectedDate}
+                                  today={today}
+                                  done={done}
+                                  isFrozen={isFrozen}
+                                  streak={streak}
+                                  availableShields={availableShields}
+                                  detail={detail}
+                                  onToggleHabit={toggleHabit}
+                                  onAdjustCounter={adjustCounter}
+                                  onToggleStreakFreeze={toggleStreakFreeze}
+                                  onEditHabit={setEditingHabit}
+                                  onOpenNote={setNoteTarget}
+                                  onOpenShare={setShareTarget}
+                                />
+                              );
+                            })}
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
                 )}
-              </AnimatePresence>
+              </>
+            )}
+
+            {viewMode === "week" && (
+              <WeekMatrixView
+                habits={habits}
+                weekDates={weekDates}
+                selectedDate={selectedDate}
+                today={today}
+                completedLogs={completedLogs}
+                frozenLogs={frozenLogs}
+                shieldMode={shieldMode}
+                onToggleShieldMode={setShieldMode}
+                onSelectDate={setSelectedDate}
+                onToggleHabit={toggleHabit}
+                onToggleStreakFreeze={toggleStreakFreeze}
+                getStreak={getStreak}
+              />
+            )}
+
+            {viewMode === "month" && (
+              <MonthCalendarView
+                habits={habits}
+                completedLogs={completedLogs}
+                frozenLogs={frozenLogs}
+                today={today}
+                shieldMode={shieldMode}
+                onToggleShieldMode={setShieldMode}
+                onToggleHabit={toggleHabit}
+                onToggleStreakFreeze={toggleStreakFreeze}
+                getStreak={getStreak}
+              />
             )}
           </div>
 
-          {/* RIGHT COMPANION RAIL (4 cols) */}
-          <CompanionRail
-            habits={habits}
-            completedLogs={completedLogs}
-            frozenLogs={frozenLogs}
-            weekDates={weekDates}
-            selectedDate={selectedDate}
-            today={today}
-            availableShields={availableShields}
-            weekPercent={weekPercent}
-            onToggleStreakFreeze={toggleStreakFreeze}
-            onOpenWeeklyReview={() => setShowWeeklyReview(true)}
-          />
+          {/* Toggleable Studio Companion Rail */}
+          {railOpen && (
+            <div className="xl:col-span-4">
+              <CompanionRail
+                habits={habits}
+                completedLogs={completedLogs}
+                frozenLogs={frozenLogs}
+                weekDates={weekDates}
+                selectedDate={selectedDate}
+                today={today}
+                availableShields={availableShields}
+                weekPercent={weekPercent}
+                onToggleStreakFreeze={toggleStreakFreeze}
+                onOpenWeeklyReview={() => setShowWeeklyReview(true)}
+              />
+            </div>
+          )}
         </div>
       </main>
 
-      {/* Mobile Floating Action Button */}
-      <button
-        onClick={() => setShowAddHabit(true)}
-        className="sm:hidden fixed bottom-20 right-5 w-13 h-13 bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] rounded-2xl shadow-xl border border-white/10 dark:border-black/10 flex items-center justify-center active:scale-90 transition-transform z-30"
-        title="New Habit"
-      >
-        <Plus className="w-6 h-6 text-[#FF5C4A] dark:text-[#E54837]" />
-      </button>
-
-      {/* Modals */}
-      {showAddHabit && <AddHabitModal onClose={() => setShowAddHabit(false)} />}
-      {editingHabit && (
-        <EditHabitModal
-          habit={{
-            id: editingHabit.id,
-            name: editingHabit.name,
-            color: editingHabit.color || "#E54837",
-            habitType: editingHabit.habitType,
-            targetValue: editingHabit.targetValue,
-            unit: editingHabit.unit,
-            costPerDay: editingHabit.costPerDay,
-            timeOfDay: editingHabit.timeOfDay,
-            targetDays: editingHabit.targetDays || 7,
-            reminderTime: editingHabit.reminderTime || null,
-            notes: editingHabit.notes || "",
-            category: editingHabit.category,
-          }}
-          onClose={() => setEditingHabit(null)}
-        />
-      )}
-      {showTemplates && <HabitTemplateModal onClose={() => setShowTemplates(false)} />}
-      {showWeeklyReview && (
-        <WeeklyReviewModal
-          habits={habits}
-          logs={completedLogs}
-          weekDates={weekDates}
-          streakFreezesAvailable={availableShields}
-          onClose={() => setShowWeeklyReview(false)}
-        />
-      )}
-      {activeNoteHabit && (
-        <HabitNoteModal
-          habitId={activeNoteHabit.id}
-          habitName={activeNoteHabit.name}
-          date={selectedDate}
-          initialNote={activeNoteHabit.note}
-          onClose={() => setActiveNoteHabit(null)}
-          onSaved={(note) => {
-            const key = `${activeNoteHabit.id}_${selectedDate}`;
-            setLogDetails((prev) => ({
-              ...prev,
-              [key]: { ...(prev[key] || { completed: false }), note },
-            }));
-          }}
-        />
-      )}
-      {activeShareHabit && (
-        <StreakShareModal
-          habitName={activeShareHabit.name}
-          streakCount={activeShareHabit.streak}
-          userName={user.displayName || user.email?.split("@")[0] || "Habit Builder"}
-          completionRate={weekPercent}
-          onClose={() => setActiveShareHabit(null)}
-        />
-      )}
+      <AnimatePresence>
+        {showAddModal && <AddHabitModal key="add-modal" onClose={() => setShowAddModal(false)} />}
+        {showTemplates && <HabitTemplateModal key="tpl-modal" onClose={() => setShowTemplates(false)} />}
+        {showWeeklyReview && (
+          <WeeklyReviewModal
+            key="weekly-modal"
+            habits={habits}
+            logs={completedLogs}
+            weekDates={weekDates}
+            streakFreezesAvailable={availableShields}
+            onClose={() => setShowWeeklyReview(false)}
+          />
+        )}
+        {editingHabit && (
+          <EditHabitModal
+            key="edit-modal"
+            habit={{
+              id: editingHabit.id,
+              name: editingHabit.name,
+              habitType: editingHabit.habitType,
+              targetValue: editingHabit.targetValue,
+              unit: editingHabit.unit,
+              costPerDay: editingHabit.costPerDay,
+              timeOfDay: editingHabit.timeOfDay,
+              color: editingHabit.color,
+              targetDays: editingHabit.targetDays,
+              reminderTime: editingHabit.reminderTime || null,
+              notes: editingHabit.notes || "",
+              category: editingHabit.category,
+            }}
+            onClose={() => setEditingHabit(null)}
+          />
+        )}
+        {noteTarget && (
+          <HabitNoteModal
+            key="note-modal"
+            habitId={noteTarget.id}
+            habitName={noteTarget.name}
+            date={selectedDate}
+            initialNote={noteTarget.note || ""}
+            onClose={() => setNoteTarget(null)}
+            onSaved={() => addToast("success", "Margin note saved.")}
+          />
+        )}
+        {shareTarget && (
+          <StreakShareModal
+            key="share-modal"
+            habitName={shareTarget.name}
+            streakCount={shareTarget.streak}
+            userName={userName}
+            completionRate={weekPercent}
+            onClose={() => setShareTarget(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

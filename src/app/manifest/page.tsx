@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState, useMemo, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import TopNav from "@/components/TopNav";
 import {
   collection,
@@ -18,7 +19,7 @@ import {
 import { db } from "@/lib/firebase";
 import { useToast } from "@/components/Toast";
 import { soundFX } from "@/lib/soundEffects";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import BeginnerManifestWizard from "@/components/manifest/BeginnerManifestWizard";
 import ManifestationGuideModal from "@/components/manifest/ManifestationGuideModal";
 import ManifestHero from "@/components/manifest/ManifestHero";
@@ -37,11 +38,13 @@ import {
   getTodayString,
   isTodaySafe,
 } from "@/components/manifest/types";
-import { ArrowRight, Copy, ShieldAlert, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Copy, ShieldAlert, X } from "lucide-react";
 
 export default function ManifestPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
+  const shouldReduceMotion = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState<ManifestTab>("affirmations");
   const [isMuted, setIsMuted] = useState(soundFX.getMuted());
@@ -65,6 +68,26 @@ export default function ManifestPage() {
   const [loading, setLoading] = useState(true);
 
   const todayStr = getTodayString();
+
+  // Auth gate
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
+
+  // Escape key dismissal for page-level overlays
+  useEffect(() => {
+    if (!activeImmerseCard && !showRuleModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (activeImmerseCard) setActiveImmerseCard(null);
+        else if (showRuleModal) setShowRuleModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeImmerseCard, showRuleModal]);
 
   const toggleAudio = () => {
     const muted = soundFX.toggleMute();
@@ -229,7 +252,7 @@ export default function ManifestPage() {
     };
   }, [affirmations, scripts, gratitudeEntries, visionCards.length, threeSixNine, todayStr]);
 
-  /* ─── Handlers ─── */
+  /* Handlers */
   const handleAddAffirmation = async (text: string, category: Affirmation["category"]) => {
     if (!user) return;
     const newItem: Affirmation = {
@@ -572,7 +595,7 @@ export default function ManifestPage() {
 
     if (isDone && !todayLogs.completed) {
       soundFX.playHyperspaceWarp();
-      addToast("success", "3-6-9 Ritual 100% complete for today!");
+      addToast("success", "3-6-9 Ritual completed for today!");
     }
 
     try {
@@ -628,10 +651,10 @@ service cloud.firestore {
     addToast("success", "Firestore rule copied to clipboard!");
   };
 
-  if (!user || loading) {
+  if (authLoading || !user || loading) {
     return (
-      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-[#E54837]/25 border-t-[#E54837] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center p-6">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1E449E] dark:border-[#6B94FF] border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -646,38 +669,35 @@ service cloud.firestore {
     (today369.morning || 0) + (today369.afternoon || 0) + (today369.evening || 0);
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] selection:bg-[#E54837]/25 lg:pl-64 relative overflow-x-hidden">
-      {/* Ambient Canvas Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] opacity-40 dark:opacity-25 bg-[radial-gradient(ellipse_75%_50%_at_55%_-15%,rgba(229,72,55,0.16),rgba(217,155,38,0.08)_45%,transparent_75%)]"
-      />
-
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] lg:pl-64">
       <TopNav />
 
-      <main className="relative z-10 pt-18 lg:pt-8 pb-32 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-5">
+      <main className="pt-20 lg:pt-8 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
         {permissionError && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="rounded-xl border-2 border-[#B45309]/45 dark:border-[#F5B942]/45 bg-[#FEF3C7] dark:bg-[#F5B942]/12 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-amber-500/20 text-[#D99B26] dark:text-[#F5B942] flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#B45309]/15 dark:bg-[#F5B942]/20 text-[#B45309] dark:text-[#F5B942] border border-[#B45309]/30 flex items-center justify-center flex-shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
-              <div className="space-y-0.5">
-                <h4 className="text-xs sm:text-sm font-bold flex items-center gap-2">
-                  <span>Firebase Security Rules Update Required for Cloud Sync</span>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-[#D99B26] dark:text-[#F5B942]">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="text-xs sm:text-sm font-bold text-[#111524] dark:text-[#F3F6FA]">
+                    Firebase Security Rules Update Required for Cloud Sync
+                  </h4>
+                  <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-[#161B2A] border border-[#B45309]/30 text-[#B45309] dark:text-[#F5B942]">
                     Local Storage Active
                   </span>
-                </h4>
-                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                </div>
+                <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
                   Entries are safely saved on this device. Paste the updated wildcard rule in Firebase Console to sync across devices.
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => setShowRuleModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-[#B45309] dark:text-[#F5B942] font-bold text-xs transition-all self-end sm:self-center cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#161B2A] border border-[#111524]/25 dark:border-[#F3F6FA]/25 text-[#B45309] dark:text-[#F5B942] font-bold text-xs shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] self-end sm:self-center cursor-pointer"
             >
               <span>View 1-Click Fix</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -715,10 +735,10 @@ service cloud.firestore {
           {activeTab === "affirmations" && (
             <motion.div
               key="affirmations"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <AffirmationsTab
                 affirmations={affirmations}
@@ -734,10 +754,10 @@ service cloud.firestore {
           {activeTab === "scripting" && (
             <motion.div
               key="scripting"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <ScriptingTab
                 scripts={scripts}
@@ -751,10 +771,10 @@ service cloud.firestore {
           {activeTab === "vision" && (
             <motion.div
               key="vision"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <VisionBoardTab
                 visionCards={visionCards}
@@ -769,10 +789,10 @@ service cloud.firestore {
           {activeTab === "gratitude" && (
             <motion.div
               key="gratitude"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <GratitudeTab
                 gratitudeEntries={gratitudeEntries}
@@ -789,10 +809,10 @@ service cloud.firestore {
           {activeTab === "369" && (
             <motion.div
               key="369"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <Ritual369Tab
                 data={threeSixNine}
@@ -806,106 +826,134 @@ service cloud.firestore {
         </AnimatePresence>
       </main>
 
-      {/* ━━━━━ FULL-SCREEN VISION BREATHING MEDITATION MODAL ━━━━━ */}
+      {/* Full-Screen Vision Breathing Meditation Modal */}
       <AnimatePresence>
         {activeImmerseCard && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-4 sm:p-8"
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Visual Meditation"
+            onClick={() => setActiveImmerseCard(null)}
+            className="fixed inset-0 z-50 bg-[#0E121E]/95 flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto"
           >
             <button
+              type="button"
               onClick={() => setActiveImmerseCard(null)}
-              className="absolute top-6 right-6 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              aria-label="Close visual meditation"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 min-w-[44px] min-h-[44px] rounded-lg bg-[#161B2A] hover:bg-[#1D2437] border border-[#F3F6FA]/25 text-[#F3F6FA] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="max-w-2xl w-full text-center space-y-6">
-              <div className="relative mx-auto rounded-3xl overflow-hidden shadow-2xl border border-white/20 max-h-[58vh] aspect-video">
-                <div
-                  role="img"
-                  aria-label={activeImmerseCard.title}
-                  className="w-full h-full bg-cover bg-center"
-                  style={{ backgroundImage: `url(${activeImmerseCard.imageUrl})` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
-
-                <div className="absolute bottom-6 left-6 right-6 text-white text-left">
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#F5B942] block mb-1">
-                    Vision Focus Anchor
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold font-display">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-2xl w-full text-center space-y-6 my-auto"
+            >
+              <div className="rounded-xl overflow-hidden bg-[#161B2A] border border-[#F3F6FA]/20 shadow-[2px_2px_0px_#6B94FF] text-left">
+                <div className="relative h-56 sm:h-72 w-full bg-[#121726]">
+                  <div
+                    role="img"
+                    aria-label={activeImmerseCard.title}
+                    className="w-full h-full bg-cover bg-center"
+                    style={{ backgroundImage: `url(${activeImmerseCard.imageUrl})` }}
+                  />
+                </div>
+                <div className="p-4 sm:p-5 border-t border-[#F3F6FA]/14 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xl sm:text-2xl font-extrabold font-display text-[#F3F6FA]">
                     {activeImmerseCard.title}
                   </h2>
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#6B94FF]/15 border border-[#6B94FF]/35 text-[#6B94FF]">
+                    Vision Focus Anchor
+                  </span>
                 </div>
               </div>
 
-              {/* Guided Breathing Ring */}
+              {/* Guided Breathing Ring (finite 3-breath cycle respecting reduced motion) */}
               <div className="flex flex-col items-center gap-3">
                 <motion.div
-                  animate={{ scale: [1, 1.25, 1] }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                  className="w-10 h-10 rounded-full border-2 border-[#F5B942]/70 bg-[#FF5C4A]/20 flex items-center justify-center"
+                  animate={
+                    shouldReduceMotion
+                      ? { scale: 1 }
+                      : { scale: [1, 1.2, 1, 1.2, 1, 1.2, 1] }
+                  }
+                  transition={{ duration: 18, ease: "easeInOut" }}
+                  className="w-11 h-11 rounded-full border-2 border-[#F5B942] bg-[#F5B942]/15 flex items-center justify-center"
                 >
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F5B942]" />
                 </motion.div>
-                <p className="text-lg sm:text-xl font-serif italic text-white/90 max-w-xl mx-auto">
+                <p className="text-lg sm:text-xl font-serif italic text-[#F3F6FA] max-w-xl mx-auto">
                   &ldquo;{activeImmerseCard.description || activeImmerseCard.title}&rdquo;
                 </p>
-                <p className="text-xs text-[#A1A1AA]">
-                  Breathe slowly with the golden ring. Feel this reality in your body right now.
+                <p className="text-xs text-[#98A4BE]">
+                  Breathe slowly with the amber ring. Feel this reality in your body right now.
                 </p>
               </div>
 
               <button
+                type="button"
                 onClick={() => {
                   soundFX.playStepChime(3);
                   setActiveImmerseCard(null);
                   addToast("success", "Sensory anchor integrated!");
                 }}
-                className="px-6 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold shadow-lg shadow-[#E54837]/25 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#F26457] hover:bg-[#FF786B] text-[#0E121E] text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#06080F] riso-stamp-btn min-h-[44px] cursor-pointer"
               >
-                Complete Visual Meditation
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Complete Visual Meditation</span>
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ━━━━━ 1-CLICK FIREBASE RULES FIX MODAL ━━━━━ */}
+      {/* 1-Click Firebase Rules Fix Modal */}
       <AnimatePresence>
         {showRuleModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+            transition={{ duration: 0.18 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Firebase Rules Setup"
+            onClick={() => setShowRuleModal(false)}
+            className="fixed inset-0 z-50 bg-[#111524]/65 dark:bg-[#06080F]/80 flex items-center justify-center p-4"
           >
-            <div className="bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
-              <div className="flex items-center justify-between">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-[#161B2A] border border-[#111524]/20 dark:border-[#F3F6FA]/18 rounded-xl p-6 max-w-lg w-full shadow-xl space-y-4"
+            >
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-[#D99B26] dark:text-[#F5B942]" />
-                  <h3 className="text-base font-extrabold font-display">Firebase Rules Setup (2 min)</h3>
+                  <ShieldAlert className="w-5 h-5 text-[#B45309] dark:text-[#F5B942]" />
+                  <h3 className="text-base font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
+                    Firebase Rules Setup (2 min)
+                  </h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowRuleModal(false)}
-                  className="p-1 rounded-lg text-[#71717A] hover:text-[#141416] dark:hover:text-white cursor-pointer"
+                  aria-label="Close rules setup modal"
+                  className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[#4A5568] hover:text-[#111524] dark:text-[#98A4BE] dark:hover:text-[#F3F6FA] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] leading-relaxed">
                 Adding the recursive wildcard{" "}
-                <code className="text-[#E54837] dark:text-[#FF5C4A] font-bold">
+                <code className="font-mono text-[#C53024] dark:text-[#F26457] font-bold">
                   match /{`{allPaths=**}`}
                 </code>{" "}
                 allows all subcollections for each authenticated user.
               </p>
 
-              <div className="relative rounded-2xl bg-[#09090B] p-4 font-mono text-[11px] text-[#E4E4E7] overflow-x-auto border border-[#24242C]">
+              <div className="relative rounded-xl bg-[#0E121E] p-4 font-mono text-[11px] text-[#F3F6FA] overflow-x-auto border border-[#111524]/25 dark:border-[#F3F6FA]/18">
                 <pre>{`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -919,17 +967,19 @@ service cloud.firestore {
   }
 }`}</pre>
                 <button
+                  type="button"
                   onClick={copyRuleSnippet}
-                  className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition-all cursor-pointer"
+                  className="mt-3 sm:mt-0 sm:absolute sm:top-3 sm:right-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#161B2A] hover:bg-[#1D2437] border border-[#F3F6FA]/20 text-[#F3F6FA] text-xs font-bold min-h-[44px] transition-colors cursor-pointer"
                 >
-                  <Copy className="w-3 h-3" />
+                  <Copy className="w-3.5 h-3.5" />
                   <span>Copy</span>
                 </button>
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowRuleModal(false)}
-                className="w-full py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
               >
                 Got It, Continue
               </button>

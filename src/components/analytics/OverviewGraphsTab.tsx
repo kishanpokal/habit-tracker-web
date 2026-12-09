@@ -27,7 +27,7 @@ import {
   BarChart2,
 } from "lucide-react";
 import ChartCard, { AnalyticsTooltip } from "./ChartCard";
-import { Habit, HabitLog, addDays, getLocalDateString } from "./types";
+import { Habit, HabitLog, addDays, getLocalDateString, getRisoChartPalette } from "./types";
 
 type TrendMode = "volume" | "rate" | "cumulative";
 
@@ -60,50 +60,61 @@ interface OverviewGraphsTabProps {
   }[];
 }
 
-/* ─── Consistency Score Ring Gauge ─── */
+/* Consistency Score Ring Gauge */
 function ConsistencyScoreGauge({
   score,
   ratePart,
   streakPart,
   perfectPart,
+  palette,
 }: {
   score: number;
   ratePart: number;
   streakPart: number;
   perfectPart: number;
+  palette: ReturnType<typeof getRisoChartPalette>;
 }) {
   const circumference = 2 * Math.PI * 42;
-  const offset = circumference - (score / 100) * circumference;
+  const clampedScore = Math.min(100, Math.max(0, score));
+  const offset = circumference - (clampedScore / 100) * circumference;
 
   const tier =
     score >= 80
-      ? { label: "Elite Momentum", badgeClass: "bg-[#E54837]/12 text-[#E54837] dark:text-[#FF5C4A] border-[#E54837]/25" }
+      ? {
+          label: "Elite Momentum",
+          badgeClass:
+            "bg-[#FDECEB] dark:bg-[#F26457]/15 text-[#C53024] dark:text-[#F26457] border-[#C53024]/30 dark:border-[#F26457]/30",
+        }
       : score >= 60
-      ? { label: "Strong Rhythm", badgeClass: "bg-[#D99B26]/12 text-[#D99B26] dark:text-[#F5B942] border-[#D99B26]/25" }
+      ? {
+          label: "Strong Rhythm",
+          badgeClass:
+            "bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF] border-[#1E449E]/30 dark:border-[#6B94FF]/30",
+        }
       : score >= 35
-      ? { label: "Building Pace", badgeClass: "bg-[#F5F4F0] dark:bg-[#1A1A22] text-[#141416] dark:text-[#FAFAFA] border-[#E2DFD7] dark:border-[#2A2A34]" }
-      : { label: "Getting Started", badgeClass: "bg-[#F5F4F0] dark:bg-[#1A1A22] text-[#71717A] border-[#E2DFD7] dark:border-[#2A2A34]" };
+      ? {
+          label: "Building Pace",
+          badgeClass:
+            "bg-[#FEF3C7] dark:bg-[#F5B942]/15 text-[#B45309] dark:text-[#F5B942] border-[#B45309]/30 dark:border-[#F5B942]/30",
+        }
+      : {
+          label: "Getting Started",
+          badgeClass:
+            "bg-[#EEF3F8] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE] border-[#111524]/15 dark:border-[#F3F6FA]/14",
+        };
+
+  const ringStroke = score >= 80 ? palette.vermilion : palette.cobalt;
 
   const factors = [
-    { label: "Completion Rate", weight: "50%", value: ratePart, color: "#FF5C4A" },
-    { label: "Streak Depth", weight: "30%", value: streakPart, color: "#F5B942" },
-    { label: "Perfect Days", weight: "20%", value: perfectPart, color: "#FB7185" },
+    { label: "Completion Rate", weight: "50%", value: ratePart, color: palette.vermilion },
+    { label: "Streak Depth", weight: "30%", value: streakPart, color: palette.cobalt },
+    { label: "Perfect Days", weight: "20%", value: perfectPart, color: palette.amber },
   ];
 
   return (
     <div className="w-full flex flex-col items-center gap-4">
       <div className="relative w-36 h-36 flex items-center justify-center">
-        <div
-          aria-hidden="true"
-          className="absolute inset-4 rounded-full blur-xl opacity-25 bg-gradient-to-tr from-[#FF5C4A] to-[#F5B942]"
-        />
         <svg className="relative transform -rotate-90 w-full h-full" viewBox="0 0 100 100">
-          <defs>
-            <linearGradient id="consistencyRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FF5C4A" />
-              <stop offset="100%" stopColor="#F5B942" />
-            </linearGradient>
-          </defs>
           <circle
             cx="50"
             cy="50"
@@ -111,61 +122,64 @@ function ConsistencyScoreGauge({
             stroke="currentColor"
             strokeWidth="8.5"
             fill="none"
-            className="text-[#ECEAE4] dark:text-[#1D1D24]"
+            className="text-[#E3EAF2] dark:text-[#1D2437]"
           />
           <circle
             cx="50"
             cy="50"
             r="42"
-            stroke="url(#consistencyRingGrad)"
+            stroke={ringStroke}
             strokeWidth="8.5"
             fill="none"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             strokeLinecap="round"
-            className="transition-all duration-1000 ease-out"
+            className="transition-[stroke-dashoffset] duration-200 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-black font-display font-numeric text-[#141416] dark:text-[#FAFAFA]">
+          <span className="text-3xl font-extrabold font-display font-numeric text-[#111524] dark:text-[#F3F6FA]">
             {score}
           </span>
-          <span className="text-[9px] font-bold text-[#71717A] uppercase tracking-[0.16em]">
+          <span className="font-mono text-[11px] font-semibold text-[#4A5568] dark:text-[#98A4BE]">
             Index
           </span>
         </div>
       </div>
 
-      <span className={`text-xs font-bold px-3.5 py-1 rounded-full border ${tier.badgeClass}`}>
+      <span className={`font-mono text-xs font-bold px-3 py-1 rounded-md border ${tier.badgeClass}`}>
         {tier.label}
       </span>
 
-      <div className="w-full space-y-2.5 pt-3 border-t border-[#E2DFD7]/70 dark:border-[#24242A]">
-        {factors.map((f) => (
-          <div key={f.label} className="space-y-1">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-[#52525B] dark:text-[#A1A1AA]">
-                {f.label}{" "}
-                <span className="text-[10px] text-[#71717A] font-normal">({f.weight})</span>
-              </span>
-              <span className="font-black font-numeric text-[#141416] dark:text-[#FAFAFA]">
-                {f.value}%
-              </span>
+      <div className="w-full space-y-2.5 pt-3 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12">
+        {factors.map((f) => {
+          const ratio = Math.min(100, Math.max(0, f.value)) / 100;
+          return (
+            <div key={f.label} className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#4A5568] dark:text-[#98A4BE]">
+                  {f.label}{" "}
+                  <span className="font-mono text-[11px] opacity-80">({f.weight})</span>
+                </span>
+                <span className="font-mono font-bold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                  {f.value}%
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-[#E3EAF2] dark:bg-[#1D2437] overflow-hidden">
+                <div
+                  className="h-full w-full rounded-full origin-left transition-transform duration-200"
+                  style={{ transform: `scaleX(${ratio})`, backgroundColor: f.color }}
+                />
+              </div>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-[#ECEAE4] dark:bg-[#1B1B22] overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{ width: `${Math.min(100, f.value)}%`, backgroundColor: f.color }}
-              />
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 }
 
-/* ─── Interactive 16-Week Calendar Activity Heatmap ─── */
+/* Interactive 16-Week Calendar Activity Heatmap */
 function ActivityCalendarMatrix({
   logs,
   habits,
@@ -195,12 +209,12 @@ function ActivityCalendarMatrix({
   }, [today]);
 
   const getIntensityClass = (intensity: number, frozenCount: number) => {
-    if (intensity === 0 && frozenCount > 0) return "bg-[#F5B942]";
+    if (intensity === 0 && frozenCount > 0) return "bg-[#B45309] dark:bg-[#F5B942]";
     if (intensity === 0)
-      return "bg-[#ECEAE4] dark:bg-[#1B1B22] border border-[#E2DFD7]/70 dark:border-[#26262F]";
-    if (intensity <= 0.33) return "bg-[#E54837]/30 dark:bg-[#FF5C4A]/32";
-    if (intensity <= 0.66) return "bg-[#E54837]/65 dark:bg-[#FF5C4A]/68";
-    return "bg-[#E54837] dark:bg-[#FF5C4A]";
+      return "bg-[#EEF3F8] dark:bg-[#121726] border border-[#111524]/15 dark:border-[#F3F6FA]/14";
+    if (intensity <= 0.33) return "bg-[#C53024]/30 dark:bg-[#F26457]/32";
+    if (intensity <= 0.66) return "bg-[#C53024]/65 dark:bg-[#F26457]/68";
+    return "bg-[#C53024] dark:bg-[#F26457]";
   };
 
   return (
@@ -214,7 +228,10 @@ function ActivityCalendarMatrix({
               const showMonth =
                 wIdx === 0 || (prevFirst && firstDay.getMonth() !== prevFirst.getMonth());
               return (
-                <div key={wIdx} className="w-4 text-[10px] font-bold text-[#71717A]">
+                <div
+                  key={wIdx}
+                  className="w-4 font-mono text-[10px] font-bold text-[#4A5568] dark:text-[#98A4BE]"
+                >
                   {showMonth ? firstDay.toLocaleDateString("en-US", { month: "short" }) : ""}
                 </div>
               );
@@ -222,7 +239,7 @@ function ActivityCalendarMatrix({
           </div>
 
           <div className="flex gap-1.5">
-            <div className="flex flex-col justify-between py-0.5 pr-1 text-[9px] font-bold text-[#71717A] w-5">
+            <div className="flex flex-col justify-between py-0.5 pr-1 font-mono text-[10px] font-bold text-[#4A5568] dark:text-[#98A4BE] w-5">
               <span>M</span>
               <span>W</span>
               <span>F</span>
@@ -237,7 +254,7 @@ function ActivityCalendarMatrix({
                     return (
                       <div
                         key={dateStr}
-                        className="w-4 h-4 rounded-[4px] opacity-20 bg-[#ECEAE4] dark:bg-[#1A1A20]"
+                        className="w-4 h-4 rounded-[3px] opacity-30 bg-[#E3EAF2] dark:bg-[#1D2437]"
                       />
                     );
                   }
@@ -251,14 +268,21 @@ function ActivityCalendarMatrix({
                       onMouseEnter={() =>
                         setHovered({ date: dateStr, done: dayDone, frozen: dayFrozen })
                       }
+                      onClick={() =>
+                        setHovered({ date: dateStr, done: dayDone, frozen: dayFrozen })
+                      }
                       onMouseLeave={() => setHovered(null)}
                       title={`${new Date(dateStr + "T00:00:00").toLocaleDateString()}: ${dayDone}/${
                         habits.length
                       } completed`}
-                      className={`w-4 h-4 rounded-[4px] transition-transform hover:scale-125 cursor-default ${getIntensityClass(
+                      className={`w-4 h-4 rounded-[3px] transition-transform hover:scale-125 cursor-default ${getIntensityClass(
                         intensity,
                         dayFrozen
-                      )} ${dateStr === today ? "ring-1 ring-[#141416] dark:ring-[#FAFAFA]" : ""}`}
+                      )} ${
+                        dateStr === today
+                          ? "ring-2 ring-[#1E449E] dark:ring-[#6B94FF]"
+                          : ""
+                      }`}
                     />
                   );
                 })}
@@ -268,23 +292,23 @@ function ActivityCalendarMatrix({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#71717A] font-bold pt-2 border-t border-[#E2DFD7]/60 dark:border-[#24242A]">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] font-semibold pt-2 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12">
         <span>
           {hovered
             ? `${new Date(hovered.date + "T00:00:00").toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
               })}: ${hovered.done}/${habits.length} completed${
-                hovered.frozen > 0 ? ` • ${hovered.frozen} shielded` : ""
+                hovered.frozen > 0 ? ` · ${hovered.frozen} shielded` : ""
               }`
             : "16-Week Daily Density (hover tiles to inspect)"}
         </span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
-          <span className="w-3 h-3 rounded-[3px] bg-[#ECEAE4] dark:bg-[#1B1B22] border border-[#E2DFD7] dark:border-[#26262F]" />
-          <span className="w-3 h-3 rounded-[3px] bg-[#E54837]/30 dark:bg-[#FF5C4A]/32" />
-          <span className="w-3 h-3 rounded-[3px] bg-[#E54837]/65 dark:bg-[#FF5C4A]/68" />
-          <span className="w-3 h-3 rounded-[3px] bg-[#E54837] dark:bg-[#FF5C4A]" />
+          <span className="w-3 h-3 rounded-[2px] bg-[#EEF3F8] dark:bg-[#121726] border border-[#111524]/20 dark:border-[#F3F6FA]/20" />
+          <span className="w-3 h-3 rounded-[2px] bg-[#C53024]/30 dark:bg-[#F26457]/32" />
+          <span className="w-3 h-3 rounded-[2px] bg-[#C53024]/65 dark:bg-[#F26457]/68" />
+          <span className="w-3 h-3 rounded-[2px] bg-[#C53024] dark:bg-[#F26457]" />
           <span>More</span>
         </div>
       </div>
@@ -305,9 +329,8 @@ export default function OverviewGraphsTab({
   const { resolvedTheme } = useTheme();
   const [trendMode, setTrendMode] = useState<TrendMode>("volume");
 
-  const isDark = resolvedTheme !== "light";
-  const gridColor = isDark ? "#24242E" : "#E2DFD7";
-  const tickColor = isDark ? "#8E8E98" : "#71717A";
+  const isDark = resolvedTheme === "dark";
+  const palette = getRisoChartPalette(isDark);
 
   const maxWeekdayCount = Math.max(1, ...weeklyRhythmData.map((d) => d.count));
 
@@ -322,12 +345,13 @@ export default function OverviewGraphsTab({
 
   return (
     <div className="space-y-5">
-      {/* ━━━━━ ROW 1: CONSISTENCY INDEX (4) + INTERACTIVE MOMENTUM TRAJECTORY (8) ━━━━━ */}
+      {/* Row 1: Consistency Index (4) + Momentum Trajectory (8) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <ChartCard
           className="lg:col-span-4"
           title="Consistency Index"
           description="Weighted score across rate, streaks & perfect days"
+          accentColor="#1E449E"
           icon={<ShieldCheck className="w-4 h-4" />}
         >
           <ConsistencyScoreGauge
@@ -335,6 +359,7 @@ export default function OverviewGraphsTab({
             ratePart={stats.completionRate}
             streakPart={stats.streakScore}
             perfectPart={stats.perfectScore}
+            palette={palette}
           />
         </ChartCard>
 
@@ -348,21 +373,28 @@ export default function OverviewGraphsTab({
               ? "Daily completion percentage vs 80% consistency target"
               : "Compounding cumulative check-ins across the selected window"
           }
+          accentColor="#C53024"
           icon={<TrendingUp className="w-4 h-4" />}
           headerAction={
-            <div className="flex items-center bg-[#F5F4F0] dark:bg-[#17171E] p-0.5 rounded-xl border border-[#E2DFD7] dark:border-[#26262F]">
+            <div
+              role="group"
+              aria-label="Momentum metric view"
+              className="flex flex-wrap items-center gap-1 bg-[#EEF3F8] dark:bg-[#0E121E] p-1 rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/14"
+            >
               {[
                 { id: "volume", label: "Volume + Avg" },
                 { id: "rate", label: "Rate %" },
                 { id: "cumulative", label: "Cumulative" },
               ].map((m) => (
                 <button
+                  type="button"
                   key={m.id}
                   onClick={() => setTrendMode(m.id as TrendMode)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                  aria-pressed={trendMode === m.id}
+                  className={`min-h-[44px] px-2.5 py-1.5 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                     trendMode === m.id
-                      ? "bg-white dark:bg-[#24242E] text-[#141416] dark:text-[#FAFAFA] shadow-xs"
-                      : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
+                      ? "bg-white dark:bg-[#161B2A] text-[#111524] dark:text-[#F3F6FA] border border-[#111524]/25 dark:border-[#F3F6FA]/25 shadow-[2px_2px_0px_#1E449E] dark:shadow-[2px_2px_0px_#6B94FF]"
+                      : "text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA] border border-transparent"
                   }`}
                 >
                   {m.label}
@@ -371,116 +403,110 @@ export default function OverviewGraphsTab({
             </div>
           }
         >
-          <div className="w-full h-[270px]">
+          <div className="w-full h-[280px] min-h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               {trendMode === "volume" ? (
                 <ComposedChart data={trendData} margin={{ top: 10, right: 10, left: -24, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="vermilionArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FF5C4A" stopOpacity={0.38} />
-                      <stop offset="95%" stopColor="#FF5C4A" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                   <XAxis
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     minTickGap={24}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     allowDecimals={false}
                   />
-                  <Tooltip content={<AnalyticsTooltip />} />
+                  <Tooltip
+                    content={<AnalyticsTooltip />}
+                    cursor={{ stroke: palette.cursorStroke, strokeDasharray: "3 3" }}
+                  />
                   <Area
                     type="monotone"
                     dataKey="completed"
                     name="Daily Done"
-                    stroke="#FF5C4A"
+                    stroke={palette.vermilion}
                     strokeWidth={2.2}
-                    fill="url(#vermilionArea)"
+                    fill={palette.vermilion}
+                    fillOpacity={0.14}
                   />
                   <Line
                     type="monotone"
                     dataKey="rollingAvg"
                     name="7d Moving Avg"
-                    stroke="#F5B942"
+                    stroke={palette.cobalt}
                     strokeWidth={2.5}
                     dot={false}
                   />
                 </ComposedChart>
               ) : trendMode === "rate" ? (
                 <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -24, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="champagneRateArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F5B942" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#F5B942" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                   <XAxis
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     minTickGap={24}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     domain={[0, 100]}
                   />
-                  <Tooltip content={<AnalyticsTooltip />} />
+                  <Tooltip
+                    content={<AnalyticsTooltip />}
+                    cursor={{ stroke: palette.cursorStroke, strokeDasharray: "3 3" }}
+                  />
                   <ReferenceLine
                     y={80}
-                    stroke="#E54837"
+                    stroke={palette.amber}
                     strokeDasharray="4 4"
-                    strokeOpacity={0.65}
+                    strokeOpacity={0.85}
                   />
                   <Area
                     type="monotone"
                     dataKey="rate"
                     name="Execution Rate %"
-                    stroke="#F5B942"
+                    stroke={palette.cobalt}
                     strokeWidth={2.5}
-                    fill="url(#champagneRateArea)"
+                    fill={palette.cobalt}
+                    fillOpacity={0.14}
                   />
                 </AreaChart>
               ) : (
                 <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="cumulArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#E54837" stopOpacity={0.36} />
-                      <stop offset="95%" stopColor="#D99B26" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                   <XAxis
                     dataKey="name"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     minTickGap={24}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: tickColor, fontSize: 10 }}
+                    tick={{ fill: palette.tick, fontSize: 11 }}
                     allowDecimals={false}
                   />
-                  <Tooltip content={<AnalyticsTooltip />} />
+                  <Tooltip
+                    content={<AnalyticsTooltip />}
+                    cursor={{ stroke: palette.cursorStroke, strokeDasharray: "3 3" }}
+                  />
                   <Area
                     type="monotone"
                     dataKey="cumulative"
                     name="Total Check-Ins"
-                    stroke="#FF5C4A"
+                    stroke={palette.teal}
                     strokeWidth={2.5}
-                    fill="url(#cumulArea)"
+                    fill={palette.teal}
+                    fillOpacity={0.14}
                   />
                 </AreaChart>
               )}
@@ -489,36 +515,42 @@ export default function OverviewGraphsTab({
         </ChartCard>
       </div>
 
-      {/* ━━━━━ ROW 2: WEEKDAY RHYTHM + WEEKLY COHORTS + THIS VS LAST WEEK ━━━━━ */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {/* Row 2: Weekday Rhythm (4) + Weekly Cohorts (5) + This vs Last Week (3) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
         <ChartCard
+          className="xl:col-span-4"
           title="Weekday Rhythm"
           description="Completions grouped by day of week"
+          accentColor="#1E449E"
           icon={<Calendar className="w-4 h-4" />}
         >
-          <div className="w-full h-[225px]">
+          <div className="w-full h-[240px] min-h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeklyRhythmData} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                 <XAxis
                   dataKey="day"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                   allowDecimals={false}
                 />
-                <Tooltip content={<AnalyticsTooltip />} />
-                <Bar dataKey="count" name="Completions" radius={[8, 8, 2, 2]}>
+                <Tooltip content={<AnalyticsTooltip />} cursor={{ fill: palette.cursorFill }} />
+                <Bar dataKey="count" name="Completions" radius={[6, 6, 0, 0]}>
                   {weeklyRhythmData.map((entry, idx) => (
                     <Cell
                       key={idx}
-                      fill={entry.count === maxWeekdayCount && entry.count > 0 ? "#F5B942" : "#FF5C4A"}
-                      fillOpacity={entry.count === maxWeekdayCount ? 1 : 0.78}
+                      fill={
+                        entry.count === maxWeekdayCount && entry.count > 0
+                          ? palette.vermilion
+                          : palette.cobalt
+                      }
+                      fillOpacity={entry.count === maxWeekdayCount ? 1 : 0.82}
                     />
                   ))}
                 </Bar>
@@ -528,50 +560,51 @@ export default function OverviewGraphsTab({
         </ChartCard>
 
         <ChartCard
+          className="xl:col-span-5"
           title="Weekly Cohort Trajectory"
           description="Week-over-week rate % & volume progression"
           badge="Multi-Week"
-          accentColor="#F5B942"
+          accentColor="#B45309"
           icon={<BarChart2 className="w-4 h-4" />}
         >
-          <div className="w-full h-[225px]">
+          <div className="w-full h-[240px] min-h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={weeklyCohortData}
                 margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                 <XAxis
                   dataKey="week"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                 />
                 <YAxis
                   yAxisId="left"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                   domain={[0, 100]}
                 />
                 <YAxis yAxisId="right" orientation="right" hide />
-                <Tooltip content={<AnalyticsTooltip />} />
+                <Tooltip content={<AnalyticsTooltip />} cursor={{ fill: palette.cursorFill }} />
                 <Bar
                   yAxisId="right"
                   dataKey="completed"
                   name="Check-Ins"
-                  fill="#FF5C4A"
-                  fillOpacity={0.3}
-                  radius={[6, 6, 0, 0]}
+                  fill={palette.cobalt}
+                  fillOpacity={0.28}
+                  radius={[5, 5, 0, 0]}
                 />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="rate"
                   name="Weekly Rate %"
-                  stroke="#F5B942"
+                  stroke={palette.vermilion}
                   strokeWidth={2.5}
-                  dot={{ r: 3.5, fill: "#F5B942", strokeWidth: 0 }}
+                  dot={{ r: 3.5, fill: palette.vermilion, strokeWidth: 0 }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -579,93 +612,107 @@ export default function OverviewGraphsTab({
         </ChartCard>
 
         <ChartCard
+          className="md:col-span-2 xl:col-span-3"
           title="This Week vs Last Week"
           description="Rolling 7-day direct pace comparison"
           badge={wowDelta >= 0 ? `+${wowDelta}% WoW` : `${wowDelta}% WoW`}
+          accentColor="#C53024"
           icon={<Activity className="w-4 h-4" />}
         >
-          <div className="w-full h-[225px]">
+          <div className="w-full h-[240px] min-h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={weekOverWeekData}
                 margin={{ top: 8, right: 8, left: -26, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                 <XAxis
                   dataKey="day"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                   allowDecimals={false}
                 />
-                <Tooltip content={<AnalyticsTooltip />} />
-                <Bar dataKey="lastWeek" name="Last Week" fill="#71717A" fillOpacity={0.45} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="thisWeek" name="This Week" fill="#FF5C4A" radius={[4, 4, 0, 0]} />
+                <Tooltip content={<AnalyticsTooltip />} cursor={{ fill: palette.cursorFill }} />
+                <Bar
+                  dataKey="lastWeek"
+                  name="Last Week"
+                  fill={palette.mutedBar}
+                  fillOpacity={0.55}
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="thisWeek"
+                  name="This Week"
+                  fill={palette.vermilion}
+                  radius={[4, 4, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
       </div>
 
-      {/* ━━━━━ ROW 3: 14-DAY ROUTINE STACK FLOW (6) + 16-WEEK MATRIX (6) ━━━━━ */}
+      {/* Row 3: 14-Day Routine Stack Flow (6) + 16-Week Matrix (6) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <ChartCard
           className="lg:col-span-6"
           title="14-Day Routine Stack Flow"
           description="Morning, Noon, Evening & Anytime completions stacked daily"
+          accentColor="#0F766E"
           icon={<Clock className="w-4 h-4" />}
         >
-          <div className="w-full h-[215px]">
+          <div className="w-full h-[230px] min-h-[230px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={routineStack14Data}
                 margin={{ top: 8, right: 8, left: -26, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={palette.grid} />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                   minTickGap={16}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: tickColor, fontSize: 10 }}
+                  tick={{ fill: palette.tick, fontSize: 11 }}
                   allowDecimals={false}
                 />
-                <Tooltip content={<AnalyticsTooltip />} />
-                <Bar dataKey="morning" name="Morning" stackId="routine" fill="#FF5C4A" />
-                <Bar dataKey="afternoon" name="Afternoon" stackId="routine" fill="#F5B942" />
-                <Bar dataKey="evening" name="Evening" stackId="routine" fill="#A855F7" />
+                <Tooltip content={<AnalyticsTooltip />} cursor={{ fill: palette.cursorFill }} />
+                <Bar dataKey="morning" name="Morning" stackId="routine" fill={palette.vermilion} />
+                <Bar dataKey="afternoon" name="Afternoon" stackId="routine" fill={palette.amber} />
+                <Bar dataKey="evening" name="Evening" stackId="routine" fill={palette.cobalt} />
                 <Bar
                   dataKey="anytime"
                   name="Anytime"
                   stackId="routine"
-                  fill="#71717A"
+                  fill={palette.teal}
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#E2DFD7]/60 dark:border-[#24242A] text-[10px] font-bold text-[#71717A]">
+          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 font-mono text-[11px] font-semibold text-[#4A5568] dark:text-[#98A4BE]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#FF5C4A]" /> Morning
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#C53024] dark:bg-[#F26457]" /> Morning
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#F5B942]" /> Afternoon
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#B45309] dark:bg-[#F5B942]" /> Afternoon
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#A855F7]" /> Evening
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#1E449E] dark:bg-[#6B94FF]" /> Evening
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#71717A]" /> Anytime
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#0F766E] dark:bg-[#2DD4BF]" /> Anytime
             </span>
           </div>
         </ChartCard>
@@ -674,9 +721,12 @@ export default function OverviewGraphsTab({
           className="lg:col-span-6"
           title="16-Week Activity Matrix"
           description="Structured 7-day calendar density across all habits"
+          accentColor="#C53024"
           icon={<Layers className="w-4 h-4" />}
         >
-          <ActivityCalendarMatrix logs={logs} habits={habits} />
+          <div className="min-h-[250px] flex flex-col justify-center">
+            <ActivityCalendarMatrix logs={logs} habits={habits} />
+          </div>
         </ChartCard>
       </div>
     </div>

@@ -1,18 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Shield,
-  Timer,
-  BookOpen,
-  BarChart3,
-  Award,
-  ArrowUpRight,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { Shield, Trophy, Timer, BookOpen, BarChart3, Award, ArrowUpRight } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
-import { Habit, HabitLogMap, MAX_WEEKLY_SHIELDS, formatDate } from "./types";
+import { Habit, HabitLogMap, MAX_WEEKLY_SHIELDS, QUOTES, formatDate } from "./types";
 
 interface CompanionRailProps {
   habits: Habit[];
@@ -27,29 +18,6 @@ interface CompanionRailProps {
   onOpenWeeklyReview: () => void;
 }
 
-const DAILY_QUOTES = [
-  {
-    text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
-    author: "Will Durant",
-  },
-  {
-    text: "You do not rise to the level of your goals. You fall to the level of your systems.",
-    author: "James Clear",
-  },
-  {
-    text: "Small disciplines repeated with consistency every day lead to great achievements.",
-    author: "John C. Maxwell",
-  },
-  {
-    text: "Never miss twice. One slip is an accident; two is the start of a new habit.",
-    author: "Ritualis Principle",
-  },
-  {
-    text: "How we spend our days is, of course, how we spend our lives.",
-    author: "Annie Dillard",
-  },
-];
-
 export default function CompanionRail({
   habits,
   completedLogs,
@@ -62,15 +30,16 @@ export default function CompanionRail({
   onToggleStreakFreeze,
   onOpenWeeklyReview,
 }: CompanionRailProps) {
-  const daySeed = Number(selectedDate.replace(/-/g, "")) || 0;
-  const quote = DAILY_QUOTES[daySeed % DAILY_QUOTES.length];
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
+  );
+  const quote = QUOTES[dayOfYear % QUOTES.length];
 
-  const isFutureDate = selectedDate > today;
-  const protectableHabits = isFutureDate
-    ? []
-    : habits.filter((h) => !completedLogs[h.id]?.has(selectedDate)).slice(0, 4);
+  const protectableHabits = habits.filter(
+    (h) => selectedDate <= today && !completedLogs[h.id]?.has(selectedDate)
+  );
 
-  const weeklyHabits = habits.slice(0, 5).map((h) => {
+  const weeklyHabits = habits.slice(0, 6).map((h) => {
     const done = weekDates.filter((d) => completedLogs[h.id]?.has(d)).length;
     return {
       ...h,
@@ -80,67 +49,49 @@ export default function CompanionRail({
   });
 
   return (
-    <aside className="xl:col-span-4 space-y-4">
-      {/* ━━━━━ INTERACTIVE STREAK SHIELDS VAULT ━━━━━ */}
-      <SpotlightCard accentColor="#D99B26" className="p-5 space-y-3.5" spotlightOpacity={0.09}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#D99B26]/14 dark:bg-[#F5B942]/15 border border-[#D99B26]/30 text-[#D99B26] dark:text-[#F5B942] flex items-center justify-center">
-              <Shield className="w-4.5 h-4.5" />
-            </div>
+    <aside className="space-y-4">
+      {/* Streak Shields Module */}
+      <SpotlightCard className="p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-[#FEF3C7] dark:bg-[#F5B942]/15 border border-[#B45309]/30 text-[#B45309] dark:text-[#F5B942] flex items-center justify-center">
+              <Shield className="w-4 h-4" />
+            </span>
             <div>
-              <h3 className="text-sm font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+              <h2 className="text-base font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
                 Streak Shields
-              </h3>
-              <p className="text-[11px] text-[#71717A]">2 safeguards • Resets Monday</p>
+              </h2>
+              <p className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE]">
+                Resets weekly on Monday
+              </p>
             </div>
           </div>
 
-          <span className="px-2.5 py-1 rounded-full bg-[#D99B26]/12 dark:bg-[#F5B942]/15 text-xs font-black font-numeric text-[#D99B26] dark:text-[#F5B942]">
+          <span className="font-mono text-sm font-bold text-[#B45309] dark:text-[#F5B942]">
             {availableShields}/{MAX_WEEKLY_SHIELDS}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          {[0, 1].map((idx) => {
-            const active = idx < availableShields;
-            return (
-              <div
-                key={idx}
-                className={`relative py-2.5 px-3 rounded-2xl border text-center text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  active
-                    ? "bg-gradient-to-br from-[#D99B26]/14 to-[#E54837]/10 border-[#D99B26]/35 text-[#B45309] dark:text-[#F5B942] shadow-xs"
-                    : "bg-[#F5F4F0] dark:bg-[#16161C] border-[#E2DFD7] dark:border-[#24242C] text-[#71717A] opacity-75"
-                }`}
-              >
-                <Shield className={`w-3.5 h-3.5 ${active ? "fill-current opacity-85" : ""}`} />
-                <span>{active ? `Shield #${idx + 1}` : "Deployed"}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Quick Shield Actions for Selected Day */}
         {protectableHabits.length > 0 ? (
-          <div className="pt-2 border-t border-[#E2DFD7]/70 dark:border-[#24242A] space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-              Quick Protect • {selectedDate === today ? "Today" : formatDate(selectedDate)}
+          <div className="pt-2 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 space-y-2">
+            <span className="font-mono text-[11px] font-semibold text-[#4A5568] dark:text-[#98A4BE] block">
+              Protect {selectedDate === today ? "today" : formatDate(selectedDate)}
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {protectableHabits.map((h) => {
+              {protectableHabits.slice(0, 4).map((h) => {
                 const isFrozen = !!frozenLogs[h.id]?.has(selectedDate);
                 return (
                   <button
                     key={h.id}
+                    type="button"
                     onClick={() => onToggleStreakFreeze(h.id, selectedDate)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer max-w-full ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors max-w-full min-h-[36px] ${
                       isFrozen
-                        ? "bg-[#F5B942]/18 border-[#D99B26]/45 text-[#B45309] dark:text-[#F5B942]"
-                        : "bg-[#FAF9F6] dark:bg-[#16161C] border-[#E2DFD7] dark:border-[#24242C] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#D99B26]/50 hover:text-[#B45309] dark:hover:text-[#F5B942]"
+                        ? "bg-[#B45309] border-[#B45309] text-white"
+                        : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#111524] dark:text-[#F3F6FA] hover:border-[#B45309]"
                     }`}
-                    title={isFrozen ? "Remove shield" : "Protect habit with a Streak Shield"}
                   >
-                    <Shield className={`w-3 h-3 flex-shrink-0 ${isFrozen ? "fill-current" : ""}`} />
+                    <Shield className="w-3 h-3 flex-shrink-0" />
                     <span className="truncate">{h.name}</span>
                   </button>
                 );
@@ -148,69 +99,55 @@ export default function CompanionRail({
             </div>
           </div>
         ) : (
-          <p className="text-[11px] text-[#71717A] dark:text-[#8E8E98] leading-relaxed">
-            Use shields anytime in <span className="font-bold text-[#B45309] dark:text-[#F5B942]">Today</span>,{" "}
-            <span className="font-bold text-[#B45309] dark:text-[#F5B942]">Week</span>, or{" "}
-            <span className="font-bold text-[#B45309] dark:text-[#F5B942]">Month</span> view to protect busy days.
+          <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
+            All scheduled habits for this day are stamped. Apply shields anytime from Today, Week Grid, or Month view.
           </p>
         )}
       </SpotlightCard>
 
-      {/* ━━━━━ WEEKLY CONSISTENCY TRACKER ━━━━━ */}
-      <SpotlightCard className="p-5" spotlightOpacity={0.07}>
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-              Weekly Pulse
-            </span>
-            <h2 className="text-base font-extrabold font-display text-[#141416] dark:text-[#FAFAFA] mt-0.5">
-              Habit Consistency
-            </h2>
-          </div>
-
+      {/* Weekly Pulse Tracker */}
+      <SpotlightCard className="p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
+            Weekly Pulse
+          </h2>
           <button
+            type="button"
             onClick={onOpenWeeklyReview}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] text-[11px] font-bold hover:bg-[#E54837]/15 transition-colors cursor-pointer font-numeric"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF] font-mono text-xs font-bold hover:bg-[#1E449E] hover:text-white transition-colors"
           >
-            <Trophy className="w-3 h-3" />
-            <span>{weekPercent}% wk</span>
+            <Trophy className="w-3.5 h-3.5" />
+            <span>{weekPercent}% Scorecard</span>
           </button>
         </div>
 
         {weeklyHabits.length === 0 ? (
-          <p className="text-xs text-[#71717A] py-2">
-            Add your first habit to track weekly consistency and momentum here.
+          <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
+            Add a habit to inspect your 7-day consistency bars here.
           </p>
         ) : (
           <div className="space-y-2.5">
             {weeklyHabits.map((h) => {
-              const color = h.color || "#E54837";
+              const color = h.color || "#C53024";
               return (
                 <div
                   key={h.id}
-                  className="p-2.5 rounded-2xl bg-[#FAF9F6] dark:bg-[#15151B] border border-[#E2DFD7]/80 dark:border-[#24242C]"
+                  className="p-2.5 rounded-lg bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/10 dark:border-[#F3F6FA]/10 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2 h-2 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: color }}
-                      />
-                      <span className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA] truncate">
-                        {h.name}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-extrabold font-numeric text-[#52525B] dark:text-[#A1A1AA] flex-shrink-0">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#111524] dark:text-[#F3F6FA] truncate">
+                      {h.name}
+                    </span>
+                    <span className="font-mono font-bold text-[#4A5568] dark:text-[#98A4BE] flex-shrink-0">
                       {h.done}/7
                     </span>
                   </div>
-
-                  <div className="w-full h-1.5 rounded-full bg-[#ECEAE4] dark:bg-[#22222A] overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="w-full h-full origin-left transition-transform duration-200"
                       style={{
-                        width: `${h.pct}%`,
                         backgroundColor: color,
+                        transform: `scaleX(${h.pct / 100})`,
                       }}
                     />
                   </div>
@@ -221,76 +158,44 @@ export default function CompanionRail({
         )}
       </SpotlightCard>
 
-      {/* ━━━━━ SANCTUARY SHORTCUTS (2×2 BENTO) ━━━━━ */}
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/focus" className="group">
-          <SpotlightCard hoverLift accentColor="#E54837" className="p-4 h-full">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-9 h-9 rounded-xl bg-[#E54837]/12 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Timer className="w-4 h-4" />
-              </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#E54837] dark:group-hover:text-[#FF5C4A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-            <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Focus Timer</p>
-            <p className="text-[11px] text-[#71717A] mt-0.5">25m deep sprint</p>
-          </SpotlightCard>
-        </Link>
-
-        <Link href="/journal" className="group">
-          <SpotlightCard hoverLift accentColor="#D99B26" className="p-4 h-full">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-9 h-9 rounded-xl bg-[#D99B26]/12 dark:bg-[#F5B942]/15 text-[#D99B26] dark:text-[#F5B942] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#D99B26] dark:group-hover:text-[#F5B942] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-            <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Daily Journal</p>
-            <p className="text-[11px] text-[#71717A] mt-0.5">Codex reflection</p>
-          </SpotlightCard>
-        </Link>
-
-        <Link href="/analytics" className="group">
-          <SpotlightCard hoverLift accentColor="#E54837" className="p-4 h-full">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-9 h-9 rounded-xl bg-[#141416]/8 dark:bg-white/10 text-[#141416] dark:text-[#FAFAFA] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <BarChart3 className="w-4 h-4" />
-              </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#E54837] dark:group-hover:text-[#FF5C4A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-            <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Analytics</p>
-            <p className="text-[11px] text-[#71717A] mt-0.5">Charts &amp; exports</p>
-          </SpotlightCard>
-        </Link>
-
-        <Link href="/badges" className="group">
-          <SpotlightCard hoverLift accentColor="#F5B942" className="p-4 h-full">
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-9 h-9 rounded-xl bg-[#D99B26]/12 dark:bg-[#F5B942]/15 text-[#D99B26] dark:text-[#F5B942] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Award className="w-4 h-4" />
-              </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#D99B26] dark:group-hover:text-[#F5B942] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </div>
-            <p className="text-xs font-bold text-[#141416] dark:text-[#FAFAFA]">Badges</p>
-            <p className="text-[11px] text-[#71717A] mt-0.5">Milestone seals</p>
-          </SpotlightCard>
-        </Link>
+      {/* Studio Shortcuts (2x2 Grid) */}
+      <div className="grid grid-cols-2 gap-2.5">
+        {[
+          { href: "/focus", label: "Focus Timer", sub: "25m sprints", icon: Timer },
+          { href: "/journal", label: "Codex Journal", sub: "Ruled notes", icon: BookOpen },
+          { href: "/analytics", label: "Telemetry", sub: "13 charts", icon: BarChart3 },
+          { href: "/badges", label: "Badge Vault", sub: "75 milestones", icon: Award },
+        ].map((link) => {
+          const Icon = link.icon;
+          return (
+            <Link key={link.href} href={link.href} className="group block">
+              <SpotlightCard hoverLift className="p-3.5 h-full">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="w-8 h-8 rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] text-[#1E449E] dark:text-[#6B94FF] flex items-center justify-center">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#4A5568] group-hover:text-[#C53024] transition-colors" />
+                </div>
+                <p className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA]">
+                  {link.label}
+                </p>
+                <p className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE]">
+                  {link.sub}
+                </p>
+              </SpotlightCard>
+            </Link>
+          );
+        })}
       </div>
 
-      {/* ━━━━━ EDITORIAL DAILY WISDOM ━━━━━ */}
-      <SpotlightCard className="p-5" spotlightOpacity={0.05}>
-        <div className="flex items-start gap-3">
-          <div className="w-7 h-7 rounded-lg bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] flex items-center justify-center flex-shrink-0 mt-0.5">
-            <Sparkles className="w-3.5 h-3.5" />
-          </div>
-          <div className="space-y-1.5">
-            <p className="font-serif italic text-sm leading-relaxed text-[#141416] dark:text-[#EAEAEF]">
-              &ldquo;{quote.text}&rdquo;
-            </p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D99B26] dark:text-[#F5B942]">
-              — {quote.author}
-            </p>
-          </div>
-        </div>
+      {/* Studio Field Note */}
+      <SpotlightCard className="p-4">
+        <p className="font-serif italic text-sm leading-relaxed text-[#111524] dark:text-[#F3F6FA]">
+          &ldquo;{quote.text}&rdquo;
+        </p>
+        <p className="font-mono text-xs font-semibold text-[#1E449E] dark:text-[#6B94FF] mt-2">
+          {quote.author}
+        </p>
       </SpotlightCard>
     </aside>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Flame, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Flame, Plus, Sparkles, Trash2, X } from "lucide-react";
 import SpotlightCard from "@/components/dashboard/SpotlightCard";
 import { AFFIRMATION_PRESETS, Affirmation, CATEGORY_COLORS } from "./types";
 
@@ -40,29 +40,23 @@ export default function AffirmationsTab({
   return (
     <div className="space-y-5">
       {/* Toolbar & Category Filter */}
-      <SpotlightCard className="p-3.5 sm:p-4" spotlightOpacity={0.05}>
+      <SpotlightCard className="p-3.5 sm:p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 overflow-x-auto pb-0.5 sm:pb-0 custom-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 custom-scrollbar">
             {["all", "confidence", "wealth", "vitality", "peace", "mastery"].map((c) => {
               const active = affFilter === c;
               return (
                 <button
                   key={c}
+                  type="button"
                   onClick={() => setAffFilter(c)}
-                  className={`relative px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer whitespace-nowrap min-h-[44px] riso-stamp-btn ${
                     active
-                      ? "text-white dark:text-[#09090B]"
-                      : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
+                      ? "bg-[#1E449E] text-white dark:bg-[#6B94FF] dark:text-[#0E121E] shadow-[2px_2px_0px_#111524]"
+                      : "text-[#4A5568] dark:text-[#98A4BE] hover:bg-[#EEF3F8] dark:hover:bg-[#1D2437] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
                   }`}
                 >
-                  {active && (
-                    <motion.div
-                      layoutId="affFilterPill"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{c}</span>
+                  {c}
                 </button>
               );
             })}
@@ -70,19 +64,21 @@ export default function AffirmationsTab({
 
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
+              type="button"
               onClick={onOpenGuide}
-              className="text-[11px] font-bold text-[#71717A] hover:text-[#E54837] dark:hover:text-[#FF5C4A] px-2 py-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E449E] dark:text-[#6B94FF] hover:underline px-3 py-2 min-h-[44px] transition-colors cursor-pointer"
             >
-              Why this works →
+              <span>Why this works</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
+            <button
+              type="button"
               onClick={() => setShowAdd(!showAdd)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold shadow-sm hover:brightness-105 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Plus className="w-4 h-4" />
               <span>New Affirmation</span>
-            </motion.button>
+            </button>
           </div>
         </div>
       </SpotlightCard>
@@ -91,41 +87,45 @@ export default function AffirmationsTab({
       <AnimatePresence>
         {showAdd && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
           >
-            <SpotlightCard className="p-5 space-y-4" spotlightOpacity={0.07}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+            <SpotlightCard className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
                   Anchor New Identity Statement
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setShowAdd(false)}
-                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] cursor-pointer"
+                  aria-label="Close new affirmation form"
+                  className="min-w-[44px] min-h-[44px] rounded-lg text-[#4A5568] hover:text-[#111524] dark:text-[#98A4BE] dark:hover:text-[#F3F6FA] flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               <div>
-                <span className="text-[10px] font-bold text-[#71717A] uppercase tracking-[0.12em] mb-2 block">
+                <span className="font-mono text-xs font-semibold text-[#4A5568] dark:text-[#98A4BE] mb-2 block">
                   Pick from curated presets
                 </span>
-                <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+                <div className="flex gap-2.5 overflow-x-auto pb-2 custom-scrollbar">
                   {AFFIRMATION_PRESETS.map((p, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => {
                         setNewText(p.text);
                         setNewCat(p.category);
                       }}
-                      className="text-left text-xs p-3 rounded-2xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#16161C] hover:border-[#E54837]/50 transition-colors flex-shrink-0 max-w-[240px] cursor-pointer"
+                      className="text-left text-xs p-3 rounded-xl border border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#0E121E] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors flex-shrink-0 max-w-[240px] min-h-[44px] cursor-pointer"
                     >
-                      <span className="text-[10px] font-extrabold text-[#E54837] dark:text-[#FF5C4A] uppercase block mb-1">
+                      <span className="font-mono text-[11px] font-bold text-[#1E449E] dark:text-[#6B94FF] capitalize block mb-1">
                         {p.category}
                       </span>
-                      <p className="line-clamp-2 text-[#52525B] dark:text-[#D4D4D8] font-serif italic">
+                      <p className="line-clamp-2 text-[#4A5568] dark:text-[#98A4BE] font-serif italic">
                         &ldquo;{p.text}&rdquo;
                       </p>
                     </button>
@@ -137,15 +137,15 @@ export default function AffirmationsTab({
                 <textarea
                   value={newText}
                   onChange={(e) => setNewText(e.target.value)}
-                  placeholder='e.g., "I effortlessly sustain extraordinary focus and calm clarity."'
-                  className="w-full rounded-2xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] p-3.5 text-xs sm:text-sm font-medium outline-none focus:border-[#E54837] resize-none min-h-[76px]"
+                  placeholder='e.g., "I sustain focused attention and calm clarity every day."'
+                  className="w-full rounded-xl border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] p-3.5 text-base sm:text-sm font-serif font-medium text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF] resize-none min-h-[84px]"
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
                     value={newCat}
                     onChange={(e) => setNewCat(e.target.value as Affirmation["category"])}
-                    className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#16161C] px-3 py-2.5 text-xs font-bold outline-none"
+                    className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] px-3 py-2.5 min-h-[44px] text-base sm:text-xs font-bold text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E]"
                   >
                     <option value="confidence">Confidence &amp; Self-Trust</option>
                     <option value="wealth">Abundance &amp; Wealth</option>
@@ -155,8 +155,9 @@ export default function AffirmationsTab({
                   </select>
 
                   <button
+                    type="button"
                     onClick={submitNew}
-                    className="py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold hover:brightness-105 shadow-sm transition-all cursor-pointer"
+                    className="py-2.5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
                   >
                     Save Affirmation
                   </button>
@@ -178,87 +179,83 @@ export default function AffirmationsTab({
               <SpotlightCard
                 key={aff.id}
                 hoverLift
-                accentColor={catData.accent}
-                spotlightOpacity={0.09}
                 className={`p-5 flex flex-col justify-between ${
-                  practicedToday ? "border-[#D99B26]/50 dark:border-[#F5B942]/40" : ""
+                  practicedToday
+                    ? "border-[#1E449E] dark:border-[#6B94FF]"
+                    : ""
                 }`}
               >
-                {/* Left accent rail */}
-                <div
-                  aria-hidden="true"
-                  className="absolute left-0 top-5 bottom-5 w-1 rounded-r-full transition-opacity"
-                  style={{
-                    backgroundColor: catData.accent,
-                    opacity: practicedToday ? 1 : 0.45,
-                  }}
-                />
-
-                <div className="pl-2.5 space-y-3">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${catData.tag}`}>
+                    <span className={`font-mono text-[11px] font-bold px-2.5 py-1 rounded ${catData.tag}`}>
                       {catData.label}
                     </span>
                     <button
+                      type="button"
                       onClick={() => onDelete(aff.id)}
-                      className="p-1.5 rounded-lg text-[#71717A] hover:text-[#E54837] hover:bg-[#F5F4F0] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-lg text-[#4A5568] dark:text-[#98A4BE] hover:text-[#C53024] dark:hover:text-[#F26457] hover:bg-[#FDECEB] dark:hover:bg-[#F26457]/15 flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Delete affirmation"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <p className="font-serif italic text-base sm:text-lg font-medium text-[#141416] dark:text-[#FAFAFA] leading-relaxed">
+                  <p className="font-serif italic text-base sm:text-lg font-medium text-[#111524] dark:text-[#F3F6FA] leading-relaxed">
                     &ldquo;{aff.text}&rdquo;
                   </p>
                 </div>
 
-                <div className="pl-2.5 pt-4 mt-4 border-t border-[#E2DFD7]/70 dark:border-[#24242C] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 text-[11px] font-bold text-[#71717A] font-numeric">
-                    <span className="inline-flex items-center gap-1 text-[#D99B26] dark:text-[#F5B942]">
+                <div className="pt-4 mt-4 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#4A5568] dark:text-[#98A4BE] font-mono font-numeric">
+                    <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-[#F5B942]">
                       <Flame className="w-3.5 h-3.5 fill-current" />
-                      {aff.streak || 0}d
+                      <span>{aff.streak || 0}d</span>
                     </span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>{aff.practiceCount || 0} spoken</span>
                   </div>
 
-                  <motion.button
-                    whileTap={{ scale: 0.92 }}
+                  <button
+                    type="button"
                     onClick={() => onCharge(aff)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors min-h-[44px] riso-stamp-btn cursor-pointer ${
                       practicedToday
-                        ? "bg-[#D99B26]/14 text-[#B45309] dark:text-[#F5B942] border border-[#D99B26]/35 hover:bg-[#D99B26]/20"
-                        : "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] shadow-xs hover:opacity-90"
+                        ? "bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF] border border-[#1E449E]/35 dark:border-[#6B94FF]/35"
+                        : "bg-[#111524] dark:bg-[#F3F6FA] text-white dark:text-[#0E121E] shadow-[2px_2px_0px_#1E449E]"
                     }`}
                   >
                     {practicedToday ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="w-4 h-4" />
                         <span>Anchored</span>
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5 text-[#FF5C4A] dark:text-[#E54837]" />
+                        <Sparkles className="w-4 h-4 text-[#F26457] dark:text-[#C53024]" />
                         <span>Speak &amp; Charge</span>
                       </>
                     )}
-                  </motion.button>
+                  </button>
                 </div>
               </SpotlightCard>
             );
           })}
         </div>
       ) : (
-        <SpotlightCard className="p-10 text-center">
-          <Sparkles className="w-9 h-9 mx-auto text-[#E54837] dark:text-[#FF5C4A] mb-3" />
-          <h3 className="text-base font-extrabold font-display">No affirmations anchored yet</h3>
-          <p className="text-xs text-[#71717A] max-w-sm mx-auto mt-1 mb-4">
+        <SpotlightCard className="p-8 sm:p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#FDECEB] dark:bg-[#F26457]/15 border border-[#C53024]/30 text-[#C53024] dark:text-[#F26457] flex items-center justify-center mx-auto">
+            <Sparkles className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
+            No affirmations anchored yet
+          </h3>
+          <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] max-w-sm mx-auto">
             Speak an identity statement aloud once daily to rewire self-belief into calm certainty.
           </p>
           <button
+            type="button"
             onClick={() => setShowAdd(true)}
-            className="px-5 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
           >
             Write First Affirmation
           </button>

@@ -1,443 +1,228 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Link from "next/link";
+import AnimatedNumber from "./AnimatedNumber";
+import { DashboardViewMode } from "./types";
 import {
   Plus,
-  Layers,
-  SlidersHorizontal,
-  Trophy,
+  LayoutTemplate,
   Flame,
   Shield,
-  Sparkles,
-  CheckCircle2,
-  TrendingUp,
-  Share2,
+  CheckCheck,
+  Trophy,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
-import SpotlightCard from "./SpotlightCard";
-import AnimatedNumber from "./AnimatedNumber";
-import { Habit, HabitLogMap, formatDate, formatFullDay, getDayName, getTimeGreeting } from "./types";
 
 interface DashboardHeroBentoProps {
   userName: string;
   selectedDate: string;
   today: string;
-  habits: Habit[];
-  completedLogs: HabitLogMap;
-  weekDates: string[];
-  selectedCompletedCount: number;
-  selectedProgressRate: number;
-  bestActiveStreak: number;
-  topStreakHabit: { name: string; streak: number } | null;
+  completedCount: number;
+  totalCount: number;
+  bestStreak: number;
+  topStreakHabitName?: string | null;
   weekPercent: number;
-  totalWeekCompleted: number;
-  totalWeekPossible: number;
   availableShields: number;
-  totalQuitSavings: number;
-  onAddHabit: () => void;
+  viewMode: DashboardViewMode;
+  railOpen: boolean;
+  onToggleRail: () => void;
+  onChangeView: (mode: DashboardViewMode) => void;
+  onCompleteAll: () => void;
+  onOpenNewHabit: () => void;
   onOpenTemplates: () => void;
   onOpenWeeklyReview: () => void;
-  onSelectDate: (date: string) => void;
-  onShareTopStreak: (habit: { name: string; streak: number }) => void;
 }
 
 export default function DashboardHeroBento({
   userName,
   selectedDate,
   today,
-  habits,
-  completedLogs,
-  weekDates,
-  selectedCompletedCount,
-  selectedProgressRate,
-  bestActiveStreak,
-  topStreakHabit,
+  completedCount,
+  totalCount,
+  bestStreak,
   weekPercent,
-  totalWeekCompleted,
-  totalWeekPossible,
   availableShields,
-  totalQuitSavings,
-  onAddHabit,
+  viewMode,
+  railOpen,
+  onToggleRail,
+  onChangeView,
+  onCompleteAll,
+  onOpenNewHabit,
   onOpenTemplates,
   onOpenWeeklyReview,
-  onSelectDate,
-  onShareTopStreak,
 }: DashboardHeroBentoProps) {
-  const pct = Math.round(selectedProgressRate * 100);
-  const remainingCount = Math.max(0, habits.length - selectedCompletedCount);
-  const isPerfectDay = habits.length > 0 && remainingCount === 0;
-  const ringCircumference = 2 * Math.PI * 24;
-  const ringOffset = ringCircumference - ringCircumference * selectedProgressRate;
+  const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+  const allDone = totalCount > 0 && completedCount >= totalCount;
 
-  const activeChainsCount = habits.filter((h) => completedLogs[h.id]?.has(today)).length;
+  const formattedDay = new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Morning Ledger" : hour < 17 ? "Afternoon Ledger" : "Evening Ledger";
 
   return (
-    <section className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-      {/* ━━━━━ HERO COMMAND CARD (7 cols) ━━━━━ */}
-      <SpotlightCard
-        accentColor={isPerfectDay ? "#F5B942" : "#E54837"}
-        spotlightOpacity={0.09}
-        className="xl:col-span-7 p-5 sm:p-7 flex flex-col justify-between relative"
-      >
-        {/* Ambient corner aura */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-20 dark:opacity-25 bg-gradient-to-br from-[#FF5C4A] via-[#F5B942] to-transparent"
-        />
-
-        <div className="space-y-4">
-          {/* Status / Greeting Eyebrow */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1 rounded-2xl sm:rounded-full bg-[#F5F4F0] dark:bg-[#1A1A20] border border-[#E2DFD7] dark:border-[#27272E]">
-              <span className="relative flex h-2 w-2">
-                <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    isPerfectDay ? "bg-[#D99B26] dark:bg-[#F5B942]" : "bg-[#E54837] dark:bg-[#FF5C4A]"
-                  }`}
-                />
-                <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${
-                    isPerfectDay ? "bg-[#D99B26] dark:bg-[#F5B942]" : "bg-[#E54837] dark:bg-[#FF5C4A]"
-                  }`}
-                />
-              </span>
-              <span className="text-[11px] font-bold text-[#141416] dark:text-[#FAFAFA]">
-                {getTimeGreeting()}, {userName}
-              </span>
-              <span className="text-[#D4D4D8] dark:text-[#3F3F46]">•</span>
-              <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
-                {formatFullDay(selectedDate)}
-              </span>
-            </div>
-
-            {isPerfectDay && (
-              <motion.span
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#E54837]/15 to-[#D99B26]/20 border border-[#D99B26]/35 text-[11px] font-extrabold text-[#C93A2B] dark:text-[#F5B942]"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Perfect Day Unlocked</span>
-              </motion.span>
-            )}
-          </div>
-
-          {/* Editorial Headline */}
-          <div className="space-y-1.5 max-w-xl">
-            <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold font-display tracking-tight leading-[1.1] text-[#141416] dark:text-[#FAFAFA]">
-              {habits.length === 0 ? (
-                <>
-                  Craft your daily{" "}
-                  <span className="text-gradient-brand">ritual rhythm.</span>
-                </>
-              ) : isPerfectDay ? (
-                <>
-                  Every ritual{" "}
-                  <span className="text-gradient-brand">sealed for today.</span>
-                </>
-              ) : (
-                <>
-                  Daily Habit{" "}
-                  <span className="text-gradient-brand">Studio</span>
-                </>
-              )}
+    <section className="rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/20 dark:border-[#F3F6FA]/20 shadow-[2px_2px_0px_#1E449E] dark:shadow-[2px_2px_0px_#06080F] p-5 sm:p-6 space-y-5">
+      {/* Top Row: Heading + Primary Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+              {greeting}, {userName}
             </h1>
-
-            <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-              {habits.length === 0
-                ? "Start with 2 or 3 keystone habits. Check in daily to forge streaks and protect busy days."
-                : isPerfectDay
-                ? `All ${habits.length} daily habits completed for ${
-                    selectedDate === today ? "today" : formatDate(selectedDate)
-                  }. Your consistency compounds.`
-                : `${remainingCount} ${
-                    remainingCount === 1 ? "habit" : "habits"
-                  } remaining to close ${
-                    selectedDate === today ? "today's" : `${formatDate(selectedDate)}'s`
-                  } ring — ${activeChainsCount} checked so far today.`}
-            </p>
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#1E449E] dark:text-[#6B94FF]">
+              {selectedDate === today ? `Today · ${formattedDay}` : formattedDay}
+            </span>
           </div>
+          <p className="hidden lg:block text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE]">
+            Press <kbd className="font-mono px-1.5 py-0.5 rounded border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E]">N</kbd> to add a habit or switch between Today, Week, and Month views with <kbd className="font-mono px-1.5 py-0.5 rounded border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E]">1</kbd>–<kbd className="font-mono px-1.5 py-0.5 rounded border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E]">3</kbd>.
+          </p>
         </div>
 
-        {/* Action Cluster */}
-        <div className="mt-6 pt-4 border-t border-[#E2DFD7]/70 dark:border-[#24242A]/80 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <motion.button
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={onAddHabit}
-              className="group relative overflow-hidden inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] text-xs font-bold shadow-md shadow-black/15 dark:shadow-black/40 transition-all cursor-pointer"
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenTemplates}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] text-xs font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] min-h-[44px]"
+          >
+            <LayoutTemplate className="w-4 h-4 text-[#1E449E] dark:text-[#6B94FF]" />
+            <span>20 Templates</span>
+          </button>
+
+          {!allDone && totalCount > 0 && viewMode === "today" && (
+            <button
+              type="button"
+              onClick={onCompleteAll}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#1E449E]/40 bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-xs font-bold text-[#1E449E] dark:text-[#6B94FF] hover:bg-[#1E449E] hover:text-white transition-colors min-h-[44px]"
             >
-              <span className="w-4 h-4 rounded-md bg-gradient-to-br from-[#FF5C4A] to-[#F5B942] flex items-center justify-center text-white">
-                <Plus className="w-3 h-3 stroke-[3]" />
+              <CheckCheck className="w-4 h-4" />
+              <span>Stamp Remaining</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onOpenNewHabit}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] text-xs sm:text-sm font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px]"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Habit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleRail}
+            aria-label={railOpen ? "Hide sidebar companion panel" : "Show sidebar companion panel"}
+            className="hidden xl:inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#111524]/18 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E]"
+          >
+            {railOpen ? (
+              <PanelRightClose className="w-4 h-4" />
+            ) : (
+              <PanelRightOpen className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Row: Telemetry Strip & Mode Switcher */}
+      <div className="pt-4 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+          <div className="rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 px-3 py-2.5">
+            <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] block">
+              Day Progress
+            </span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-lg font-display font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                <AnimatedNumber value={pct} suffix="%" />
               </span>
-              <span>New Habit</span>
-            </motion.button>
+              <span className="font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                ({completedCount}/{totalCount})
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 overflow-hidden">
+              <div
+                className="w-full h-full bg-[#C53024] dark:bg-[#F26457] origin-left transition-transform duration-200"
+                style={{ transform: `scaleX(${pct / 100})` }}
+              />
+            </div>
+          </div>
 
-            <motion.button
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={onOpenTemplates}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#16161B] border border-[#E2DFD7] dark:border-[#27272E] hover:border-[#D99B26]/50 text-xs font-bold text-[#141416] dark:text-[#FAFAFA] transition-colors cursor-pointer"
-            >
-              <Layers className="w-3.5 h-3.5 text-[#D99B26] dark:text-[#F5B942]" />
-              <span>Templates</span>
-            </motion.button>
-
-            <Link
-              href="/habits"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-[#16161B] border border-[#E2DFD7] dark:border-[#27272E] hover:border-[#71717A]/50 text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Manage</span>
-            </Link>
+          <div className="rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 px-3 py-2.5">
+            <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] block">
+              Top Streak
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <Flame className="w-4 h-4 text-[#C53024] dark:text-[#F26457] fill-current" />
+              <span className="text-lg font-display font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                {bestStreak}d
+              </span>
+            </div>
           </div>
 
           <button
+            type="button"
             onClick={onOpenWeeklyReview}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E54837]/10 dark:bg-[#FF5C4A]/12 border border-[#E54837]/20 dark:border-[#FF5C4A]/25 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A] hover:bg-[#E54837]/15 transition-colors cursor-pointer"
+            className="rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 px-3 py-2.5 text-left hover:border-[#1E449E] transition-colors"
           >
-            <Trophy className="w-3.5 h-3.5" />
-            <span className="font-numeric">Scorecard • {weekPercent}%</span>
+            <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] block">
+              Week Pulse
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <Trophy className="w-4 h-4 text-[#1E449E] dark:text-[#6B94FF]" />
+              <span className="text-lg font-display font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                {weekPercent}%
+              </span>
+            </div>
           </button>
+
+          <div className="rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 px-3 py-2.5">
+            <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] block">
+              Streak Shields
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <Shield className="w-4 h-4 text-[#B45309] dark:text-[#F5B942]" />
+              <span className="text-lg font-display font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
+                {availableShields}/2
+              </span>
+            </div>
+          </div>
         </div>
-      </SpotlightCard>
 
-      {/* ━━━━━ TELEMETRY BENTO 2×2 GRID (5 cols) ━━━━━ */}
-      <div className="xl:col-span-5 grid grid-cols-2 gap-3.5">
-        {/* KPI 1: Today's Completion Ring */}
-        <SpotlightCard
-          hoverLift
-          accentColor="#E54837"
-          className="p-4 sm:p-5 flex flex-col justify-between"
+        {/* View Mode Switcher */}
+        <div
+          role="tablist"
+          aria-label="Dashboard view mode"
+          className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 self-start md:self-auto"
         >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-                {selectedDate === today ? "Today's Ring" : "Selected Day"}
-              </span>
-              <div className="mt-1 flex items-baseline gap-1">
-                <AnimatedNumber
-                  value={pct}
-                  suffix="%"
-                  className="text-2xl sm:text-3xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]"
-                />
-              </div>
-            </div>
-
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 60 60">
-                <circle
-                  cx="30"
-                  cy="30"
-                  r="24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5.5"
-                  className="text-[#ECEAE4] dark:text-[#1D1D24]"
-                />
-                <circle
-                  cx="30"
-                  cy="30"
-                  r="24"
-                  fill="none"
-                  stroke="url(#heroRingGrad)"
-                  strokeWidth="5.5"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringOffset}
-                  className="transition-all duration-700 ease-out"
-                />
-                <defs>
-                  <linearGradient id="heroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FF5C4A" />
-                    <stop offset="100%" stopColor="#F5B942" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                {isPerfectDay ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />
-                ) : (
-                  <span className="text-[10px] font-extrabold font-numeric text-[#52525B] dark:text-[#A1A1AA]">
-                    {selectedCompletedCount}/{habits.length}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-3 pt-2.5 border-t border-[#E2DFD7]/60 dark:border-[#24242A]/70 flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-[#52525B] dark:text-[#A1A1AA]">
-              {selectedCompletedCount} of {habits.length} done
-            </span>
-            <span className="font-bold text-[#E54837] dark:text-[#FF5C4A]">
-              {isPerfectDay ? "100%" : `${remainingCount} left`}
-            </span>
-          </div>
-        </SpotlightCard>
-
-        {/* KPI 2: Peak Active Streak */}
-        <SpotlightCard
-          hoverLift
-          accentColor="#F5B942"
-          className="p-4 sm:p-5 flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-                Peak Streak
-              </span>
-              <div className="mt-1 flex items-baseline gap-1">
-                <AnimatedNumber
-                  value={bestActiveStreak}
-                  className="text-2xl sm:text-3xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]"
-                />
-                <span className="text-xs font-bold text-[#71717A]">days</span>
-              </div>
-            </div>
-
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#E54837]/15 to-[#D99B26]/20 border border-[#E54837]/25 flex items-center justify-center flex-shrink-0">
-              <Flame className="w-5 h-5 text-[#E54837] dark:text-[#FF5C4A] fill-current" />
-            </div>
-          </div>
-
-          <div className="mt-3 pt-2.5 border-t border-[#E2DFD7]/60 dark:border-[#24242A]/70 flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-medium text-[#52525B] dark:text-[#A1A1AA] truncate">
-              {topStreakHabit && topStreakHabit.streak > 0
-                ? topStreakHabit.name
-                : "Start your chain"}
-            </span>
-            {topStreakHabit && topStreakHabit.streak > 0 && (
+          {(
+            [
+              { id: "today", label: "Today", key: "1" },
+              { id: "week", label: "Week Grid", key: "2" },
+              { id: "month", label: "Month", key: "3" },
+            ] as const
+          ).map((mode) => {
+            const active = viewMode === mode.id;
+            return (
               <button
-                onClick={() => onShareTopStreak(topStreakHabit)}
-                className="p-1 rounded-md text-[#E54837] dark:text-[#FF5C4A] hover:bg-[#E54837]/10 transition-colors flex-shrink-0 cursor-pointer"
-                title="Share top streak card"
+                key={mode.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onChangeView(mode.id)}
+                className={`px-3 py-2 rounded-md text-xs font-bold transition-colors min-h-[44px] ${
+                  active
+                    ? "bg-[#111524] text-white dark:bg-[#F3F6FA] dark:text-[#0E121E]"
+                    : "text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
+                }`}
               >
-                <Share2 className="w-3.5 h-3.5" />
+                {mode.label}
               </button>
-            )}
-          </div>
-        </SpotlightCard>
-
-        {/* KPI 3: Weekly Sparkline Bars */}
-        <SpotlightCard
-          hoverLift
-          accentColor="#E54837"
-          className="p-4 sm:p-5 flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-              Week Pace
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold font-numeric text-[#E54837] dark:text-[#FF5C4A]">
-              <TrendingUp className="w-3 h-3" />
-              {weekPercent}%
-            </span>
-          </div>
-
-          {/* Interactive 7-day micro bar chart */}
-          <div className="flex items-end justify-between gap-1.5 h-12 pt-1">
-            {weekDates.map((d) => {
-              const total = habits.length;
-              const done = habits.filter((h) => completedLogs[h.id]?.has(d)).length;
-              const ratio = total > 0 ? done / total : 0;
-              const isSelected = d === selectedDate;
-              const isDayToday = d === today;
-              const barPct = total > 0 && done > 0 ? Math.max(18, Math.round(ratio * 100)) : 10;
-
-              return (
-                <button
-                  key={d}
-                  onClick={() => onSelectDate(d)}
-                  title={`${formatDate(d)}: ${done}/${total} habits`}
-                  className="flex-1 flex flex-col items-center gap-1 h-full justify-end group cursor-pointer"
-                >
-                  <div className="w-full flex-1 flex items-end justify-center">
-                    <div
-                      className={`w-full max-w-[14px] rounded-full transition-all duration-300 ${
-                        done > 0
-                          ? isSelected
-                            ? "bg-gradient-to-t from-[#E54837] to-[#D99B26] dark:from-[#FF5C4A] dark:to-[#F5B942] shadow-xs"
-                            : "bg-[#E54837]/55 dark:bg-[#FF5C4A]/55 group-hover:bg-[#E54837] dark:group-hover:bg-[#FF5C4A]"
-                          : isSelected
-                          ? "bg-[#141416]/25 dark:bg-white/25"
-                          : "bg-[#ECEAE4] dark:bg-[#1F1F27] group-hover:bg-[#D4D0C7] dark:group-hover:bg-[#2B2B35]"
-                      }`}
-                      style={{ height: `${barPct}%` }}
-                    />
-                  </div>
-                  <span
-                    className={`text-[9px] font-bold leading-none ${
-                      isSelected
-                        ? "text-[#141416] dark:text-[#FAFAFA]"
-                        : isDayToday
-                        ? "text-[#E54837] dark:text-[#FF5C4A]"
-                        : "text-[#71717A]"
-                    }`}
-                  >
-                    {getDayName(d).charAt(0)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </SpotlightCard>
-
-        {/* KPI 4: Shields & Week Volume / Quit Savings */}
-        <SpotlightCard
-          hoverLift
-          accentColor="#D99B26"
-          className="p-4 sm:p-5 flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
-                {totalQuitSavings > 0 ? "Quit Savings" : "Shield Vault"}
-              </span>
-              <div className="mt-1 flex items-baseline gap-1">
-                {totalQuitSavings > 0 ? (
-                  <AnimatedNumber
-                    value={Math.round(totalQuitSavings)}
-                    prefix="$"
-                    className="text-2xl sm:text-3xl font-extrabold font-display text-[#D99B26] dark:text-[#F5B942]"
-                  />
-                ) : (
-                  <>
-                    <AnimatedNumber
-                      value={availableShields}
-                      className="text-2xl sm:text-3xl font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]"
-                    />
-                    <span className="text-xs font-bold text-[#71717A]">/ 2</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="w-10 h-10 rounded-2xl bg-[#D99B26]/12 dark:bg-[#F5B942]/15 border border-[#D99B26]/30 flex items-center justify-center flex-shrink-0">
-              <Shield className="w-5 h-5 text-[#D99B26] dark:text-[#F5B942]" />
-            </div>
-          </div>
-
-          <div className="mt-3 pt-2.5 border-t border-[#E2DFD7]/60 dark:border-[#24242A]/70 flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-[#52525B] dark:text-[#A1A1AA] font-numeric">
-              {totalWeekCompleted}/{totalWeekPossible || 0} this wk
-            </span>
-            <div className="flex items-center gap-1">
-              {[0, 1].map((idx) => (
-                <span
-                  key={idx}
-                  title={idx < availableShields ? "Streak shield ready" : "Shield used this week"}
-                  className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                    idx < availableShields
-                      ? "bg-[#D99B26] dark:bg-[#F5B942] shadow-[0_0_8px_rgba(245,185,66,0.6)]"
-                      : "bg-[#E2DFD7] dark:bg-[#27272E]"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </SpotlightCard>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

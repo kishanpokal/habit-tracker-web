@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bold,
@@ -114,71 +114,61 @@ export default function JournalWorkspace({
   onDelete,
   onDismissStamp,
 }: JournalWorkspaceProps) {
-  const [sheetCandle, setSheetCandle] = useState({ x: 300, y: 180, active: false });
   const activeMoodInfo = getMoodInfo(mood);
+  const ActiveMoodIcon = activeMoodInfo?.icon;
   const sprintMin = String(Math.floor(sprintSeconds / 60)).padStart(1, "0");
   const sprintSec = String(sprintSeconds % 60).padStart(2, "0");
 
   return (
-    <div className="lg:col-span-8 space-y-4">
-      {/* ━━━━━ 1. MOOD CHECK-IN STRIP ━━━━━ */}
-      <SpotlightCard
-        className="p-4 sm:p-5"
-        accentColor={activeMoodInfo?.color || "#E54837"}
-        spotlightOpacity={0.07}
-      >
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
+    <div className="lg:col-span-8 space-y-4 min-w-0">
+      {/* 1. Mood Check-In Strip */}
+      <SpotlightCard className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="text-sm font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
             How does today feel?
-          </span>
-          {activeMoodInfo ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E54837]/10 dark:bg-[#FF5C4A]/14 text-xs font-bold text-[#E54837] dark:text-[#FF5C4A]">
-              <span>{activeMoodInfo.emoji}</span>
+          </h2>
+          {activeMoodInfo && ActiveMoodIcon ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E9EFFC] dark:bg-[#6B94FF]/15 border border-[#1E449E]/30 dark:border-[#6B94FF]/35 text-xs font-bold text-[#1E449E] dark:text-[#6B94FF]">
+              <ActiveMoodIcon className="w-3.5 h-3.5" />
               <span>{activeMoodInfo.label}</span>
             </span>
           ) : (
-            <span className="text-[11px] font-medium text-[#71717A]">Select a mood seal</span>
+            <span className="font-mono text-xs font-medium text-[#4A5568] dark:text-[#98A4BE]">
+              Select a mood seal
+            </span>
           )}
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {MOODS.map((m) => {
             const active = normalizeMood(mood) === m.key;
+            const MoodIcon = m.icon;
             return (
-              <motion.button
+              <button
                 key={m.key}
                 type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.94 }}
                 onClick={() => onSelectMood(m.key)}
-                className={`relative py-2.5 px-2 rounded-2xl border text-center transition-colors flex flex-col items-center gap-1 cursor-pointer ${
+                className={`min-h-[56px] py-2.5 px-2 rounded-xl border text-center transition-colors flex flex-col items-center justify-center gap-1 cursor-pointer ${
                   active
-                    ? "border-transparent text-white dark:text-[#09090B]"
-                    : "bg-[#FAF9F6] dark:bg-[#15151B] border-[#E2DFD7] dark:border-[#24242C] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#71717A]/50"
+                    ? "bg-[#111524] dark:bg-[#F3F6FA] border-[#111524] dark:border-[#F3F6FA] text-white dark:text-[#0E121E] shadow-[2px_2px_0px_#C53024] dark:shadow-[2px_2px_0px_#F26457]"
+                    : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/14 text-[#4A5568] dark:text-[#98A4BE] hover:border-[#1E449E]/50 hover:text-[#111524] dark:hover:text-[#F3F6FA]"
                 }`}
               >
-                {active && (
-                  <motion.div
-                    layoutId="journalMoodPill"
-                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                    className="absolute inset-0 rounded-2xl bg-[#141416] dark:bg-[#FAFAFA] shadow-md"
-                  />
-                )}
-                <span className="relative z-10 text-xl leading-none">{m.emoji}</span>
-                <span className="relative z-10 text-[10px] font-bold">{m.label}</span>
-              </motion.button>
+                <MoodIcon className="w-4 h-4" />
+                <span className="text-[11px] font-bold">{m.label}</span>
+              </button>
             );
           })}
         </div>
       </SpotlightCard>
 
-      {/* ━━━━━ 2. GUIDED TEMPLATES + DAILY PROMPT ━━━━━ */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-        <SpotlightCard className="md:col-span-5 p-4 space-y-2.5" spotlightOpacity={0.05}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A] block">
+      {/* 2. Guided Frameworks + Daily Prompt */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <SpotlightCard className="md:col-span-5 p-4 space-y-2.5">
+          <h2 className="text-sm font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
             Guided Frameworks
-          </span>
-          <div className="flex flex-wrap gap-1.5">
+          </h2>
+          <div className="flex flex-wrap gap-2">
             {GUIDED_TEMPLATES.map((tpl) => {
               const Icon = tpl.icon;
               return (
@@ -186,9 +176,9 @@ export default function JournalWorkspace({
                   key={tpl.id}
                   type="button"
                   onClick={() => onApplyTemplate(tpl.body)}
-                  className="px-2.5 py-1.5 rounded-xl bg-[#F5F4F0] dark:bg-[#191921] border border-[#E2DFD7] dark:border-[#26262F] hover:border-[#E54837]/45 hover:text-[#E54837] dark:hover:text-[#FF5C4A] text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-lg bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 hover:border-[#1E449E] hover:text-[#1E449E] dark:hover:border-[#6B94FF] dark:hover:text-[#6B94FF] text-xs font-bold text-[#111524] dark:text-[#F3F6FA] flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Icon className="w-3 h-3" />
+                  <Icon className="w-3.5 h-3.5 text-[#1E449E] dark:text-[#6B94FF]" />
                   <span>{tpl.label}</span>
                 </button>
               );
@@ -196,117 +186,126 @@ export default function JournalWorkspace({
           </div>
         </SpotlightCard>
 
-        <SpotlightCard
-          className="md:col-span-7 p-4 flex items-start justify-between gap-3"
-          accentColor="#D99B26"
-          spotlightOpacity={0.07}
-        >
-          <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D99B26] dark:text-[#F5B942] flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Today&apos;s Reflection Prompt
-            </span>
-            <p className="text-xs font-serif italic text-[#141416] dark:text-[#FAFAFA] leading-relaxed">
+        <SpotlightCard className="md:col-span-7 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <h2 className="text-sm font-extrabold font-display text-[#B45309] dark:text-[#F5B942] flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 flex-shrink-0" />
+              <span>Today&apos;s Reflection Prompt</span>
+            </h2>
+            <p className="text-xs sm:text-sm font-serif italic text-[#111524] dark:text-[#F3F6FA] leading-relaxed">
               &ldquo;{WRITING_PROMPTS[promptIndex]}&rdquo;
             </p>
           </div>
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-start">
             <button
               type="button"
               onClick={onInsertPrompt}
-              className="px-2.5 py-1.5 rounded-xl bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/20 text-[11px] font-bold hover:brightness-110 cursor-pointer"
+              className="min-h-[44px] px-3 rounded-lg bg-[#FDECEB] dark:bg-[#F26457]/16 text-[#C53024] dark:text-[#F26457] border border-[#C53024]/30 dark:border-[#F26457]/35 text-xs font-bold hover:bg-[#C53024] hover:text-white dark:hover:bg-[#F26457] dark:hover:text-[#0E121E] transition-colors cursor-pointer"
             >
               Use
             </button>
             <button
               type="button"
               onClick={onShufflePrompt}
-              className="p-1.5 rounded-xl text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] hover:bg-[#F5F4F0] dark:hover:bg-[#1C1C24] transition-colors cursor-pointer"
+              aria-label="Shuffle reflection prompt"
+              className="min-w-[44px] min-h-[44px] rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA] hover:border-[#1E449E]/45 flex items-center justify-center transition-colors cursor-pointer"
               title="Shuffle prompt"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
             </button>
           </div>
         </SpotlightCard>
       </div>
 
-      {/* ━━━━━ 3. TACTILE NOTEBOOK SHEET + 3-SECOND STAMP RECOIL ━━━━━ */}
+      {/* 3. Tactile Editorial Notebook Sheet + 3-Second Stamp Recoil */}
       <motion.div
         animate={
           showCodexStamp
             ? {
-                scale: [1, 0.984, 1.005, 1],
+                scale: [1, 0.986, 1.004, 1],
                 y: [0, 4, -2, 0],
               }
             : { scale: 1, y: 0 }
         }
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="relative rounded-3xl border border-[#E2DFD7] dark:border-[#24242C] bg-white/95 dark:bg-[#111114]/95 shadow-[0_1px_2px_rgba(20,20,22,0.04),0_14px_34px_-16px_rgba(20,20,22,0.1)] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_20px_48px_-20px_rgba(0,0,0,0.85)] overflow-hidden"
+        className="relative rounded-xl border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-white dark:bg-[#161B2A] shadow-[2px_2px_0px_#1E449E] dark:shadow-[2px_2px_0px_#06080F] overflow-hidden"
       >
-        {/* Physical Bookmark Ribbon */}
-        <motion.button
+        {/* Physical Bookmark Ribbon (transform-only y offset, min 44x44 hit target) */}
+        <button
           type="button"
           onClick={onToggleBookmark}
-          animate={{ height: isBookmarked ? 48 : 28 }}
-          whileHover={{ height: isBookmarked ? 52 : 36 }}
-          transition={{ type: "spring", stiffness: 360, damping: 24 }}
-          className={`absolute top-0 right-8 z-20 w-6 rounded-b-md bg-gradient-to-b from-[#E54837] to-[#D99B26] text-white flex items-end justify-center pb-1.5 shadow-md cursor-pointer ${
-            isBookmarked ? "opacity-100" : "opacity-75 hover:opacity-100"
-          }`}
+          aria-label={isBookmarked ? "Starred Entry" : "Bookmark this entry"}
           title={isBookmarked ? "Starred Entry" : "Bookmark this entry"}
+          className="absolute top-0 right-3 z-20 min-w-[44px] min-h-[44px] flex items-start justify-center cursor-pointer"
         >
-          <Star className={`w-3 h-3 ${isBookmarked ? "fill-white" : ""}`} />
-        </motion.button>
+          <motion.span
+            animate={{ y: isBookmarked ? 0 : -6 }}
+            whileHover={{ y: isBookmarked ? 2 : -2 }}
+            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+            className={`w-7 h-10 rounded-b-lg border-x border-b flex items-end justify-center pb-1.5 transition-colors ${
+              isBookmarked
+                ? "bg-[#C53024] dark:bg-[#F26457] border-[#111524] text-white dark:text-[#0E121E]"
+                : "bg-[#E9EFFC] dark:bg-[#1D2437] border-[#1E449E]/40 dark:border-[#6B94FF]/40 text-[#1E449E] dark:text-[#6B94FF]"
+            }`}
+          >
+            <Star className={`w-3.5 h-3.5 ${isBookmarked ? "fill-current" : ""}`} />
+          </motion.span>
+        </button>
 
         {/* Studio Editor Toolbar */}
-        <div className="px-4 sm:px-5 py-3 border-b border-[#E2DFD7] dark:border-[#24242C] bg-[#FAF9F6] dark:bg-[#15151B] flex flex-wrap items-center justify-between gap-2 pr-16">
-          <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="px-3 sm:px-5 py-2.5 border-b border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#121726] flex flex-wrap items-center justify-between gap-2 pr-14">
+          <div className="flex items-center gap-2 flex-wrap">
             {/* Markdown Format Chips */}
-            <div className="flex items-center gap-0.5 bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#26262F] rounded-xl p-0.5">
+            <div className="flex items-center gap-0.5 bg-white dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 rounded-lg p-0.5">
               <button
                 type="button"
                 onClick={() => onInsertFormatting("**", "**")}
-                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26] transition-colors cursor-pointer"
+                aria-label="Bold"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#111524] dark:text-[#F3F6FA] hover:bg-[#EEF3F8] dark:hover:bg-[#1D2437] transition-colors cursor-pointer"
                 title="Bold"
               >
-                <Bold className="w-3.5 h-3.5" />
+                <Bold className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onInsertFormatting("*", "*")}
-                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26] transition-colors cursor-pointer"
+                aria-label="Italic"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#111524] dark:text-[#F3F6FA] hover:bg-[#EEF3F8] dark:hover:bg-[#1D2437] transition-colors cursor-pointer"
                 title="Italic"
               >
-                <Italic className="w-3.5 h-3.5" />
+                <Italic className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onInsertFormatting("- ")}
-                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26] transition-colors cursor-pointer"
+                aria-label="Bullet List"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#111524] dark:text-[#F3F6FA] hover:bg-[#EEF3F8] dark:hover:bg-[#1D2437] transition-colors cursor-pointer"
                 title="Bullet List"
               >
-                <List className="w-3.5 h-3.5" />
+                <List className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onInsertFormatting("> ")}
-                className="p-1.5 rounded-lg hover:bg-[#ECEAE4] dark:hover:bg-[#1F1F26] transition-colors cursor-pointer"
+                aria-label="Quote"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[#111524] dark:text-[#F3F6FA] hover:bg-[#EEF3F8] dark:hover:bg-[#1D2437] transition-colors cursor-pointer"
                 title="Quote"
               >
-                <Quote className="w-3.5 h-3.5" />
+                <Quote className="w-4 h-4" />
               </button>
             </div>
 
             {/* Font Nib Switcher */}
-            <div className="flex items-center gap-0.5 bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#26262F] rounded-xl p-0.5">
+            <div className="flex flex-wrap items-center gap-0.5 bg-white dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 rounded-lg p-0.5">
               {(["serif", "typewriter", "handwriting", "mono"] as FontMode[]).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => onChangeFontMode(f)}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-bold capitalize transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 rounded-md text-xs font-bold capitalize transition-colors cursor-pointer ${
                     fontMode === f
-                      ? "bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B]"
-                      : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
+                      ? "bg-[#111524] dark:bg-[#F3F6FA] text-white dark:text-[#0E121E]"
+                      : "text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
                   }`}
                 >
                   {f === "handwriting" ? "Script" : f}
@@ -318,7 +317,7 @@ export default function JournalWorkspace({
             <button
               type="button"
               onClick={onCyclePaperMode}
-              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#26262F] text-[10px] font-bold text-[#52525B] dark:text-[#A1A1AA] hover:border-[#71717A] transition-colors cursor-pointer"
+              className="min-h-[44px] px-3 rounded-lg bg-white dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 text-xs font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] dark:hover:border-[#6B94FF] transition-colors cursor-pointer"
             >
               {paperMode === "ruled" && "Ruled Paper"}
               {paperMode === "dotgrid" && "Dot Grid"}
@@ -331,51 +330,30 @@ export default function JournalWorkspace({
           <button
             type="button"
             onClick={onToggleSprint}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold font-numeric transition-all cursor-pointer ${
+            className={`min-h-[44px] flex items-center gap-1.5 px-3 rounded-lg border font-mono text-xs font-bold font-numeric transition-colors cursor-pointer ${
               sprintRunning
-                ? "bg-[#E54837]/12 border-[#E54837]/40 text-[#E54837] dark:text-[#FF5C4A] shadow-xs"
-                : "bg-white dark:bg-[#111114] border-[#E2DFD7] dark:border-[#26262F] text-[#52525B] dark:text-[#A1A1AA]"
+                ? "bg-[#FDECEB] dark:bg-[#F26457]/16 border-[#C53024] dark:border-[#F26457] text-[#C53024] dark:text-[#F26457]"
+                : "bg-white dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/14 text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
             }`}
             title="3-Minute Focus Writing Sprint"
           >
-            <Timer className="w-3 h-3" />
+            <Timer className="w-3.5 h-3.5" />
             <span>
               {sprintMin}:{sprintSec}
             </span>
-            {sprintRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            {sprintRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           </button>
         </div>
 
-        {/* Paper Sheet with Warm Candlelight Spotlight */}
-        <div
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            setSheetCandle({
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top,
-              active: true,
-            });
-          }}
-          onMouseLeave={() => setSheetCandle((prev) => ({ ...prev, active: false }))}
-          className="flex relative min-h-[370px]"
-        >
-          {/* Candlelight radial glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300 z-10"
-            style={{
-              background: `radial-gradient(460px circle at ${sheetCandle.x}px ${sheetCandle.y}px, rgba(245,185,66,0.07), transparent 70%)`,
-              opacity: sheetCandle.active ? 1 : 0,
-            }}
-          />
-
-          {/* Left Margin Rule */}
-          <div className="hidden sm:flex flex-col items-center pt-5 gap-6 w-11 border-r-2 border-[#E54837]/30 dark:border-[#FF5C4A]/25 bg-[#FAF9F6]/70 dark:bg-[#0D0D11] flex-shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E2DFD7] dark:bg-[#23232C] shadow-inner" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E2DFD7] dark:bg-[#23232C] shadow-inner" />
+        {/* Pure Daylight / Inkwell Paper Sheet */}
+        <div className="flex relative min-h-[370px] bg-white dark:bg-[#161B2A]">
+          {/* Left Margin Guide */}
+          <div className="hidden sm:flex flex-col items-center pt-6 gap-7 w-11 border-r border-[#C53024]/30 dark:border-[#F26457]/30 bg-[#F7FAFD] dark:bg-[#121726] flex-shrink-0">
+            <span className="w-3 h-3 rounded-full bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/20 dark:border-[#F3F6FA]/20" />
+            <span className="w-3 h-3 rounded-full bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/20 dark:border-[#F3F6FA]/20" />
           </div>
 
-          <div className="flex-1 p-4 sm:p-6 relative z-20">
+          <div className="flex-1 p-4 sm:p-6 relative z-10 min-w-0">
             <textarea
               ref={contentRef}
               value={content}
@@ -385,69 +363,70 @@ export default function JournalWorkspace({
                 paperMode
               )} ${getFontClass(
                 fontMode
-              )} placeholder:text-[#A1A1AA] dark:placeholder:text-[#52525B]`}
+              )} placeholder:text-[#4A5568]/60 dark:placeholder:text-[#98A4BE]/60`}
             />
             {isInkCuring && <div className="animate-ink-curing" />}
           </div>
         </div>
 
         {/* Word Goal Progress Footer */}
-        <div className="px-4 sm:px-6 py-3 border-t border-[#E2DFD7] dark:border-[#24242C] bg-[#FAF9F6] dark:bg-[#15151B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 border-t border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#121726] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-extrabold font-numeric text-[#141416] dark:text-[#FAFAFA]">
+            <span className="font-mono text-xs font-extrabold font-numeric text-[#111524] dark:text-[#F3F6FA]">
               {stats.words} / {DAILY_WORD_GOAL} words
             </span>
-            <div className="w-32 h-2 rounded-full bg-[#ECEAE4] dark:bg-[#1E1E26] overflow-hidden">
+            <div className="w-32 h-2 rounded-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#E54837] to-[#F5B942] transition-all duration-300"
-                style={{ width: `${stats.goalPct}%` }}
+                className="h-full w-full rounded-full bg-[#C53024] dark:bg-[#F26457] origin-left transition-transform duration-200"
+                style={{ transform: `scaleX(${stats.goalPct / 100})` }}
               />
             </div>
             {stats.words >= DAILY_WORD_GOAL && (
-              <span className="text-[11px] font-bold text-[#D99B26] dark:text-[#F5B942]">
-                Daily Goal Hit ✨
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B45309] dark:text-[#F5B942]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Daily Goal Hit</span>
               </span>
             )}
             {hasExistingEntry && saveStatus !== "saved" && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECEAE4] dark:bg-[#1E1E26] text-[#71717A]">
-                <CheckCircle2 className="w-3 h-3 text-[#E54837] dark:text-[#FF5C4A]" />
-                Archived
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Archived</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#71717A] font-numeric">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] font-numeric">
             <span>{stats.readTime} min read</span>
-            <span>•</span>
+            <span>·</span>
             <span>{stats.chars} chars</span>
-            <span className="hidden sm:inline">•</span>
-            <span className="hidden sm:inline text-[10px] font-mono">⌘/Ctrl + S</span>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">Ctrl/Cmd + S</span>
           </div>
         </div>
 
-        {/* ━━━━━ CRAZY 3-SECOND STAMP OVERLAY ━━━━━ */}
+        {/* 3-Second Risograph Seal Stamp Overlay */}
         <CodexStampOverlay
           visible={showCodexStamp}
           pulseKey={stampPulseKey}
           date={selectedDate}
           wordCount={stats.words}
-          moodEmoji={activeMoodInfo?.emoji}
+          moodKey={activeMoodInfo?.key}
           moodLabel={activeMoodInfo?.label}
           onDismiss={onDismissStamp}
         />
       </motion.div>
 
-      {/* ━━━━━ 4. GRATITUDE + TAGS BENTO ROW ━━━━━ */}
+      {/* 4. Gratitude + Tags Bento Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <SpotlightCard className="p-4 space-y-2.5" spotlightOpacity={0.05}>
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-[#71717A] uppercase tracking-[0.12em]">
+        <SpotlightCard className="p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
               3 Things I&apos;m Grateful For
-            </span>
+            </h2>
             <button
               type="button"
               onClick={onQuickFillGratitude}
-              className="text-[11px] font-bold text-[#E54837] dark:text-[#FF5C4A] hover:underline cursor-pointer"
+              className="min-h-[44px] px-2 text-xs font-bold text-[#C53024] dark:text-[#F26457] hover:underline cursor-pointer"
             >
               + Fill 1-2-3
             </button>
@@ -457,50 +436,50 @@ export default function JournalWorkspace({
             onChange={(e) => onChangeGratitude(e.target.value)}
             placeholder={"1. ...\n2. ...\n3. ..."}
             rows={3}
-            className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] p-3 text-xs sm:text-sm outline-none focus:border-[#E54837] dark:focus:border-[#FF5C4A] resize-none font-serif italic"
+            className="w-full rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#0E121E] p-3 text-base sm:text-sm text-[#111524] dark:text-[#F3F6FA] placeholder:text-[#4A5568]/60 dark:placeholder:text-[#98A4BE]/60 outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF] resize-none font-serif"
           />
         </SpotlightCard>
 
-        <SpotlightCard className="p-4 space-y-2.5" spotlightOpacity={0.05}>
-          <span className="text-[10px] font-bold text-[#71717A] uppercase tracking-[0.12em] block">
+        <SpotlightCard className="p-4 space-y-2.5">
+          <h2 className="text-sm font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
             Entry Tags
-          </span>
-          <div className="flex gap-1.5">
+          </h2>
+          <div className="flex gap-2">
             <input
               type="text"
               value={tagInput}
               onChange={(e) => onChangeTagInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), onAddTag())}
               placeholder="e.g. clarity, gratitude, wins"
-              className="flex-1 rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] px-3 py-1.5 text-xs outline-none focus:border-[#E54837]"
+              className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#0E121E] px-3 py-2 text-base sm:text-xs text-[#111524] dark:text-[#F3F6FA] placeholder:text-[#4A5568]/60 dark:placeholder:text-[#98A4BE]/60 outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF]"
             />
             <button
               type="button"
               onClick={onAddTag}
-              className="px-3.5 py-1.5 bg-[#141416] dark:bg-[#FAFAFA] text-white dark:text-[#09090B] rounded-xl text-xs font-bold cursor-pointer hover:opacity-90"
+              className="min-h-[44px] px-4 bg-[#1E449E] hover:bg-[#173680] dark:bg-[#6B94FF] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold cursor-pointer transition-colors"
             >
               Add
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 pt-1 min-h-[28px]">
+          <div className="flex flex-wrap gap-2 pt-1 min-h-[44px]">
             <AnimatePresence>
               {tags.map((t) => (
                 <motion.span
                   key={t}
-                  initial={{ scale: 0.85, opacity: 0 }}
+                  initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] text-[11px] font-bold"
+                  exit={{ scale: 0.85, opacity: 0 }}
+                  className="inline-flex items-center min-h-[44px] pl-3 pr-0.5 rounded-lg bg-[#FDECEB] dark:bg-[#F26457]/15 border border-[#C53024]/25 dark:border-[#F26457]/30 text-[#C53024] dark:text-[#F26457] font-mono text-xs font-bold"
                 >
-                  #{t}
+                  <span>#{t}</span>
                   <button
                     type="button"
                     onClick={() => onRemoveTag(t)}
-                    className="hover:opacity-70 cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md hover:bg-[#C53024]/10 dark:hover:bg-[#F26457]/15 cursor-pointer"
                     aria-label={`Remove ${t}`}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </motion.span>
               ))}
@@ -509,19 +488,17 @@ export default function JournalWorkspace({
         </SpotlightCard>
       </div>
 
-      {/* ━━━━━ 5. SAVE & SEAL COMMAND BAR ━━━━━ */}
+      {/* 5. Save & Seal Command Bar */}
       <div className="flex items-center gap-3">
-        <motion.button
+        <button
           type="button"
-          whileHover={{ scale: 1.008, y: -1 }}
-          whileTap={{ scale: 0.985 }}
           onClick={onSave}
           disabled={saving}
-          className="flex-1 py-3.5 px-5 bg-gradient-to-r from-[#E54837] via-[#D94F35] to-[#D99B26] hover:brightness-105 text-white font-extrabold font-display text-sm rounded-2xl shadow-lg shadow-[#E54837]/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          className="riso-stamp-btn flex-1 min-h-[48px] py-3 px-5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] font-extrabold font-display text-sm rounded-xl border-2 border-[#111524] dark:border-[#F3F6FA]/25 shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
           {saving ? (
             <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white dark:border-[#0E121E]/30 dark:border-t-[#0E121E] rounded-full animate-spin" />
               <span>Sealing entry...</span>
             </>
           ) : saveStatus === "saved" ? (
@@ -535,13 +512,14 @@ export default function JournalWorkspace({
               <span>Save &amp; Seal Entry</span>
             </>
           )}
-        </motion.button>
+        </button>
 
         {hasExistingEntry && (
           <button
             type="button"
             onClick={onDelete}
-            className="p-3.5 rounded-2xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242C] text-[#71717A] hover:text-[#E54837] hover:border-[#E54837]/40 transition-colors cursor-pointer"
+            aria-label="Delete this entry"
+            className="min-w-[48px] min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 text-[#4A5568] dark:text-[#98A4BE] hover:text-[#C53024] dark:hover:text-[#F26457] hover:border-[#C53024] dark:hover:border-[#F26457] flex items-center justify-center transition-colors cursor-pointer"
             title="Delete this entry"
           >
             <Trash2 className="w-4 h-4" />

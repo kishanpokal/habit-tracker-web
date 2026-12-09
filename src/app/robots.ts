@@ -1,24 +1,28 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_META } from "@/content/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://zenith-rituals.vercel.app";
-
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        disallow: ["/api/"],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-      },
-      {
-        userAgent: "Bingbot",
-        allow: "/",
+        allow: ["/", "/login", "/register"],
+        disallow: [
+          "/api/",
+          "/dashboard",
+          "/habits",
+          "/focus",
+          "/journal",
+          "/analytics",
+          "/goals",
+          "/badges",
+          "/manifest",
+          "/profile",
+          "/settings",
+        ],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_META.url}/sitemap.xml`,
+    host: SITE_META.url,
   };
 }

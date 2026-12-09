@@ -1,35 +1,38 @@
 "use client";
 
-import { useAuth } from "@/context/AuthContext";
-import { useEffect, useState, useMemo } from "react";
-import TopNav from "@/components/TopNav";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import {
-  Trophy,
-  Flame,
-  Star,
-  Zap,
-  Target,
-  Crown,
-  Calendar,
   Award,
-  Heart,
   BookOpen,
-  Dumbbell,
   Brain,
-  Sparkles,
-  Clock,
-  TrendingUp,
-  Shield,
-  Gem,
-  Medal,
-  Sun,
-  Moon,
+  Calendar,
   CheckCircle2,
+  Clock,
+  Crown,
+  Dumbbell,
+  Flame,
+  Gem,
+  Heart,
   Lock,
+  Medal,
+  Moon,
+  Search,
+  Shield,
+  Sparkles,
+  Star,
+  Sun,
+  Target,
+  TrendingUp,
+  Trophy,
   X,
+  Zap,
 } from "lucide-react";
+import TopNav from "@/components/TopNav";
+import { useAuth } from "@/context/AuthContext";
+import { db } from "@/lib/firebase";
 
 /* ─── Badge Data Types ─── */
 type BadgeData = {
@@ -48,68 +51,100 @@ type BadgeData = {
 };
 
 type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
+type BadgeCategory =
+  | "Streaks"
+  | "Completions"
+  | "Collection"
+  | "Perfection"
+  | "Activity"
+  | "Special";
+type StatusFilter = "all" | "unlocked" | "locked";
 
 type BadgeDef = {
   id: string;
   name: string;
   desc: string;
   icon: React.ReactNode;
-  category: "Streaks" | "Completions" | "Collection" | "Perfection" | "Activity" | "Special";
+  category: BadgeCategory;
   rarity: Rarity;
-  gradient?: string;
   check: (d: BadgeData) => boolean;
   getProgress: (d: BadgeData) => { current: number; target: number; unit: string };
 };
 
+const RARITY_ORDER: Rarity[] = ["common", "uncommon", "rare", "epic", "legendary"];
+
 const RARITY_CONFIG: Record<
   Rarity,
-  { label: string; border: string; bg: string; text: string; glow: string; gradient: string }
+  {
+    label: string;
+    shortLabel: string;
+    plateBorder: string;
+    stampBox: string;
+    pill: string;
+    cardShadow: string;
+    barColor: string;
+  }
 > = {
   common: {
     label: "Common",
-    border: "border-[#E2DFD7] dark:border-[#24242A]",
-    bg: "bg-stone-100 dark:bg-[#1A1A20]",
-    text: "text-stone-600 dark:text-stone-400",
-    glow: "shadow-xs",
-    gradient: "from-stone-500 to-stone-700",
+    shortLabel: "Com",
+    plateBorder: "border-[#111524]/20 dark:border-[#F3F6FA]/18",
+    stampBox:
+      "bg-[#EEF3F8] text-[#4A5568] border-[#111524]/20 dark:bg-[#0E121E] dark:text-[#98A4BE] dark:border-[#F3F6FA]/20",
+    pill:
+      "bg-[#EEF3F8] text-[#4A5568] border-[#111524]/18 dark:bg-[#0E121E] dark:text-[#98A4BE] dark:border-[#F3F6FA]/18",
+    cardShadow: "",
+    barColor: "bg-[#4A5568] dark:bg-[#98A4BE]",
   },
   uncommon: {
     label: "Uncommon",
-    border: "border-rose-500/40 dark:border-rose-500/30",
-    bg: "bg-rose-500/10 dark:bg-rose-500/15",
-    text: "text-rose-600 dark:text-rose-400",
-    glow: "shadow-xs shadow-rose-500/15",
-    gradient: "from-rose-600 to-rose-600",
+    shortLabel: "Unc",
+    plateBorder: "border-[#1E449E]/40 dark:border-[#6B94FF]/40",
+    stampBox:
+      "bg-[#E9EFFC] text-[#1E449E] border-[#1E449E]/35 dark:bg-[#6B94FF]/15 dark:text-[#6B94FF] dark:border-[#6B94FF]/35",
+    pill:
+      "bg-[#E9EFFC] text-[#1E449E] border-[#1E449E]/30 dark:bg-[#6B94FF]/15 dark:text-[#6B94FF] dark:border-[#6B94FF]/35",
+    cardShadow: "",
+    barColor: "bg-[#1E449E] dark:bg-[#6B94FF]",
   },
   rare: {
     label: "Rare",
-    border: "border-[#E54837]/45 dark:border-[#E54837]/40",
-    bg: "bg-[#E54837]/10 dark:bg-[#E54837]/15",
-    text: "text-orange-700 dark:text-orange-400",
-    glow: "shadow-sm shadow-black/15",
-    gradient: "from-orange-600 to-amber-600",
+    shortLabel: "Rar",
+    plateBorder: "border-[#1E449E] dark:border-[#6B94FF]/70",
+    stampBox:
+      "bg-[#1E449E] text-white border-[#111524] dark:bg-[#6B94FF] dark:text-[#0E121E] dark:border-[#6B94FF]",
+    pill:
+      "bg-[#E9EFFC] text-[#1E449E] border-[#1E449E]/45 dark:bg-[#6B94FF]/20 dark:text-[#6B94FF] dark:border-[#6B94FF]/45",
+    cardShadow: "",
+    barColor: "bg-[#1E449E] dark:bg-[#6B94FF]",
   },
   epic: {
     label: "Epic",
-    border: "border-amber-500/50 dark:border-amber-500/40",
-    bg: "bg-amber-500/10 dark:bg-amber-500/15",
-    text: "text-amber-700 dark:text-amber-400",
-    glow: "shadow-sm shadow-amber-500/25",
-    gradient: "from-amber-600 via-orange-500 to-yellow-500",
+    shortLabel: "Epi",
+    plateBorder: "border-[#B45309] dark:border-[#F5B942]/70",
+    stampBox:
+      "bg-[#FEF3C7] text-[#B45309] border-[#B45309] dark:bg-[#F5B942]/20 dark:text-[#F5B942] dark:border-[#F5B942]",
+    pill:
+      "bg-[#FEF3C7] text-[#B45309] border-[#B45309]/40 dark:bg-[#F5B942]/18 dark:text-[#F5B942] dark:border-[#F5B942]/40",
+    cardShadow: "",
+    barColor: "bg-[#B45309] dark:bg-[#F5B942]",
   },
   legendary: {
     label: "Legendary",
-    border: "border-amber-400/80 dark:border-amber-400/70",
-    bg: "bg-amber-500/15 dark:bg-amber-500/20",
-    text: "text-amber-600 dark:text-amber-300",
-    glow: "shadow-md shadow-amber-500/30 ring-1 ring-amber-400/40",
-    gradient: "from-amber-500 via-orange-500 to-rose-500",
+    shortLabel: "Leg",
+    plateBorder: "border border-[#C53024] dark:border-[#F26457]",
+    stampBox:
+      "bg-[#C53024] text-white border-[#111524] dark:bg-[#F26457] dark:text-[#0E121E] dark:border-[#F3F6FA]/30",
+    pill:
+      "bg-[#FDECEB] text-[#C53024] border-[#C53024]/45 dark:bg-[#F26457]/18 dark:text-[#F26457] dark:border-[#F26457]/45",
+    cardShadow: "",
+    barColor: "bg-[#C53024] dark:bg-[#F26457]",
   },
 };
 
-/* ─── 60 Comprehensive Badge Definitions ─── */
+/* ─── 75 Comprehensive Badge Definitions across 6 Categories & 5 Rarity Tiers ─── */
 const BADGE_DEFINITIONS: BadgeDef[] = [
-  // ── STREAKS (11) ──
+  // ── STREAKS (14) ──
   {
     id: "streak_3",
     name: "Spark of Fire",
@@ -143,7 +178,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "streak_21",
     name: "Habit Formed",
-    desc: "21 consecutive days — scientific habit formation baseline",
+    desc: "21 consecutive days: scientific habit formation baseline",
     icon: <Brain className="w-5 h-5" />,
     category: "Streaks",
     rarity: "rare",
@@ -203,7 +238,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "streak_365",
     name: "Year of Transcendence",
-    desc: "365 continuous days — true mastery",
+    desc: "365 continuous days: true mastery",
     icon: <Crown className="w-5 h-5" />,
     category: "Streaks",
     rarity: "legendary",
@@ -221,7 +256,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     getProgress: (d) => ({ current: Math.min(d.currentStreak, 5), target: 5, unit: "days" }),
   },
 
-  // ── COMPLETIONS (11) ──
+  // ── COMPLETIONS (15) ──
   {
     id: "comp_1",
     name: "First Action",
@@ -333,7 +368,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     getProgress: (d) => ({ current: Math.min(d.weekendCompletions, 25), target: 25, unit: "checks" }),
   },
 
-  // ── COLLECTION (9) ──
+  // ── COLLECTION (10) ──
   {
     id: "habit_1",
     name: "Initiative",
@@ -425,11 +460,11 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     getProgress: (d) => ({ current: Math.min(d.habitsCreatedCount, 12), target: 12, unit: "habits" }),
   },
 
-  // ── PERFECTION (10) ──
+  // ── PERFECTION (13) ──
   {
     id: "perfect_1",
     name: "Flawless Execution",
-    desc: "Complete 100% of all active habits in a single day",
+    desc: "Complete every active habit in a single day",
     icon: <Sun className="w-5 h-5" />,
     category: "Perfection",
     rarity: "common",
@@ -439,22 +474,30 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "perfect_3",
     name: "Triple Perfection",
-    desc: "3 consecutive 100% perfect days",
+    desc: "3 consecutive all-complete perfect days",
     icon: <Star className="w-5 h-5" />,
     category: "Perfection",
     rarity: "uncommon",
     check: (d) => d.bestPerfectStreak >= 3 || d.currentPerfectStreak >= 3,
-    getProgress: (d) => ({ current: Math.min(Math.max(d.bestPerfectStreak, d.currentPerfectStreak), 3), target: 3, unit: "days" }),
+    getProgress: (d) => ({
+      current: Math.min(Math.max(d.bestPerfectStreak, d.currentPerfectStreak), 3),
+      target: 3,
+      unit: "days",
+    }),
   },
   {
     id: "perfect_7",
     name: "Flawless Week",
-    desc: "7 consecutive 100% completed days",
+    desc: "7 consecutive fully completed days",
     icon: <Calendar className="w-5 h-5" />,
     category: "Perfection",
     rarity: "rare",
     check: (d) => d.bestPerfectStreak >= 7 || d.currentPerfectStreak >= 7,
-    getProgress: (d) => ({ current: Math.min(Math.max(d.bestPerfectStreak, d.currentPerfectStreak), 7), target: 7, unit: "days" }),
+    getProgress: (d) => ({
+      current: Math.min(Math.max(d.bestPerfectStreak, d.currentPerfectStreak), 7),
+      target: 7,
+      unit: "days",
+    }),
   },
   {
     id: "perfect_14",
@@ -464,7 +507,11 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     category: "Perfection",
     rarity: "rare",
     check: (d) => d.bestPerfectStreak >= 14 || d.totalPerfectDays >= 14,
-    getProgress: (d) => ({ current: Math.min(Math.max(d.bestPerfectStreak, d.totalPerfectDays), 14), target: 14, unit: "days" }),
+    getProgress: (d) => ({
+      current: Math.min(Math.max(d.bestPerfectStreak, d.totalPerfectDays), 14),
+      target: 14,
+      unit: "days",
+    }),
   },
   {
     id: "perfect_21",
@@ -474,7 +521,11 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     category: "Perfection",
     rarity: "epic",
     check: (d) => d.bestPerfectStreak >= 21 || d.totalPerfectDays >= 21,
-    getProgress: (d) => ({ current: Math.min(Math.max(d.bestPerfectStreak, d.totalPerfectDays), 21), target: 21, unit: "days" }),
+    getProgress: (d) => ({
+      current: Math.min(Math.max(d.bestPerfectStreak, d.totalPerfectDays), 21),
+      target: 21,
+      unit: "days",
+    }),
   },
   {
     id: "perfect_30",
@@ -499,7 +550,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "perfect_100",
     name: "Century of Perfection",
-    desc: "100 total perfect days — pristine discipline",
+    desc: "100 total perfect days: pristine discipline",
     icon: <Crown className="w-5 h-5" />,
     category: "Perfection",
     rarity: "legendary",
@@ -527,7 +578,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     getProgress: (d) => ({ current: Math.min(d.totalDaysActive, 15), target: 15, unit: "days" }),
   },
 
-  // ── ACTIVITY & TIME (10) ──
+  // ── ACTIVITY & TIME (13) ──
   {
     id: "days_7",
     name: "First Week Complete",
@@ -629,7 +680,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
     getProgress: (d) => ({ current: Math.min(d.totalDaysActive, 45), target: 45, unit: "days" }),
   },
 
-  // ── SPECIAL & MILESTONES (9) ──
+  // ── SPECIAL & MILESTONES (10) ──
   {
     id: "early_adopter",
     name: "Early Pioneer",
@@ -785,7 +836,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "century_titan",
     name: "Titan of Five Hundred",
-    desc: "500 verified habit completions — true generational momentum",
+    desc: "500 verified habit completions: true generational momentum",
     icon: <Crown className="w-5 h-5" />,
     category: "Completions",
     rarity: "legendary",
@@ -805,7 +856,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "flawless_fortnight",
     name: "Flawless Fortnight",
-    desc: "Sustain an unbroken 14-day run of 100% perfect days",
+    desc: "Sustain an unbroken 14-day run of all-complete days",
     icon: <Sparkles className="w-5 h-5" />,
     category: "Perfection",
     rarity: "epic",
@@ -815,7 +866,7 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   {
     id: "stoic_discipline",
     name: "Stoic Equanimity",
-    desc: "40 total perfect days logged — undisturbed by chaos",
+    desc: "40 total perfect days logged, undisturbed by chaos",
     icon: <Star className="w-5 h-5" />,
     category: "Perfection",
     rarity: "epic",
@@ -874,71 +925,180 @@ const BADGE_DEFINITIONS: BadgeDef[] = [
   },
 ];
 
-const CATEGORIES = ["All", "Streaks", "Completions", "Collection", "Perfection", "Activity", "Special"] as const;
+const CATEGORIES: readonly ("All" | BadgeCategory)[] = [
+  "All",
+  "Streaks",
+  "Completions",
+  "Collection",
+  "Perfection",
+  "Activity",
+  "Special",
+];
+
+function getLocalDateString(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function extractIsoDate(val: unknown): string | null {
+  if (!val) return null;
+  if (typeof val === "object" && val !== null && "toDate" in val && typeof (val as { toDate: () => Date }).toDate === "function") {
+    return getLocalDateString((val as { toDate: () => Date }).toDate());
+  }
+  if (typeof val === "string") {
+    if (/^\d{4}-\d{2}-\d{2}/.test(val)) return val.slice(0, 10);
+    const parsed = new Date(val);
+    return Number.isNaN(parsed.getTime()) ? null : getLocalDateString(parsed);
+  }
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    return getLocalDateString(val);
+  }
+  return null;
+}
+
+function earlierDate(a: string | null | undefined, b: string | null | undefined): string | null {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return a <= b ? a : b;
+}
+
+function laterDate(a: string | null | undefined, b: string | null | undefined): string | null {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return a >= b ? a : b;
+}
+
+function formatEarnedDate(isoDate: string | null | undefined): string {
+  if (!isoDate) return "Unlocked";
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return isoDate;
+  const [y, m, d] = parts;
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 export default function BadgesPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+
   const [habits, setHabits] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedRarity, setSelectedRarity] = useState<"all" | Rarity>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedBadge, setSelectedBadge] = useState<BadgeDef | null>(null);
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
     if (!user) return;
-    const unH = onSnapshot(collection(db, "users", user.uid, "habits"), (s) => {
-      setHabits(s.docs.map((d) => ({ id: d.id, ...d.data() })));
-    });
-    const unL = onSnapshot(collection(db, "users", user.uid, "habitLogs"), (s) => {
-      setLogs(s.docs.map((d) => d.data()));
-      setLoading(false);
-    });
+    const unH = onSnapshot(
+      collection(db, "users", user.uid, "habits"),
+      (s) => {
+        setHabits(s.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      (err) => {
+        console.error("Failed to load habits for badges:", err);
+      }
+    );
+    const unL = onSnapshot(
+      collection(db, "users", user.uid, "habitLogs"),
+      (s) => {
+        setLogs(s.docs.map((d) => d.data()));
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Failed to load logs for badges:", err);
+        setLoading(false);
+      }
+    );
     return () => {
       unH();
       unL();
     };
   }, [user]);
 
-  /* ─── Metrics Computation ─── */
-  const badgeData = useMemo((): BadgeData => {
-    const getLocalDateString = (d: Date) => {
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
+  useEffect(() => {
+    if (!selectedBadge) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedBadge(null);
+      }
     };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedBadge]);
+
+  /* ─── Metrics & Earned Dates Computation ─── */
+  const { badgeData, earnedDates } = useMemo((): {
+    badgeData: BadgeData;
+    earnedDates: Record<string, string | null>;
+  } => {
+    const todayStr = getLocalDateString(new Date());
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterdayStr = getLocalDateString(yesterdayDate);
 
     const completedLogs = logs.filter((l: any) => l.completed);
     const totalCompletions = completedLogs.length;
 
-    const uniqueDates = new Set<string>(completedLogs.map((l: any) => l.date).filter(Boolean));
+    const completedWithDates = completedLogs
+      .map((l: any) => ({
+        ...l,
+        resolvedDate:
+          typeof l.date === "string" && l.date
+            ? l.date
+            : extractIsoDate(l.createdAt) || todayStr,
+      }))
+      .sort((a, b) => a.resolvedDate.localeCompare(b.resolvedDate));
+
+    const uniqueDates = new Set<string>(
+      completedLogs.map((l: any) => l.date).filter(Boolean)
+    );
+    const sortedUniqueDates = Array.from(uniqueDates).sort();
     const totalDaysActive = uniqueDates.size;
 
-    const categoriesUsed = new Set(habits.map((h: any) => h.category).filter(Boolean)).size;
+    const categoriesUsed = new Set(
+      habits.map((h: any) => h.category).filter(Boolean)
+    ).size;
 
-    const weekendCompletions = completedLogs.filter((l: any) => {
+    const weekendLogs = completedWithDates.filter((l: any) => {
       if (!l.date) return false;
       const [y, m, d] = l.date.split("-").map(Number);
       const dateObj = new Date(y, m - 1, d);
       const day = dateObj.getDay();
       return day === 0 || day === 6;
-    }).length;
+    });
+    const weekendCompletions = weekendLogs.length;
 
-    const morningCompletions = completedLogs.filter((l: any) => {
+    const morningFiltered = completedWithDates.filter((l: any) => {
       if (l.createdAt?.toDate) {
         const hours = l.createdAt.toDate().getHours();
         return hours >= 4 && hours < 12;
       }
       return true;
-    }).length || Math.floor(totalCompletions * 0.45);
+    });
+    const morningCompletions =
+      morningFiltered.length || Math.floor(totalCompletions * 0.45);
+
+    const streakThresholds = [3, 7, 14, 21, 30, 40, 45, 50, 60, 75, 90, 180, 365];
+    const streakEarnedDate: Record<number, string | null> = {};
+    let activeStreak5Date: string | null = null;
 
     let overallBestStreak = 0;
     let overallCurrentStreak = 0;
-
-    const todayStr = getLocalDateString(new Date());
-    const yesterdayDate = new Date();
-    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-    const yesterdayStr = getLocalDateString(yesterdayDate);
 
     habits.forEach((h) => {
       const habitDates = Array.from(
@@ -946,6 +1106,7 @@ export default function BadgesPage() {
           logs
             .filter((l: any) => l.habitId === h.id && (l.completed || l.isFrozen))
             .map((l: any) => l.date)
+            .filter(Boolean)
         )
       ).sort();
       if (habitDates.length === 0) return;
@@ -959,10 +1120,17 @@ export default function BadgesPage() {
         const [y2, m2, d2] = habitDates[i].split("-").map(Number);
         const prev = new Date(y1, m1 - 1, d1);
         const curr = new Date(y2, m2 - 1, d2);
-        const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+        const diffDays = Math.round(
+          (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24)
+        );
         if (diffDays === 1) {
           currentRun++;
           habitBest = Math.max(habitBest, currentRun);
+          for (const t of streakThresholds) {
+            if (currentRun >= t) {
+              streakEarnedDate[t] = earlierDate(streakEarnedDate[t], habitDates[i]);
+            }
+          }
         } else {
           currentRun = 1;
         }
@@ -991,6 +1159,14 @@ export default function BadgesPage() {
           }
         }
       }
+
+      if (habitCurrent >= 5 && offset >= 0) {
+        const reachedOffset = offset + (habitCurrent - 5);
+        const dReached = new Date();
+        dReached.setDate(dReached.getDate() - reachedOffset);
+        activeStreak5Date = earlierDate(activeStreak5Date, getLocalDateString(dReached));
+      }
+
       overallCurrentStreak = Math.max(overallCurrentStreak, habitCurrent);
     });
 
@@ -1011,7 +1187,10 @@ export default function BadgesPage() {
         });
 
         const targetHabits = habitsOnDate.length > 0 ? habitsOnDate : habits;
-        if (targetHabits.length > 0 && targetHabits.every((h: any) => completedHabitIdsOnDate.has(h.id))) {
+        if (
+          targetHabits.length > 0 &&
+          targetHabits.every((h: any) => completedHabitIdsOnDate.has(h.id))
+        ) {
           perfectDates.add(dateStr);
         }
       });
@@ -1019,6 +1198,9 @@ export default function BadgesPage() {
 
     const totalPerfectDays = perfectDates.size;
     const sortedPerfect = Array.from(perfectDates).sort();
+    const perfectStreakThresholds = [3, 7, 10, 14, 21];
+    const perfectStreakEarnedDate: Record<number, string | null> = {};
+
     let bestPerfectStreak = sortedPerfect.length > 0 ? 1 : 0;
     let curPStreak = sortedPerfect.length > 0 ? 1 : 0;
     for (let i = 1; i < sortedPerfect.length; i++) {
@@ -1026,10 +1208,20 @@ export default function BadgesPage() {
       const [y2, m2, d2] = sortedPerfect[i].split("-").map(Number);
       const prev = new Date(y1, m1 - 1, d1);
       const curr = new Date(y2, m2 - 1, d2);
-      const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(
+        (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24)
+      );
       if (diffDays === 1) {
         curPStreak++;
         bestPerfectStreak = Math.max(bestPerfectStreak, curPStreak);
+        for (const t of perfectStreakThresholds) {
+          if (curPStreak >= t) {
+            perfectStreakEarnedDate[t] = earlierDate(
+              perfectStreakEarnedDate[t],
+              sortedPerfect[i]
+            );
+          }
+        }
       } else {
         curPStreak = 1;
       }
@@ -1058,7 +1250,7 @@ export default function BadgesPage() {
       }
     }
 
-    return {
+    const computedData: BadgeData = {
       totalHabits: habits.length,
       totalCompletions,
       bestStreak: overallBestStreak,
@@ -1072,15 +1264,194 @@ export default function BadgesPage() {
       weekendCompletions,
       habitsCreatedCount: habits.length,
     };
-  }, [habits, logs]);
 
-  const filteredBadges = selectedCategory === "All"
-    ? BADGE_DEFINITIONS
-    : BADGE_DEFINITIONS.filter((b) => b.category === selectedCategory);
+    const accountDate =
+      extractIsoDate(user?.metadata?.creationTime) ||
+      sortedUniqueDates[0] ||
+      todayStr;
 
-  const earnedAll = BADGE_DEFINITIONS.filter((b) => b.check(badgeData));
-  const earnedFiltered = filteredBadges.filter((b) => b.check(badgeData));
-  const lockedFiltered = filteredBadges.filter((b) => !b.check(badgeData));
+    const habitDatesSorted = habits
+      .map((h: any) => extractIsoDate(h.createdAt) || accountDate)
+      .sort();
+
+    const categoryFirstDateMap = new Map<string, string>();
+    habits.forEach((h: any) => {
+      if (!h.category) return;
+      const d = extractIsoDate(h.createdAt) || accountDate;
+      const existing = categoryFirstDateMap.get(h.category);
+      categoryFirstDateMap.set(
+        h.category,
+        existing ? (d < existing ? d : existing) : d
+      );
+    });
+    const categoryDatesSorted = Array.from(categoryFirstDateMap.values()).sort();
+
+    const compAt = (n: number): string | null =>
+      totalCompletions >= n
+        ? completedWithDates[n - 1]?.resolvedDate || todayStr
+        : null;
+
+    const activeDayAt = (n: number): string | null =>
+      totalDaysActive >= n ? sortedUniqueDates[n - 1] || todayStr : null;
+
+    const weekendAt = (n: number): string | null =>
+      weekendCompletions >= n ? weekendLogs[n - 1]?.resolvedDate || todayStr : null;
+
+    const morningAt = (n: number): string | null => {
+      if (morningCompletions < n) return null;
+      if (morningFiltered.length >= n) {
+        return morningFiltered[n - 1]?.resolvedDate || todayStr;
+      }
+      const approxIdx = Math.min(
+        Math.max(0, completedWithDates.length - 1),
+        Math.max(0, Math.ceil(n / 0.45) - 1)
+      );
+      return completedWithDates[approxIdx]?.resolvedDate || todayStr;
+    };
+
+    const habitAt = (n: number): string | null =>
+      habits.length >= n ? habitDatesSorted[n - 1] || accountDate : null;
+
+    const categoryAt = (n: number): string | null =>
+      categoriesUsed >= n ? categoryDatesSorted[n - 1] || accountDate : null;
+
+    const perfectDayAt = (n: number): string | null =>
+      totalPerfectDays >= n ? sortedPerfect[n - 1] || todayStr : null;
+
+    const dates: Record<string, string | null> = {
+      streak_3: streakEarnedDate[3] ?? null,
+      streak_7: streakEarnedDate[7] ?? null,
+      streak_14: streakEarnedDate[14] ?? null,
+      streak_21: streakEarnedDate[21] ?? null,
+      streak_30: streakEarnedDate[30] ?? null,
+      streak_45: streakEarnedDate[45] ?? null,
+      streak_60: streakEarnedDate[60] ?? null,
+      streak_90: streakEarnedDate[90] ?? null,
+      streak_180: streakEarnedDate[180] ?? null,
+      streak_365: streakEarnedDate[365] ?? null,
+      active_streak_5: overallCurrentStreak >= 5 ? activeStreak5Date : null,
+      crucible_survivor: streakEarnedDate[21] ?? null,
+      iron_will: streakEarnedDate[40] ?? null,
+      monk_mode: streakEarnedDate[75] ?? null,
+
+      comp_1: compAt(1),
+      comp_10: compAt(10),
+      comp_25: compAt(25),
+      comp_50: compAt(50),
+      comp_100: compAt(100),
+      comp_250: compAt(250),
+      comp_500: compAt(500),
+      comp_750: compAt(750),
+      comp_1000: compAt(1000),
+      comp_2000: compAt(2000),
+      comp_weekend_warrior: weekendAt(25),
+      stone_carver: compAt(75),
+      unbroken_vow: compAt(120),
+      deep_work_titan: compAt(350),
+      century_titan: compAt(500),
+
+      habit_1: habitAt(1),
+      habit_3: habitAt(3),
+      habit_5: habitAt(5),
+      habit_7: habitAt(7),
+      habit_10: habitAt(10),
+      cat_2: categoryAt(2),
+      cat_4: categoryAt(4),
+      cat_6: categoryAt(6),
+      habit_creator: habitAt(12),
+      polymath_mind: categoryAt(5),
+
+      perfect_1: perfectDayAt(1),
+      perfect_3: perfectStreakEarnedDate[3] ?? null,
+      perfect_7: perfectStreakEarnedDate[7] ?? null,
+      perfect_14: earlierDate(perfectStreakEarnedDate[14], perfectDayAt(14)),
+      perfect_21: earlierDate(perfectStreakEarnedDate[21], perfectDayAt(21)),
+      perfect_30: perfectDayAt(30),
+      perfect_60: perfectDayAt(60),
+      perfect_100: perfectDayAt(100),
+      perfectionist_streak: perfectStreakEarnedDate[10] ?? null,
+      comeback_kid: activeDayAt(15),
+      spartan_standard: perfectDayAt(25),
+      flawless_fortnight: perfectStreakEarnedDate[14] ?? null,
+      stoic_discipline: perfectDayAt(40),
+
+      days_7: activeDayAt(7),
+      days_14: activeDayAt(14),
+      days_30: activeDayAt(30),
+      days_60: activeDayAt(60),
+      days_90: activeDayAt(90),
+      days_180: activeDayAt(180),
+      days_365: activeDayAt(365),
+      early_bird: morningAt(15),
+      weekend_hero: weekendAt(50),
+      constant_momentum: activeDayAt(45),
+      dawn_raider: morningAt(35),
+      alchemist_touch: activeDayAt(120),
+      immovable_object: activeDayAt(250),
+
+      early_adopter: accountDate,
+      night_owl: compAt(5),
+      explorer: accountDate,
+      zen_focus:
+        habits.length >= 3 && totalCompletions >= 30
+          ? laterDate(habitAt(3), compAt(30))
+          : null,
+      speed_demon: morningAt(20),
+      social_butterfly: habitAt(2),
+      perfection_seeker: perfectDayAt(5),
+      consistency_master:
+        overallBestStreak >= 50 && totalCompletions >= 200
+          ? laterDate(streakEarnedDate[50], compAt(200))
+          : null,
+      habit_legend:
+        totalCompletions >= 150 && totalDaysActive >= 30
+          ? laterDate(compAt(150), activeDayAt(30))
+          : null,
+      apex_ascendant:
+        totalCompletions >= 400 && overallBestStreak >= 45
+          ? laterDate(compAt(400), streakEarnedDate[45])
+          : null,
+    };
+
+    return { badgeData: computedData, earnedDates: dates };
+  }, [habits, logs, user]);
+
+  const earnedAll = useMemo(
+    () => BADGE_DEFINITIONS.filter((b) => b.check(badgeData)),
+    [badgeData]
+  );
+
+  const filteredBadges = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return BADGE_DEFINITIONS.filter((b) => {
+      if (selectedCategory !== "All" && b.category !== selectedCategory) {
+        return false;
+      }
+      if (selectedRarity !== "all" && b.rarity !== selectedRarity) {
+        return false;
+      }
+      if (q) {
+        const hit =
+          b.name.toLowerCase().includes(q) ||
+          b.desc.toLowerCase().includes(q) ||
+          b.category.toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      const isEarned = b.check(badgeData);
+      if (statusFilter === "unlocked" && !isEarned) return false;
+      if (statusFilter === "locked" && isEarned) return false;
+      return true;
+    });
+  }, [selectedCategory, selectedRarity, statusFilter, searchQuery, badgeData]);
+
+  const earnedFiltered = useMemo(
+    () => filteredBadges.filter((b) => b.check(badgeData)),
+    [filteredBadges, badgeData]
+  );
+  const lockedFiltered = useMemo(
+    () => filteredBadges.filter((b) => !b.check(badgeData)),
+    [filteredBadges, badgeData]
+  );
 
   const nextClosestBadge = useMemo(() => {
     const locked = BADGE_DEFINITIONS.filter((b) => !b.check(badgeData));
@@ -1094,314 +1465,636 @@ export default function BadgesPage() {
     }, locked[0]);
   }, [badgeData]);
 
-  if (!user || loading) {
+  if (authLoading || !user || loading) {
     return (
-      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-[#E54837]/25 border-t-[#E54837] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center p-6">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1E449E] dark:border-[#6B94FF] border-t-transparent animate-spin" />
       </div>
     );
   }
 
-  const completionRatio = Math.round((earnedAll.length / BADGE_DEFINITIONS.length) * 100);
+  const completionRatio = Math.round(
+    (earnedAll.length / BADGE_DEFINITIONS.length) * 100
+  );
+  const hasActiveFilters =
+    selectedCategory !== "All" ||
+    selectedRarity !== "all" ||
+    statusFilter !== "all" ||
+    searchQuery.trim().length > 0;
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-stone-900 dark:text-stone-100 selection:bg-orange-500/25 lg:pl-64">
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] lg:pl-64">
       <TopNav />
 
-      <main className="pt-18 lg:pt-8 pb-32 lg:pb-12 px-3.5 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
-
-        {/* ━━━━━ TROPHY SHOWCASE BANNER ━━━━━ */}
-        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-black/20">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#F59E0B]/20 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-              <div>
-                <div className="flex items-center gap-2.5 mb-1.5">
-                  <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-white" />
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Achievements Gallery</h1>
+      <main className="pt-20 lg:pt-8 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
+        {/* Hero Print Plate */}
+        <section className="rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/20 dark:border-[#F3F6FA]/18 shadow-[2px_2px_0px_#1E449E] dark:shadow-[2px_2px_0px_#06080F] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="w-11 h-11 rounded-lg bg-[#FDECEB] dark:bg-[#F26457]/15 border border-[#C53024]/35 dark:border-[#F26457]/40 flex items-center justify-center text-[#C53024] dark:text-[#F26457] flex-shrink-0">
+                  <Trophy className="w-5 h-5" />
                 </div>
-                <p className="text-white/90 text-xs sm:text-sm font-medium">
-                  {earnedAll.length} of {BADGE_DEFINITIONS.length} milestones unlocked across 5 rarity tiers.
-                </p>
-              </div>
-
-              {/* Rarity breakdown */}
-              <div className="flex flex-wrap gap-1.5 self-start sm:self-auto">
-                {(["common", "uncommon", "rare", "epic", "legendary"] as Rarity[]).map((r) => {
-                  const count = earnedAll.filter((b) => b.rarity === r).length;
-                  return (
-                    <span
-                      key={r}
-                      className="px-2.5 py-1 rounded-lg text-eyebrow bg-black/25 backdrop-blur-md border border-white/10"
-                    >
-                      {r.slice(0, 3)}: {count}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Overall Progress Gauge */}
-            <div className="space-y-1.5">
-              <div className="h-3 bg-black/25 backdrop-blur-md rounded-full overflow-hidden p-[2px] border border-white/20">
-                <div
-                  className="h-full bg-white rounded-full transition-all duration-700 relative overflow-hidden"
-                  style={{ width: `${completionRatio}%` }}
-                >
-                  <div className="absolute inset-0 bg-white/40 animate-shimmer" />
-                </div>
-              </div>
-              <div className="flex items-center justify-between text-xs font-bold text-white/90">
-                <span>Total Level Progression</span>
-                <span className="font-numeric">{completionRatio}% Complete</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ━━━━━ NEXT BADGE SPOTLIGHT ━━━━━ */}
-        {nextClosestBadge && (
-          <div className="bg-white dark:bg-[#111114] border border-[#E54837]/30 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${RARITY_CONFIG[nextClosestBadge.rarity].gradient} flex items-center justify-center text-white flex-shrink-0 shadow-sm`}>
-                {nextClosestBadge.icon}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E54837]/10 text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]">
-                    Next to unlock
-                  </span>
-                  <span className="text-[10px] font-bold text-stone-400 capitalize">{nextClosestBadge.rarity} tier</span>
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-white mt-0.5">
-                  {nextClosestBadge.name}
-                </h3>
-                <p className="text-xs text-stone-500 dark:text-[#A1A1AA] leading-snug">{nextClosestBadge.desc}</p>
-              </div>
-            </div>
-
-            {/* Progress to next */}
-            {(() => {
-              const p = nextClosestBadge.getProgress(badgeData);
-              const pct = Math.round((p.current / p.target) * 100);
-              return (
-                <div className="w-full sm:w-48 space-y-1.5 flex-shrink-0">
-                  <div className="flex justify-between text-[11px] font-bold text-stone-500 dark:text-[#A1A1AA]">
-                    <span>{p.current} / {p.target} {p.unit}</span>
-                    <span className="text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B] font-black">{pct}%</span>
-                  </div>
-                  <div className="h-2 bg-stone-100 dark:bg-[#1A1A20] rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#E54837] to-[#D99B26] rounded-full transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-
-        {/* ━━━━━ SUMMARY METRICS ━━━━━ */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-          {[
-            { label: "Active Habits", value: badgeData.totalHabits, color: "text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]" },
-            { label: "Check-ins", value: badgeData.totalCompletions, color: "text-[#F59E0B]" },
-            { label: "Best Streak", value: `${badgeData.bestStreak}d`, color: "text-[#FF5C4A]" },
-            { label: "Perfect Days", value: badgeData.totalPerfectDays, color: "text-[#F59E0B]" },
-            { label: "Days Active", value: badgeData.totalDaysActive, color: "text-[#E54837] dark:text-[#FF5C4A]" },
-            { label: "Categories", value: badgeData.categoriesUsed, color: "text-[#FF5C4A]" },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E2DFD7] dark:border-[#24242A] p-3.5 text-center shadow-xs"
-            >
-              <div className={`text-xl sm:text-2xl font-black font-heading ${s.color}`}>{s.value}</div>
-              <div className="text-[10px] text-stone-400 font-bold uppercase tracking-wider mt-0.5">{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* ━━━━━ CATEGORY FILTER TABS ━━━━━ */}
-        <div className="flex gap-2 overflow-x-auto pb-1.5 custom-scrollbar">
-          {CATEGORIES.map((cat) => {
-            const count = cat === "All" ? BADGE_DEFINITIONS.length : BADGE_DEFINITIONS.filter((b) => b.category === cat).length;
-            const earnedCount = cat === "All" ? earnedAll.length : earnedAll.filter((b) => b.category === cat).length;
-            return (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  selectedCategory === cat
-                    ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
-                    : "bg-white dark:bg-[#111114] text-stone-600 dark:text-[#A1A1AA] border border-[#E2DFD7] dark:border-[#24242A] hover:bg-stone-50 dark:hover:bg-[#1A1A20]"
-                }`}
-              >
-                <span>{cat}</span>
-                <span className="text-[10px] opacity-75">
-                  ({earnedCount}/{count})
+                <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                  Badge Vault
+                </h1>
+                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#1E449E] dark:text-[#6B94FF] font-numeric">
+                  {earnedAll.length}/{BADGE_DEFINITIONS.length} unlocked
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+              <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE]">
+                {earnedAll.length} of {BADGE_DEFINITIONS.length} progression milestones unlocked across 6 categories and 5 rarity tiers.
+              </p>
+            </div>
 
-        {/* ━━━━━ UNLOCKED ACHIEVEMENTS ━━━━━ */}
-        {earnedFiltered.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-              <span>Unlocked Milestones ({earnedFiltered.length})</span>
-            </h2>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-              {earnedFiltered.map((badge) => {
-                const rarity = RARITY_CONFIG[badge.rarity];
+            {/* Rarity Telemetry Chips */}
+            <div className="flex flex-wrap gap-1.5 self-start lg:self-auto">
+              {RARITY_ORDER.map((r) => {
+                const count = earnedAll.filter((b) => b.rarity === r).length;
+                const totalForRarity = BADGE_DEFINITIONS.filter((b) => b.rarity === r).length;
+                const cfg = RARITY_CONFIG[r];
                 return (
-                  <div
-                    key={badge.id}
-                    onClick={() => setSelectedBadge(badge)}
-                    className={`group bg-white dark:bg-[#111114] rounded-2xl p-4 border ${rarity.border} ${rarity.glow} hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col items-center text-center relative overflow-hidden select-none`}
+                  <span
+                    key={r}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-[11px] font-bold font-numeric ${cfg.pill}`}
                   >
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${rarity.gradient} flex items-center justify-center text-white mb-3 shadow-md group-hover:scale-105 transition-transform`}>
-                      {badge.icon}
-                    </div>
-
-                    <h3 className="font-bold text-xs text-stone-900 dark:text-white truncate w-full mb-1">
-                      {badge.name}
-                    </h3>
-                    <p className="text-[10px] text-stone-500 dark:text-[#A1A1AA] line-clamp-2 leading-relaxed mb-3">
-                      {badge.desc}
-                    </p>
-
-                    <div className="mt-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F59E0B]/10 text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B] text-[10px] font-bold">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>Unlocked</span>
-                    </div>
-                  </div>
+                    <span>{cfg.shortLabel}</span>
+                    <span>
+                      {count}/{totalForRarity}
+                    </span>
+                  </span>
                 );
               })}
             </div>
           </div>
+
+          {/* Overall Vault Progress Gauge */}
+          <div className="space-y-2">
+            <div className="h-2.5 w-full rounded-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 overflow-hidden">
+              <div
+                className="h-full w-full bg-[#C53024] dark:bg-[#F26457] origin-left transition-transform duration-200"
+                style={{ transform: `scaleX(${completionRatio / 100})` }}
+              />
+            </div>
+            <div className="flex items-center justify-between font-mono text-xs font-bold">
+              <span className="text-[#4A5568] dark:text-[#98A4BE]">
+                Total Vault Progression
+              </span>
+              <span className="text-[#111524] dark:text-[#F3F6FA] font-numeric">
+                {completionRatio}% Complete
+              </span>
+            </div>
+          </div>
+
+          {/* 6 Telemetry Summary Cells */}
+          <div className="pt-4 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              {
+                label: "Active Habits",
+                value: badgeData.totalHabits,
+                tone: "text-[#111524] dark:text-[#F3F6FA]",
+              },
+              {
+                label: "Check-ins",
+                value: badgeData.totalCompletions,
+                tone: "text-[#C53024] dark:text-[#F26457]",
+              },
+              {
+                label: "Best Streak",
+                value: `${badgeData.bestStreak}d`,
+                tone: "text-[#B45309] dark:text-[#F5B942]",
+              },
+              {
+                label: "Perfect Days",
+                value: badgeData.totalPerfectDays,
+                tone: "text-[#1E449E] dark:text-[#6B94FF]",
+              },
+              {
+                label: "Days Active",
+                value: badgeData.totalDaysActive,
+                tone: "text-[#111524] dark:text-[#F3F6FA]",
+              },
+              {
+                label: "Categories",
+                value: badgeData.categoriesUsed,
+                tone: "text-[#1E449E] dark:text-[#6B94FF]",
+              },
+            ].map((s) => (
+              <div
+                key={s.label}
+                className="rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 px-3 py-2.5"
+              >
+                <span className="font-mono text-[11px] text-[#4A5568] dark:text-[#98A4BE] block truncate">
+                  {s.label}
+                </span>
+                <span
+                  className={`text-lg font-display font-extrabold font-numeric mt-0.5 block ${s.tone}`}
+                >
+                  {s.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Next Closest Badge Spotlight */}
+        {nextClosestBadge && (() => {
+          const p = nextClosestBadge.getProgress(badgeData);
+          const ratio = p.target > 0 ? Math.min(1, Math.max(0, p.current / p.target)) : 0;
+          const pct = Math.round(ratio * 100);
+          const cfg = RARITY_CONFIG[nextClosestBadge.rarity];
+          return (
+            <button
+              type="button"
+              onClick={() => setSelectedBadge(nextClosestBadge)}
+              className="w-full text-left rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 hover:border-[#1E449E]/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors min-h-[44px]"
+            >
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div
+                  className={`w-12 h-12 rounded-lg border flex items-center justify-center flex-shrink-0 ${cfg.stampBox}`}
+                >
+                  {nextClosestBadge.icon}
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-base sm:text-lg font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
+                      Next Milestone: {nextClosestBadge.name}
+                    </h2>
+                    <span
+                      className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${cfg.pill}`}
+                    >
+                      {cfg.label}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] leading-snug">
+                    {nextClosestBadge.desc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="w-full sm:w-52 space-y-1.5 flex-shrink-0">
+                <div className="flex justify-between font-mono text-xs font-bold">
+                  <span className="text-[#4A5568] dark:text-[#98A4BE] font-numeric">
+                    {p.current} / {p.target} {p.unit}
+                  </span>
+                  <span className="text-[#C53024] dark:text-[#F26457] font-numeric">
+                    {pct}%
+                  </span>
+                </div>
+                <div className="h-2 w-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 rounded-full overflow-hidden">
+                  <div
+                    className="h-full w-full bg-[#C53024] dark:bg-[#F26457] origin-left transition-transform duration-200"
+                    style={{ transform: `scaleX(${ratio})` }}
+                  />
+                </div>
+              </div>
+            </button>
+          );
+        })()}
+
+        {/* Search, Category & Rarity Filter Plate */}
+        <section className="rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 p-4 sm:p-5 space-y-3.5">
+          {/* Search + Status Switcher */}
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-[#4A5568] dark:text-[#98A4BE] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search 75 badges by title or milestone..."
+                aria-label="Search badges"
+                className="w-full min-h-[44px] rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] pl-10 pr-11 py-2 text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear badge search"
+                  className="min-w-[44px] min-h-[44px] absolute right-0 top-0 flex items-center justify-center text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Badge unlock status filter"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(
+                [
+                  { key: "all", label: "All Status" },
+                  { key: "unlocked", label: `Unlocked (${earnedAll.length})` },
+                  {
+                    key: "locked",
+                    label: `Locked (${BADGE_DEFINITIONS.length - earnedAll.length})`,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = statusFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setStatusFilter(tab.key)}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors ${
+                      active
+                        ? "bg-[#111524] text-white border-[#111524] dark:bg-[#F3F6FA] dark:text-[#0E121E] dark:border-[#F3F6FA]"
+                        : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 6 Category Tabs */}
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[#111524]/10 dark:border-[#F3F6FA]/10">
+            {CATEGORIES.map((cat) => {
+              const count =
+                cat === "All"
+                  ? BADGE_DEFINITIONS.length
+                  : BADGE_DEFINITIONS.filter((b) => b.category === cat).length;
+              const earnedCount =
+                cat === "All"
+                  ? earnedAll.length
+                  : earnedAll.filter((b) => b.category === cat).length;
+              const active = selectedCategory === cat;
+
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 border ${
+                    active
+                      ? "bg-[#C53024] text-white border-[#C53024] dark:bg-[#F26457] dark:text-[#0E121E] dark:border-[#F26457] shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F]"
+                      : "bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE] border-[#111524]/15 dark:border-[#F3F6FA]/15 hover:border-[#1E449E]/50 hover:text-[#111524] dark:hover:text-[#F3F6FA]"
+                  }`}
+                >
+                  <span>{cat}</span>
+                  <span className="font-mono text-[11px] font-numeric opacity-85">
+                    ({earnedCount}/{count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 5 Rarity Tier Filter Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#111524]/10 dark:border-[#F3F6FA]/10">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedRarity("all")}
+                className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
+                  selectedRarity === "all"
+                    ? "bg-[#1E449E] text-white border-[#1E449E] dark:bg-[#6B94FF] dark:text-[#0E121E] dark:border-[#6B94FF]"
+                    : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE] hover:border-[#1E449E]/50"
+                }`}
+              >
+                All Rarities
+              </button>
+
+              {RARITY_ORDER.map((r) => {
+                const cfg = RARITY_CONFIG[r];
+                const active = selectedRarity === r;
+                const total = BADGE_DEFINITIONS.filter((b) => b.rarity === r).length;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setSelectedRarity(active ? "all" : r)}
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-colors inline-flex items-center gap-1.5 ${
+                      active
+                        ? "bg-[#1E449E] text-white border-[#1E449E] dark:bg-[#6B94FF] dark:text-[#0E121E] dark:border-[#6B94FF]"
+                        : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE] hover:border-[#1E449E]/50"
+                    }`}
+                  >
+                    <span>{cfg.label}</span>
+                    <span className="font-mono text-[11px] font-numeric opacity-80">
+                      {total}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSelectedRarity("all");
+                  setStatusFilter("all");
+                  setSearchQuery("");
+                }}
+                className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#C53024]/35 dark:border-[#F26457]/35 bg-[#FDECEB] dark:bg-[#F26457]/15 text-xs font-bold text-[#C53024] dark:text-[#F26457]"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Empty Filter Result */}
+        {earnedFiltered.length === 0 && lockedFiltered.length === 0 && (
+          <div className="rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 p-8 sm:p-10 text-center space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 flex items-center justify-center mx-auto text-[#1E449E] dark:text-[#6B94FF]">
+              <Award className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-display font-bold text-[#111524] dark:text-[#F3F6FA]">
+              No matching badges
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] max-w-sm mx-auto">
+              Adjust your search query, category, or rarity filter to inspect the full 75-badge catalog.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All");
+                setSelectedRarity("all");
+                setStatusFilter("all");
+                setSearchQuery("");
+              }}
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] text-xs font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn"
+            >
+              Show All 75 Badges
+            </button>
+          </div>
         )}
 
-        {/* ━━━━━ LOCKED ACHIEVEMENTS ━━━━━ */}
-        {lockedFiltered.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 flex items-center gap-2">
-              <Lock className="w-3.5 h-3.5" />
-              <span>In Progress / Locked ({lockedFiltered.length})</span>
-            </h2>
+        {/* Unlocked Achievements */}
+        {earnedFiltered.length > 0 && (
+          <section className="space-y-3.5">
+            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#111524]/12 dark:border-[#F3F6FA]/12">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#C53024] dark:text-[#F26457]" />
+                <h2 className="text-lg font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                  Unlocked Milestones
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-bold text-[#1E449E] dark:text-[#6B94FF] font-numeric">
+                {earnedFiltered.length} earned
+              </span>
+            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-              {lockedFiltered.map((badge) => {
-                const prog = badge.getProgress(badgeData);
-                const percent = Math.min(Math.round((prog.current / prog.target) * 100), 100);
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              {earnedFiltered.map((badge) => {
+                const rarity = RARITY_CONFIG[badge.rarity];
+                const earnedDate = earnedDates[badge.id];
                 return (
-                  <div
+                  <button
                     key={badge.id}
+                    type="button"
                     onClick={() => setSelectedBadge(badge)}
-                    className="bg-white/60 dark:bg-[#111114]/50 rounded-2xl p-4 border border-[#E2DFD7]/60 dark:border-[#24242A]/60 opacity-80 hover:opacity-100 transition-opacity flex flex-col items-center text-center cursor-pointer select-none"
+                    className={`group text-left bg-white dark:bg-[#161B2A] rounded-xl p-4 border ${rarity.plateBorder} transition-colors flex flex-col gap-3 min-h-[44px]`}
                   >
-                    <div className="w-11 h-11 rounded-xl bg-stone-100 dark:bg-[#1A1A20] flex items-center justify-center text-stone-400 mb-3">
-                      {badge.icon}
+                    <div className="flex items-start justify-between gap-2 w-full">
+                      <div
+                        className={`w-11 h-11 rounded-lg border flex items-center justify-center flex-shrink-0 ${rarity.stampBox}`}
+                      >
+                        {badge.icon}
+                      </div>
+                      <span
+                        className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${rarity.pill}`}
+                      >
+                        {rarity.label}
+                      </span>
                     </div>
 
-                    <h3 className="font-bold text-xs text-stone-800 dark:text-stone-200 truncate w-full mb-1">
-                      {badge.name}
-                    </h3>
-                    <p className="text-[10px] text-stone-400 dark:text-[#A1A1AA] line-clamp-2 leading-relaxed mb-3">
-                      {badge.desc}
-                    </p>
+                    <div className="space-y-1 flex-1 min-w-0 w-full">
+                      <h3 className="font-display font-bold text-sm text-[#111524] dark:text-[#F3F6FA] truncate">
+                        {badge.name}
+                      </h3>
+                      <p className="text-xs text-[#4A5568] dark:text-[#98A4BE] line-clamp-2 leading-relaxed">
+                        {badge.desc}
+                      </p>
+                    </div>
 
-                    {/* Progress Bar */}
-                    <div className="w-full mt-auto space-y-1">
-                      <div className="h-1.5 w-full bg-stone-100 dark:bg-[#1A1A20] rounded-full overflow-hidden">
+                    <div className="w-full space-y-1.5 pt-1">
+                      <div className="h-1.5 w-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#E54837] to-[#D99B26] rounded-full transition-all"
-                          style={{ width: `${percent}%` }}
+                          className={`h-full w-full origin-left transition-transform duration-200 ${rarity.barColor}`}
+                          style={{ transform: "scaleX(1)" }}
                         />
                       </div>
-                      <div className="flex justify-between text-[9px] font-bold text-stone-400 dark:text-[#A1A1AA]">
-                        <span>{prog.current}/{prog.target}</span>
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold">
+                        <span className="inline-flex items-center gap-1 text-[#1E449E] dark:text-[#6B94FF]">
+                          <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>Earned {formatEarnedDate(earnedDate)}</span>
+                        </span>
+                        <span className="text-[#4A5568] dark:text-[#98A4BE]">
+                          {badge.category}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Locked Achievements */}
+        {lockedFiltered.length > 0 && (
+          <section className="space-y-3.5">
+            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#111524]/12 dark:border-[#F3F6FA]/12">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#4A5568] dark:text-[#98A4BE]" />
+                <h2 className="text-lg font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                  In Progress &amp; Locked
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-bold text-[#4A5568] dark:text-[#98A4BE] font-numeric">
+                {lockedFiltered.length} remaining
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              {lockedFiltered.map((badge) => {
+                const prog = badge.getProgress(badgeData);
+                const ratio =
+                  prog.target > 0
+                    ? Math.min(1, Math.max(0, prog.current / prog.target))
+                    : 0;
+                const percent = Math.round(ratio * 100);
+                const rarity = RARITY_CONFIG[badge.rarity];
+                return (
+                  <button
+                    key={badge.id}
+                    type="button"
+                    onClick={() => setSelectedBadge(badge)}
+                    className="text-left bg-[#F7FAFD] dark:bg-[#121726] rounded-xl p-4 border border-[#111524]/15 dark:border-[#F3F6FA]/14 hover:border-[#1E449E]/45 transition-colors flex flex-col gap-3 min-h-[44px]"
+                  >
+                    <div className="flex items-start justify-between gap-2 w-full">
+                      <div className="w-11 h-11 rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center text-[#4A5568] dark:text-[#98A4BE] flex-shrink-0">
+                        {badge.icon}
+                      </div>
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#EEF3F8] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE]">
+                        {rarity.label}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 flex-1 min-w-0 w-full">
+                      <h3 className="font-display font-bold text-sm text-[#111524] dark:text-[#F3F6FA] truncate">
+                        {badge.name}
+                      </h3>
+                      <p className="text-xs text-[#4A5568] dark:text-[#98A4BE] line-clamp-2 leading-relaxed">
+                        {badge.desc}
+                      </p>
+                    </div>
+
+                    <div className="w-full mt-auto space-y-1.5 pt-1">
+                      <div className="h-1.5 w-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 rounded-full overflow-hidden">
+                        <div
+                          className="h-full w-full bg-[#1E449E] dark:bg-[#6B94FF] origin-left transition-transform duration-200"
+                          style={{ transform: `scaleX(${ratio})` }}
+                        />
+                      </div>
+                      <div className="flex justify-between font-mono text-[11px] font-bold text-[#4A5568] dark:text-[#98A4BE] font-numeric">
+                        <span>
+                          {prog.current}/{prog.target} {prog.unit}
+                        </span>
                         <span>{percent}%</span>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
-          </div>
+          </section>
         )}
       </main>
 
-      {/* ━━━━━ BADGE DETAILS MODAL ━━━━━ */}
-      {selectedBadge && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setSelectedBadge(null)}
-        >
-          <div
-            className="bg-white dark:bg-[#111114] rounded-3xl p-6 border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl max-w-sm w-full relative"
-            onClick={(e) => e.stopPropagation()}
+      {/* Badge Details Modal */}
+      <AnimatePresence>
+        {selectedBadge && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-[#111524]/55 dark:bg-[#06080F]/75 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="badge-modal-title"
+            onClick={() => setSelectedBadge(null)}
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18 }}
+              className="bg-white dark:bg-[#161B2A] rounded-xl p-6 border border-[#111524]/20 dark:border-[#F3F6FA]/18 shadow-xl max-w-sm w-full relative space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
+              type="button"
               onClick={() => setSelectedBadge(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-[#1A1A20] text-stone-400"
+              aria-label="Close badge details"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] flex items-center justify-center text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${RARITY_CONFIG[selectedBadge.rarity].gradient} flex items-center justify-center text-white mx-auto mb-4 shadow-lg`}>
+            <div
+              className={`w-14 h-14 rounded-xl border flex items-center justify-center mx-auto ${
+                RARITY_CONFIG[selectedBadge.rarity].stampBox
+              }`}
+            >
               {selectedBadge.icon}
             </div>
 
-            <div className="text-center space-y-1 mb-4">
-              <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-[#1A1A20] text-stone-500 dark:text-[#A1A1AA]">
-                {selectedBadge.category} · {selectedBadge.rarity}
-              </span>
-              <h3 className="text-lg font-black font-heading text-stone-900 dark:text-white mt-1">
+            <div className="text-center space-y-2">
+              <h3
+                id="badge-modal-title"
+                className="text-xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]"
+              >
                 {selectedBadge.name}
               </h3>
-              <p className="text-xs text-stone-500 dark:text-[#A1A1AA]">
+
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#EEF3F8] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE]">
+                  {selectedBadge.category}
+                </span>
+                <span
+                  className={`font-mono text-[11px] font-bold px-2.5 py-0.5 rounded border ${
+                    RARITY_CONFIG[selectedBadge.rarity].pill
+                  }`}
+                >
+                  {RARITY_CONFIG[selectedBadge.rarity].label}
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE]">
                 {selectedBadge.desc}
               </p>
             </div>
 
-            {/* Progress */}
             {(() => {
               const p = selectedBadge.getProgress(badgeData);
               const isEarned = selectedBadge.check(badgeData);
-              const pct = Math.min(Math.round((p.current / p.target) * 100), 100);
+              const ratio =
+                p.target > 0 ? Math.min(1, Math.max(0, p.current / p.target)) : 0;
+              const pct = Math.round(ratio * 100);
+              const earnedDate = earnedDates[selectedBadge.id];
 
               return (
-                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#1A1A20]/60 border border-[#E2DFD7]/60 dark:border-[#24242A]/60 space-y-2 mb-4">
-                  <div className="flex justify-between text-xs font-bold text-stone-600 dark:text-stone-300">
-                    <span>Target Metric</span>
-                    <span>{p.current} / {p.target} {p.unit}</span>
-                  </div>
-                  <div className="h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${isEarned ? 'bg-[#F59E0B]' : 'bg-gradient-to-r from-[#E54837] to-[#D99B26]'}`} style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="text-center">
-                    <span className={`text-[11px] font-bold ${isEarned ? 'text-[#E54837] dark:text-[#FF5C4A] dark:text-[#F59E0B]' : 'text-stone-400'}`}>
-                      {isEarned ? "✓ Badge Earned and Validated" : `${100 - pct}% remaining to unlock`}
+                <div className="p-4 rounded-xl bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 space-y-2.5">
+                  <div className="flex justify-between font-mono text-xs font-bold text-[#111524] dark:text-[#F3F6FA] font-numeric">
+                    <span className="text-[#4A5568] dark:text-[#98A4BE]">
+                      Target Metric
                     </span>
+                    <span>
+                      {p.current} / {p.target} {p.unit}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-[#111524]/10 dark:bg-[#F3F6FA]/12 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full w-full origin-left transition-transform duration-200 ${
+                        isEarned
+                          ? "bg-[#C53024] dark:bg-[#F26457]"
+                          : "bg-[#1E449E] dark:bg-[#6B94FF]"
+                      }`}
+                      style={{ transform: `scaleX(${ratio})` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs font-bold">
+                    {isEarned ? (
+                      <span className="inline-flex items-center gap-1.5 text-[#1E449E] dark:text-[#6B94FF]">
+                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                        <span>
+                          Earned on {formatEarnedDate(earnedDate)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-[#4A5568] dark:text-[#98A4BE]">
+                        {100 - pct}% remaining to unlock
+                      </span>
+                    )}
                   </div>
                 </div>
               );
             })()}
 
             <button
+              type="button"
               onClick={() => setSelectedBadge(null)}
-              className="w-full py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold hover:opacity-95 shadow-md shadow-orange-600/20"
+              className="w-full min-h-[44px] py-2.5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] rounded-lg text-sm font-bold shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] riso-stamp-btn"
             >
               Close
             </button>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

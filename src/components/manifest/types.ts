@@ -91,7 +91,7 @@ export const AFFIRMATION_PRESETS = [
     category: "confidence" as const,
   },
   {
-    text: "I execute effortlessly because my daily actions are completely aligned with my highest vision.",
+    text: "I execute steadily because my daily actions are completely aligned with my highest vision.",
     category: "wealth" as const,
   },
 ];
@@ -136,38 +136,38 @@ export const CATEGORY_COLORS: Record<
 > = {
   confidence: {
     label: "Confidence",
-    accent: "#E54837",
-    tag: "bg-[#E54837]/12 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/25",
+    accent: "#C53024",
+    tag: "bg-[#FDECEB] text-[#C53024] border border-[#C53024]/30 dark:bg-[#F26457]/15 dark:text-[#F26457] dark:border-[#F26457]/35",
   },
   wealth: {
     label: "Abundance",
-    accent: "#D99B26",
-    tag: "bg-[#D99B26]/14 text-[#B45309] dark:text-[#F5B942] border border-[#D99B26]/30",
+    accent: "#B45309",
+    tag: "bg-[#FEF3C7] text-[#B45309] border border-[#B45309]/30 dark:bg-[#F5B942]/15 dark:text-[#F5B942] dark:border-[#F5B942]/35",
   },
   vitality: {
     label: "Vitality",
-    accent: "#FB7185",
-    tag: "bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25",
+    accent: "#C53024",
+    tag: "bg-[#FDECEB] text-[#A9271C] border border-[#C53024]/30 dark:bg-[#F26457]/15 dark:text-[#FF786B] dark:border-[#F26457]/35",
   },
   peace: {
     label: "Peace & Flow",
-    accent: "#38BDF8",
-    tag: "bg-sky-500/12 text-sky-600 dark:text-sky-400 border border-sky-500/25",
+    accent: "#1E449E",
+    tag: "bg-[#E9EFFC] text-[#1E449E] border border-[#1E449E]/30 dark:bg-[#6B94FF]/15 dark:text-[#6B94FF] dark:border-[#6B94FF]/35",
   },
   mastery: {
     label: "Mastery",
-    accent: "#F59E0B",
-    tag: "bg-amber-500/14 text-amber-700 dark:text-amber-300 border border-amber-500/30",
+    accent: "#1E449E",
+    tag: "bg-[#E3EAF2] text-[#111524] border border-[#111524]/25 dark:bg-[#1D2437] dark:text-[#F3F6FA] dark:border-[#F3F6FA]/25",
   },
   lifestyle: {
     label: "Lifestyle",
-    accent: "#F97316",
-    tag: "bg-orange-500/12 text-orange-600 dark:text-orange-400 border border-orange-500/25",
+    accent: "#B45309",
+    tag: "bg-[#FEF3C7] text-[#B45309] border border-[#B45309]/30 dark:bg-[#F5B942]/15 dark:text-[#F5B942] dark:border-[#F5B942]/35",
   },
   relationships: {
     label: "Connection",
-    accent: "#A855F7",
-    tag: "bg-purple-500/12 text-purple-600 dark:text-purple-400 border border-purple-500/25",
+    accent: "#1E449E",
+    tag: "bg-[#E9EFFC] text-[#1E449E] border border-[#1E449E]/30 dark:bg-[#6B94FF]/15 dark:text-[#6B94FF] dark:border-[#6B94FF]/35",
   },
 };
 

@@ -1,42 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#232329"/>
-      <stop offset="55%" stop-color="#141418"/>
-      <stop offset="100%" stop-color="#09090B"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="10" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF5C4A"/>
-      <stop offset="100%" stop-color="#F5B942"/>
-    </linearGradient>
-    <linearGradient id="spark" x1="31" y1="7" x2="40" y2="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="50%" stop-color="#F5B942"/>
-      <stop offset="100%" stop-color="#FF5C4A"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="48" height="48" rx="13" fill="url(#bg)"/>
-  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="12.25" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.25"/>
-
-  <path
-    d="M36.5 24.5C36.5 31.4036 30.9036 37 24 37C17.0964 37 11.5 31.4036 11.5 24.5C11.5 17.5964 17.0964 12 24 12C26.4 12 28.65 12.68 30.55 13.85"
-    stroke="url(#ring)"
-    stroke-width="3.2"
-    stroke-linecap="round"
-  />
-  <circle cx="12.5" cy="29.5" r="2" fill="#FF5C4A"/>
-  <circle cx="24" cy="37" r="2.1" fill="#F5B942"/>
-
-  <path
-    d="M18.5 24.2L22.6 28.4L33.5 16.5"
-    stroke="#FAFAFA"
-    stroke-width="3.8"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <path
-    d="M36 9.5L37.1 12.4L40 13.5L37.1 14.6L36 17.5L34.9 14.6L32 13.5L34.9 12.4L36 9.5Z"
-    fill="url(#spark)"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#111524"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#EEF3F8" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Off-register Cobalt Risograph studio ring -->
+  <circle cx="31.5" cy="32.5" r="19" stroke="#1E449E" stroke-width="4.5" stroke-dasharray="92 28" stroke-linecap="round"/>
+  <!-- Studio paper ring highlight -->
+  <path d="M49 32C49 41.3888 41.3888 49 32 49C22.6112 49 15 41.3888 15 32C15 22.6112 22.6112 15 32 15C36.4 15 40.4 16.68 43.4 19.45" stroke="#EEF3F8" stroke-width="3.25" stroke-linecap="round"/>
+  <!-- Vermilion stamp checkmark -->
+  <path d="M23.5 32.5L29.2 38.2L42.5 23.5" stroke="#F26457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Studio registration seal dot -->
+  <circle cx="46.5" cy="17.5" r="3.5" fill="#F26457"/>
+  <circle cx="20.5" cy="44.5" r="2.2" fill="#F5B942"/>
 </svg>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X, Download, Share2, Sparkles, Check } from "lucide-react";
+import { motion } from "framer-motion";
+import { X, Download, Share2, Check, Copy } from "lucide-react";
 import { soundFX } from "@/lib/soundEffects";
 
 interface StreakShareModalProps {
@@ -24,6 +25,14 @@ export default function StreakShareModal({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -34,103 +43,115 @@ export default function StreakShareModal({
     canvas.width = w;
     canvas.height = h;
 
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, "#09090B");
-    bgGrad.addColorStop(0.5, "#111114");
-    bgGrad.addColorStop(1, "#0B100E");
-    ctx.fillStyle = bgGrad;
+    // Risograph Studio Paper Ground
+    ctx.fillStyle = "#EEF3F8";
     ctx.fillRect(0, 0, w, h);
 
-    const radGlow1 = ctx.createRadialGradient(200, 250, 10, 200, 250, 350);
-    radGlow1.addColorStop(0, "rgba(22, 163, 74, 0.25)");
-    radGlow1.addColorStop(1, "rgba(22, 163, 74, 0)");
-    ctx.fillStyle = radGlow1;
-    ctx.fillRect(0, 0, w, h);
-
-    const radGlow2 = ctx.createRadialGradient(650, 600, 10, 650, 600, 400);
-    radGlow2.addColorStop(0, "rgba(245, 158, 11, 0.2)");
-    radGlow2.addColorStop(1, "rgba(245, 158, 11, 0)");
-    ctx.fillStyle = radGlow2;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = "rgba(34, 197, 94, 0.35)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(30, 30, w - 60, h - 60);
-
-    ctx.strokeStyle = "rgba(20, 184, 166, 0.22)";
+    // Subtle register grid lines
+    ctx.strokeStyle = "rgba(30, 68, 158, 0.08)";
     ctx.lineWidth = 1;
-    ctx.strokeRect(38, 38, w - 76, h - 76);
+    for (let x = 40; x < w; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 40; y < h; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
 
+    // Offset Cobalt Frame Shadow + Crisp Ink Frame
+    ctx.fillStyle = "#1E449E";
+    ctx.fillRect(48, 48, w - 80, h - 80);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(36, 36, w - 80, h - 80);
+    ctx.strokeStyle = "#111524";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, w - 80, h - 80);
+
+    // Header bar
     ctx.textAlign = "center";
-    ctx.fillStyle = "#FAFAFA";
-    ctx.font = "bold 32px sans-serif";
-    ctx.fillText("R I T U A L I S", w / 2, 110);
+    ctx.fillStyle = "#111524";
+    ctx.font = "800 32px sans-serif";
+    ctx.fillText("RITUALIS STUDIO LOG", w / 2, 112);
 
-    ctx.fillStyle = "#FF5C4A";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText("D A I L Y   H A B I T   S A N C T U A R Y", w / 2, 138);
+    ctx.fillStyle = "#1E449E";
+    ctx.font = "bold 14px monospace";
+    ctx.fillText("DAILY PRACTICE STREAK CERTIFICATE", w / 2, 146);
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.strokeStyle = "#111524";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(180, 165);
-    ctx.lineTo(620, 165);
+    ctx.moveTo(100, 174);
+    ctx.lineTo(700, 174);
     ctx.stroke();
 
-    const centerX = w / 2;
-    const centerY = 340;
-
-    const circleGrad = ctx.createRadialGradient(centerX, centerY, 20, centerX, centerY, 120);
-    circleGrad.addColorStop(0, "rgba(34, 197, 94, 0.25)");
-    circleGrad.addColorStop(1, "rgba(13, 148, 136, 0.05)");
-    ctx.fillStyle = circleGrad;
+    // Vermilion Print Stamp Seal
+    const cx = w / 2;
+    const cy = 335;
+    ctx.strokeStyle = "#1E449E";
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
+    ctx.arc(cx - 4, cy + 4, 108, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#C53024";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 104, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = "#FF5C4A";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(centerX, centerY, 90, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 90, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = "#FBBF24";
-    ctx.font = "72px sans-serif";
-    ctx.fillText("🔥", centerX, centerY + 24);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 68px sans-serif";
+    ctx.fillText(`${streakCount}`, cx, cy + 16);
+    ctx.font = "bold 16px monospace";
+    ctx.fillText("DAYS", cx, cy + 46);
 
-    ctx.fillStyle = "#FAFAFA";
-    ctx.font = "bold 64px sans-serif";
-    ctx.fillText(`${streakCount} DAYS`, centerX, 520);
+    ctx.fillStyle = "#111524";
+    ctx.font = "800 42px sans-serif";
+    ctx.fillText(`${streakCount}-DAY RECORD`, cx, 508);
 
-    ctx.fillStyle = "#FF5C4A";
-    ctx.font = "bold 18px sans-serif";
-    ctx.fillText("UNBROKEN DAILY STREAK", centerX, 555);
-
-    ctx.fillStyle = "rgba(21, 28, 25, 0.9)";
-    ctx.strokeStyle = "rgba(34, 197, 94, 0.4)";
+    // Habit Plate
+    ctx.fillStyle = "#EEF3F8";
+    ctx.strokeStyle = "#111524";
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(100, 600, 600, 110, 20);
-    ctx.fill();
-    ctx.stroke();
+    ctx.fillRect(96, 565, 608, 125);
+    ctx.strokeRect(96, 565, 608, 125);
 
-    ctx.fillStyle = "#FBBF24";
-    ctx.font = "bold 14px sans-serif";
-    ctx.fillText("DAILY HABIT", centerX, 638);
+    ctx.fillStyle = "#C53024";
+    ctx.font = "bold 13px monospace";
+    ctx.fillText("VERIFIED DAILY HABIT", cx, 605);
 
-    ctx.fillStyle = "#FAFAFA";
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText(`"${habitName}"`, centerX, 680);
+    ctx.fillStyle = "#111524";
+    ctx.font = "800 28px sans-serif";
+    ctx.fillText(habitName.slice(0, 34), cx, 652);
 
-    ctx.fillStyle = "rgba(243, 241, 235, 0.75)";
-    ctx.font = "14px sans-serif";
-    ctx.fillText(`${userName || "Habit Builder"} • ${completionRate}% Consistency`, centerX, 760);
-
-    ctx.fillStyle = "#A1A1AA";
-    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "#4A5568";
+    ctx.font = "600 18px sans-serif";
     ctx.fillText(
-      `Recorded on ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`,
-      centerX,
-      860
+      `${userName || "Practitioner"}  |  ${completionRate}% Consistency`,
+      cx,
+      748
+    );
+
+    ctx.fillStyle = "#4A5568";
+    ctx.font = "14px monospace";
+    ctx.fillText(
+      `Stamped on ${new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })}`,
+      cx,
+      838
     );
   }, [habitName, streakCount, userName, completionRate]);
 
@@ -145,67 +166,92 @@ export default function StreakShareModal({
     link.href = canvas.toDataURL("image/png");
     link.click();
 
-    setTimeout(() => setDownloading(false), 800);
+    setTimeout(() => setDownloading(false), 650);
   };
 
   const handleCopy = async () => {
     try {
       soundFX.playClick();
       await navigator.clipboard.writeText(
-        `🔥 I'm on a ${streakCount}-day streak with "${habitName}" on Ritualis!`
+        `Stamped a ${streakCount}-day streak for "${habitName}" in Ritualis (${completionRate}% consistency).`
       );
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore
+      // Ignore clipboard failures
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl overflow-hidden my-auto flex flex-col max-h-[95vh]">
-        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] p-4 sm:p-5 text-white flex items-center justify-between">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111524]/55 dark:bg-[#06080F]/75 p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Share Streak Card"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+        transition={{ duration: 0.18 }}
+        className="w-full max-w-lg rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/22 dark:border-[#F3F6FA]/22 shadow-xl overflow-hidden my-auto flex flex-col max-h-[94vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="bg-[#EEF3F8] dark:bg-[#121726] border-b border-[#111524]/15 dark:border-[#F3F6FA]/14 px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <Share2 className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 rounded-lg bg-[#C53024] text-white flex items-center justify-center">
+              <Share2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-black font-display leading-tight text-white">Share Your Streak</h3>
-              <p className="text-white/80 text-[11px] font-medium">Celebrate your daily consistency</p>
+              <h3 className="text-base font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+                Export Streak Print
+              </h3>
+              <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                Shareable Risograph certificate card
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/30 flex items-center justify-center text-white transition-colors"
+            aria-label="Close share modal"
+            className="w-11 h-11 rounded-lg bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/15 flex items-center justify-center text-[#111524] dark:text-[#F3F6FA] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 flex flex-col items-center justify-center space-y-4 overflow-y-auto">
-          <div className="w-full max-w-[340px] sm:max-w-[380px] rounded-2xl overflow-hidden shadow-2xl border border-[#E2DFD7] dark:border-[#24242A]">
+        <div className="p-4 sm:p-6 flex flex-col items-center space-y-4 overflow-y-auto">
+          <div className="w-full max-w-[360px] rounded-xl overflow-hidden border border-[#111524]/20 shadow-md">
             <canvas ref={canvasRef} className="w-full h-auto block" />
           </div>
 
-          <div className="flex items-center gap-3 w-full max-w-[380px]">
+          <div className="flex items-center gap-3 w-full max-w-[360px]">
             <button
+              type="button"
               onClick={handleCopy}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] text-[#141416] dark:text-[#FAFAFA] text-xs font-bold transition-all active:scale-95"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] text-xs font-bold min-h-[44px]"
             >
-              {copied ? <Check className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" /> : <Sparkles className="w-4 h-4 text-[#E54837] dark:text-[#FF5C4A]" />}
-              <span>{copied ? "Copied!" : "Copy Text"}</span>
+              {copied ? <Check className="w-4 h-4 text-[#1E449E]" /> : <Copy className="w-4 h-4 text-[#1E449E]" />}
+              <span>{copied ? "Copied" : "Copy Summary"}</span>
             </button>
             <button
+              type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white text-xs font-bold shadow-md hover:brightness-105 transition-all active:scale-95 disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn disabled:opacity-50 min-h-[44px]"
             >
               <Download className="w-4 h-4" />
               <span>{downloading ? "Saving..." : "Download PNG"}</span>
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

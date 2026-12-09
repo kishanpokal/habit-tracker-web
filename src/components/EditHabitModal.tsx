@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { soundFX } from "@/lib/soundEffects";
 import {
   X,
-  Sparkles,
   Check,
   Sun,
   Sunset,
@@ -16,6 +16,7 @@ import {
   Hash,
   CheckSquare,
   ShieldAlert,
+  AlertCircle,
 } from "lucide-react";
 
 type HabitType = "boolean" | "numeric" | "negative";
@@ -51,15 +52,15 @@ const CATEGORIES = [
   "Other",
 ];
 
-const SANCTUARY_COLORS = [
-  "#E54837",
-  "#D99B26",
-  "#FB7185",
-  "#F97316",
-  "#A855F7",
-  "#38BDF8",
-  "#6366F1",
-  "#71717A",
+const RISOGRAPH_INKS = [
+  "#C53024",
+  "#1E449E",
+  "#B45309",
+  "#0F766E",
+  "#7E22CE",
+  "#0369A1",
+  "#BE185D",
+  "#334155",
 ];
 
 export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) {
@@ -71,7 +72,7 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
   const [unit, setUnit] = useState<string>(habit.unit || "glasses");
   const [costPerDay] = useState<number>(habit.costPerDay || 0);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(habit.timeOfDay || "anytime");
-  const [color, setColor] = useState(habit.color || "#E54837");
+  const [color, setColor] = useState(habit.color || "#C53024");
   const [targetDays, setTargetDays] = useState(habit.targetDays || 7);
   const [reminderTime] = useState(habit.reminderTime || "");
   const [notes, setNotes] = useState(habit.notes || "");
@@ -80,10 +81,18 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const handleSave = async () => {
     if (!user) return;
     if (!name.trim()) {
-      setError("Habit name is required");
+      setError("Habit name is required.");
       return;
     }
 
@@ -95,7 +104,12 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
         name: name.trim(),
         habitType,
         targetValue: habitType === "numeric" ? Number(targetValue) || 1 : 1,
-        unit: habitType === "numeric" ? (unit.trim() || "times") : habitType === "negative" ? (unit.trim() || "days") : "",
+        unit:
+          habitType === "numeric"
+            ? unit.trim() || "times"
+            : habitType === "negative"
+            ? unit.trim() || "days"
+            : "",
         costPerDay: habitType === "negative" ? Number(costPerDay) || 0 : 0,
         timeOfDay,
         color,
@@ -107,7 +121,7 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
 
       soundFX.playClick();
       setSuccess(true);
-      setTimeout(() => onClose(), 800);
+      setTimeout(() => onClose(), 600);
     } catch {
       setError("Failed to update habit. Please try again.");
       setLoading(false);
@@ -115,63 +129,85 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#111114] shadow-2xl border border-[#E2DFD7] dark:border-[#24242A] overflow-hidden my-auto flex flex-col max-h-[94vh] relative">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111524]/50 dark:bg-[#06080F]/75 p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit Habit"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+        transition={{ duration: 0.18 }}
+        className="w-full max-w-lg rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/22 dark:border-[#F3F6FA]/22 shadow-xl overflow-hidden my-auto flex flex-col max-h-[92vh] relative"
+        onClick={(e) => e.stopPropagation()}
+      >
         {success && (
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111114] rounded-3xl p-8 border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl text-center max-w-xs w-full animate-in zoom-in-95 duration-200">
-              <div className="w-14 h-14 bg-[#E54837]/12 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/25 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                <Check className="w-7 h-7" />
+          <div className="absolute inset-0 bg-[#111524]/70 z-50 flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#161B2A] rounded-xl p-6 border border-[#111524]/25 dark:border-[#F3F6FA]/25 shadow-lg text-center max-w-xs w-full">
+              <div className="w-12 h-12 bg-[#1E449E] text-white rounded-lg flex items-center justify-center mx-auto mb-3">
+                <Check className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold font-display text-[#141416] dark:text-[#FAFAFA] mb-1">Habit Updated!</h3>
-              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Changes saved.</p>
+              <h3 className="text-lg font-display font-bold text-[#111524] dark:text-[#F3F6FA] mb-1">
+                Habit Updated
+              </h3>
+              <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                Target and routine saved.
+              </p>
             </div>
           </div>
         )}
 
-        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] p-5 sm:p-6 text-white flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-extrabold font-display text-white">Edit Habit</h2>
-              <p className="text-white/80 text-xs font-medium">Adjust targets and routine timing</p>
-            </div>
+        <div className="bg-[#EEF3F8] dark:bg-[#121726] border-b border-[#111524]/15 dark:border-[#F3F6FA]/14 px-5 py-4 flex items-center justify-between flex-shrink-0">
+          <div>
+            <h2 className="text-lg sm:text-xl font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+              Edit Habit
+            </h2>
+            <p className="text-xs text-[#4A5568] dark:text-[#98A4BE]">
+              Update routine timing, frequency, or category.
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors text-white"
+            aria-label="Close modal"
+            className="w-11 h-11 rounded-lg bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/15 flex items-center justify-center text-[#111524] dark:text-[#F3F6FA] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
-              Habit Name *
+            <label className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
+              Habit Name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2.5 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837] focus:ring-2 focus:ring-[#E54837]/20"
+              className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] px-3.5 py-2.5 text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
-              Tracking Method
-            </label>
+            <span className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
+              Tracking Engine
+            </span>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setHabitType("boolean")}
-                className={`p-2.5 rounded-xl border flex flex-col items-center text-center gap-1 transition-all ${
+                className={`p-2.5 rounded-lg border flex flex-col items-center gap-1 min-h-[56px] ${
                   habitType === "boolean"
-                    ? "bg-[#E54837]/10 border-[#E54837] text-[#E54837] dark:text-[#FF5C4A] font-bold"
-                    : "border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] text-[#52525B] dark:text-[#A1A1AA]"
+                    ? "bg-[#C53024] border-[#C53024] text-white font-bold dark:bg-[#F26457] dark:border-[#F26457] dark:text-[#0E121E]"
+                    : "border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE]"
                 }`}
               >
                 <CheckSquare className="w-4 h-4" />
@@ -180,22 +216,22 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
               <button
                 type="button"
                 onClick={() => setHabitType("numeric")}
-                className={`p-2.5 rounded-xl border flex flex-col items-center text-center gap-1 transition-all ${
+                className={`p-2.5 rounded-lg border flex flex-col items-center gap-1 min-h-[56px] ${
                   habitType === "numeric"
-                    ? "bg-[#E54837]/10 border-[#E54837] text-[#E54837] dark:text-[#FF5C4A] font-bold"
-                    : "border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] text-[#52525B] dark:text-[#A1A1AA]"
+                    ? "bg-[#1E449E] border-[#1E449E] text-white font-bold dark:bg-[#6B94FF] dark:border-[#6B94FF] dark:text-[#0E121E]"
+                    : "border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE]"
                 }`}
               >
                 <Hash className="w-4 h-4" />
-                <span className="text-xs">Counter (+/−)</span>
+                <span className="text-xs">Counter (+/-)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setHabitType("negative")}
-                className={`p-2.5 rounded-xl border flex flex-col items-center text-center gap-1 transition-all ${
+                className={`p-2.5 rounded-lg border flex flex-col items-center gap-1 min-h-[56px] ${
                   habitType === "negative"
-                    ? "bg-[#D97706]/10 border-[#D97706] text-[#D97706] dark:text-[#FBBF24] font-bold"
-                    : "border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] text-[#52525B] dark:text-[#A1A1AA]"
+                    ? "bg-[#B45309] border-[#B45309] text-white font-bold dark:bg-[#F5B942] dark:border-[#F5B942] dark:text-[#0E121E]"
+                    : "border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568] dark:text-[#98A4BE]"
                 }`}
               >
                 <ShieldAlert className="w-4 h-4" />
@@ -205,9 +241,9 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
           </div>
 
           {habitType === "numeric" && (
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#F5F4F0] dark:bg-[#09090B] border border-[#E2DFD7] dark:border-[#24242A]">
+            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15">
               <div>
-                <label className="text-[11px] font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1 block">
+                <label className="text-xs font-bold text-[#4A5568] dark:text-[#98A4BE] mb-1 block">
                   Daily Target
                 </label>
                 <input
@@ -216,27 +252,27 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
                   max={99999}
                   value={targetValue}
                   onChange={(e) => setTargetValue(Math.max(1, Number(e.target.value)))}
-                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#111114] px-3 py-2 text-xs sm:text-sm font-bold outline-none"
+                  className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-white dark:bg-[#161B2A] px-3 py-2 text-sm font-mono font-bold outline-none"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1 block">
-                  Unit (e.g. glasses, pages)
+                <label className="text-xs font-bold text-[#4A5568] dark:text-[#98A4BE] mb-1 block">
+                  Unit
                 </label>
                 <input
                   type="text"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-white dark:bg-[#111114] px-3 py-2 text-xs sm:text-sm outline-none"
+                  className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-white dark:bg-[#161B2A] px-3 py-2 text-sm outline-none"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
-              Time of Day (Routine Block)
-            </label>
+            <span className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
+              Routine Block
+            </span>
             <div className="grid grid-cols-4 gap-1.5">
               {[
                 { id: "anytime", label: "Anytime", icon: Clock },
@@ -251,10 +287,10 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
                     key={t.id}
                     type="button"
                     onClick={() => setTimeOfDay(t.id as TimeOfDay)}
-                    className={`py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-1 transition-all ${
+                    className={`py-2 px-1 rounded-lg border text-xs font-bold flex flex-col items-center gap-1 min-h-[48px] ${
                       active
-                        ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
-                        : "bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#E2DFD7] dark:hover:bg-[#24242A]"
+                        ? "bg-[#111524] border-[#111524] text-white dark:bg-[#F3F6FA] dark:border-[#F3F6FA] dark:text-[#0E121E]"
+                        : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE]"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -266,19 +302,19 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
+            <span className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
               Category
-            </label>
+            </span>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${
                     category === cat
-                      ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
-                      : "bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#E2DFD7] dark:hover:bg-[#24242A]"
+                      ? "bg-[#1E449E] border-[#1E449E] text-white dark:bg-[#6B94FF] dark:border-[#6B94FF] dark:text-[#0E121E]"
+                      : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE]"
                   }`}
                 >
                   {cat}
@@ -288,17 +324,20 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-2 block">
-              Color Accent
-            </label>
-            <div className="flex flex-wrap gap-2.5">
-              {SANCTUARY_COLORS.map((c) => (
+            <span className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-2 block">
+              Ink Accent
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {RISOGRAPH_INKS.map((c) => (
                 <button
                   key={c}
                   type="button"
+                  aria-label={`Select color ${c}`}
                   onClick={() => setColor(c)}
-                  className={`w-9 h-9 rounded-xl transition-transform hover:scale-105 flex items-center justify-center shadow-xs ${
-                    color === c ? "ring-3 ring-offset-2 dark:ring-offset-[#111114] scale-105" : ""
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                    color === c
+                      ? "ring-2 ring-offset-2 ring-[#111524] dark:ring-[#F3F6FA] dark:ring-offset-[#161B2A]"
+                      : ""
                   }`}
                   style={{ backgroundColor: c }}
                 >
@@ -309,19 +348,19 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
-              Target Frequency (Days / Week)
-            </label>
+            <span className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
+              Weekly Target (Days / Week)
+            </span>
             <div className="grid grid-cols-7 gap-1.5">
               {[1, 2, 3, 4, 5, 6, 7].map((day) => (
                 <button
                   key={day}
                   type="button"
                   onClick={() => setTargetDays(day)}
-                  className={`py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`py-2 rounded-lg border text-xs font-mono font-bold min-h-[40px] ${
                     targetDays === day
-                      ? "bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white shadow-xs"
-                      : "bg-[#ECEAE4] dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#E2DFD7] dark:hover:bg-[#24242A]"
+                      ? "bg-[#C53024] border-[#C53024] text-white dark:bg-[#F26457] dark:border-[#F26457] dark:text-[#0E121E]"
+                      : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/15 text-[#4A5568] dark:text-[#98A4BE]"
                   }`}
                 >
                   {day}d
@@ -331,40 +370,42 @@ export default function EditHabitModal({ habit, onClose }: EditHabitModalProps) 
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] mb-1.5 block">
-              Personal Cue or Note
+            <label className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] mb-1.5 block">
+              Cue or Note
             </label>
             <textarea
-              placeholder="Why this habit matters..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] px-3.5 py-2 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837] resize-none min-h-[60px]"
+              className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] px-3.5 py-2 text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] resize-none min-h-[60px]"
             />
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold">
-              ⚠️ {error}
+            <div className="p-3 rounded-lg bg-[#FDECEB] dark:bg-[#F26457]/15 border border-[#C53024]/35 text-[#C53024] dark:text-[#F26457] text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
             </div>
           )}
         </div>
 
-        <div className="p-5 sm:p-6 pt-3 border-t border-[#E2DFD7] dark:border-[#24242A] flex gap-2.5 flex-shrink-0">
+        <div className="px-5 py-4 border-t border-[#111524]/15 dark:border-[#F3F6FA]/14 bg-[#F7FAFD] dark:bg-[#121726] flex gap-2.5 flex-shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-[#E2DFD7] dark:border-[#24242A] text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F5F4F0] dark:hover:bg-[#1A1A20] transition-colors"
+            className="flex-1 py-2.5 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-white dark:bg-[#161B2A] text-xs font-bold text-[#111524] dark:text-[#F3F6FA] min-h-[44px]"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSave}
             disabled={loading || !name.trim()}
-            className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#E54837] to-[#D99B26] hover:brightness-105 text-white font-bold text-xs shadow-md transition-all disabled:opacity-50"
+            className="flex-1 py-2.5 rounded-lg bg-[#1E449E] hover:bg-[#173680] dark:bg-[#6B94FF] text-white dark:text-[#0E121E] font-bold text-xs shadow-[2px_2px_0px_#111524] riso-stamp-btn disabled:opacity-50 min-h-[44px]"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

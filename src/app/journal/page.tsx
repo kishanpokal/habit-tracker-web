@@ -131,8 +131,7 @@ export default function JournalPage() {
   }, [selectedDate]);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
+    if (!authLoading && !user) {
       setLoading(false);
       router.replace("/login");
     }
@@ -368,25 +367,19 @@ export default function JournalPage() {
     });
   }, [entries, searchQuery, moodFilter]);
 
-  if (loading) {
+  if (authLoading || loading || !user) {
     return (
-      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#E54837]/25 border-t-[#E54837] dark:border-[#FF5C4A]/25 dark:border-t-[#FF5C4A] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center p-6">
+        <div className="w-8 h-8 border-2 border-[#1E449E] dark:border-[#6B94FF] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64 transition-colors relative overflow-x-hidden">
-      {/* Ambient Canvas Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] opacity-40 dark:opacity-25 bg-[radial-gradient(ellipse_75%_50%_at_55%_-15%,rgba(229,72,55,0.16),rgba(217,155,38,0.08)_45%,transparent_75%)]"
-      />
-
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] lg:pl-64">
       <TopNav />
 
-      <main className="relative z-10 pt-18 lg:pt-8 pb-32 lg:pb-14 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-5">
+      <main className="pt-20 lg:pt-8 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-5">
         <JournalHero
           selectedDate={selectedDate}
           today={today}

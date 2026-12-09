@@ -1,13 +1,31 @@
-import { Brain, Moon, Sun } from "lucide-react";
+import {
+  Brain,
+  CloudRain,
+  FileText,
+  Flame,
+  Leaf,
+  Meh,
+  Moon,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
 
-export const MOODS = [
-  { key: "ignited", label: "Motivated", emoji: "🔥", color: "#E54837" },
-  { key: "grounded", label: "Calm", emoji: "🌿", color: "#10B981" },
-  { key: "triumphant", label: "Happy", emoji: "☀️", color: "#F5B942" },
-  { key: "stoic", label: "Okay", emoji: "😐", color: "#71717A" },
-  { key: "weathered", label: "Tired", emoji: "🥱", color: "#6366F1" },
-  { key: "crucible", label: "Stressed", emoji: "🌧️", color: "#FB7185" },
-] as const;
+export type MoodOption = {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  color: string;
+  darkColor: string;
+};
+
+export const MOODS: readonly MoodOption[] = [
+  { key: "ignited", label: "Motivated", icon: Flame, color: "#C53024", darkColor: "#F26457" },
+  { key: "grounded", label: "Calm", icon: Leaf, color: "#1E449E", darkColor: "#6B94FF" },
+  { key: "triumphant", label: "Happy", icon: Sun, color: "#B45309", darkColor: "#F5B942" },
+  { key: "stoic", label: "Okay", icon: Meh, color: "#4A5568", darkColor: "#98A4BE" },
+  { key: "weathered", label: "Tired", icon: Moon, color: "#3154A6", darkColor: "#6B94FF" },
+  { key: "crucible", label: "Stressed", icon: CloudRain, color: "#A9271C", darkColor: "#F26457" },
+];
 
 const MOOD_ALIASES: Record<string, string> = {
   happy: "triumphant",
@@ -44,16 +62,19 @@ const MOOD_ALIASES: Record<string, string> = {
   overwhelmed: "crucible",
 };
 
+// Preserve backward compatibility for historical Firestore entries stored with legacy emoji mood strings
 const EMOJI_MOOD_MAP: Record<string, string> = {
-  "🔥": "ignited",
-  "⚡": "ignited",
-  "🌿": "grounded",
-  "😌": "grounded",
-  "☀️": "triumphant",
-  "😊": "triumphant",
-  "😐": "stoic",
-  "🥱": "weathered",
-  "🌧️": "crucible",
+  "\u{1F525}": "ignited",
+  "\u26A1": "ignited",
+  "\u{1F33F}": "grounded",
+  "\u{1F60C}": "grounded",
+  "\u2600\uFE0F": "triumphant",
+  "\u2600": "triumphant",
+  "\u{1F60A}": "triumphant",
+  "\u{1F610}": "stoic",
+  "\u{1F971}": "weathered",
+  "\u{1F327}\uFE0F": "crucible",
+  "\u{1F327}": "crucible",
 };
 
 export const normalizeMood = (rawMood?: string | null): string => {
@@ -68,7 +89,7 @@ export const normalizeMood = (rawMood?: string | null): string => {
   return cleaned;
 };
 
-export const getMoodInfo = (rawMood?: string | null) => {
+export const getMoodInfo = (rawMood?: string | null): MoodOption | null => {
   if (!rawMood) return null;
   const canonical = normalizeMood(rawMood);
   const found = MOODS.find((m) => m.key === canonical);
@@ -76,14 +97,15 @@ export const getMoodInfo = (rawMood?: string | null) => {
   return {
     key: canonical,
     label: rawMood,
-    emoji: EMOJI_MOOD_MAP[rawMood.trim()] || "📝",
-    color: "#E54837",
+    icon: FileText,
+    color: "#1E449E",
+    darkColor: "#6B94FF",
   };
 };
 
 export const WRITING_PROMPTS = [
   "What is one small win today that future-you will be grateful you noticed?",
-  "What felt effortless today, and what drained your focus?",
+  "What felt natural today, and what drained your focus?",
   "If today had a single headline, what would it be and why?",
   "What is one thing you are overthinking right now that you can simplify?",
   "Who made today slightly better, or how did you show up for yourself?",
@@ -144,14 +166,14 @@ export const addDays = (dateStr: string, days: number) => {
 export const getFontClass = (mode: FontMode) => {
   switch (mode) {
     case "serif":
-      return "font-serif text-[17px] sm:text-[18px] italic tracking-wide text-[#141416] dark:text-[#FAFAFA]";
+      return "font-serif text-[17px] sm:text-[18px] tracking-normal text-[#111524] dark:text-[#F3F6FA]";
     case "typewriter":
-      return "font-typewriter text-[15px] tracking-tight text-[#141416] dark:text-[#FAFAFA]";
+      return "font-typewriter text-[15px] tracking-tight text-[#111524] dark:text-[#F3F6FA]";
     case "handwriting":
-      return "font-handwriting text-[22px] sm:text-[24px] font-medium tracking-wide text-[#141416] dark:text-[#FDE68A]";
+      return "font-handwriting text-[22px] sm:text-[24px] font-medium tracking-wide text-[#1E449E] dark:text-[#F5B942]";
     case "mono":
     default:
-      return "font-mono text-[14px] text-[#141416] dark:text-[#FAFAFA]";
+      return "font-mono text-[14px] text-[#111524] dark:text-[#F3F6FA]";
   }
 };
 

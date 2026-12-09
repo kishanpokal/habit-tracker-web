@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Minimize2, Stamp, CheckCircle2 } from "lucide-react";
 import CodexStampOverlay from "./CodexStampOverlay";
 import {
@@ -9,6 +9,7 @@ import {
   FontMode,
   MOODS,
   PaperMode,
+  getFontClass,
   getMoodInfo,
   getPaperClass,
   normalizeMood,
@@ -68,28 +69,45 @@ export default function ZenBookModal({
   onDismissStamp,
 }: ZenBookModalProps) {
   const [mobileBookPage, setMobileBookPage] = useState<"left" | "right">("right");
-  const [candlePos, setCandlePos] = useState({ x: 320, y: 220 });
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   const activeMoodInfo = getMoodInfo(mood);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#09090B]/95 backdrop-blur-xl text-[#FAFAFA] flex flex-col p-3 sm:p-6 overflow-y-auto custom-scrollbar">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zen Book View"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] flex flex-col p-3 sm:p-6 overflow-y-auto custom-scrollbar"
+        >
       {/* Top Bar */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between pb-3 mb-3 border-b border-[#24242A] flex-wrap gap-2.5">
-        <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#FF5C4A] animate-pulse" />
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#F5B942]">
-            ZEN BOOK VIEW
+      <div className="max-w-6xl w-full mx-auto flex items-center justify-between pb-3 mb-3 border-b border-[#111524]/15 dark:border-[#F3F6FA]/14 flex-wrap gap-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#C53024] dark:bg-[#F26457]" />
+          <span className="font-display text-sm font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+            Zen Book View
           </span>
-          <span className="hidden sm:inline font-mono text-xs text-[#A1A1AA]">
+          <span className="hidden sm:inline font-mono text-xs font-semibold text-[#1E449E] dark:text-[#6B94FF]">
             {formattedDateString}
           </span>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <span className="text-xs font-mono text-[#A1A1AA] font-numeric">
+          <span className="text-xs font-mono text-[#4A5568] dark:text-[#98A4BE] font-numeric">
             {stats.words} words
           </span>
 
@@ -97,16 +115,16 @@ export default function ZenBookModal({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#E54837] to-[#D99B26] text-xs font-bold text-white transition-all hover:brightness-110 cursor-pointer"
+            className="riso-stamp-btn inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-xs font-bold text-white dark:text-[#0E121E] shadow-[2px_2px_0px_#111524] dark:shadow-[2px_2px_0px_#06080F] transition-colors cursor-pointer disabled:opacity-50"
           >
             {saveStatus === "saved" ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Sealed ✓</span>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Sealed</span>
               </>
             ) : (
               <>
-                <Stamp className="w-3.5 h-3.5" />
+                <Stamp className="w-4 h-4" />
                 <span>{saving ? "Sealing..." : "Save & Seal"}</span>
               </>
             )}
@@ -115,9 +133,9 @@ export default function ZenBookModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111114] border border-[#24242A] text-xs font-bold text-[#FAFAFA] hover:border-[#71717A] cursor-pointer"
+            className="flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 text-xs font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] transition-colors cursor-pointer"
           >
-            <Minimize2 className="w-3.5 h-3.5" />
+            <Minimize2 className="w-4 h-4" />
             <span>Exit (Esc)</span>
           </button>
         </div>
@@ -125,12 +143,14 @@ export default function ZenBookModal({
 
       {/* Mobile Page Toggle */}
       <div className="lg:hidden max-w-6xl w-full mx-auto flex items-center justify-center mb-3">
-        <div className="flex items-center bg-[#111114] p-1 rounded-xl border border-[#24242A] text-xs font-bold">
+        <div className="flex items-center bg-white dark:bg-[#161B2A] p-1 rounded-xl border border-[#111524]/15 dark:border-[#F3F6FA]/14 text-xs font-bold gap-1">
           <button
             type="button"
             onClick={() => setMobileBookPage("left")}
-            className={`px-3 py-1.5 rounded-lg cursor-pointer ${
-              mobileBookPage === "left" ? "bg-[#24242A] text-[#F5B942]" : "text-[#71717A]"
+            className={`min-h-[44px] px-3.5 rounded-lg cursor-pointer transition-colors ${
+              mobileBookPage === "left"
+                ? "bg-[#1E449E] dark:bg-[#6B94FF] text-white dark:text-[#0E121E]"
+                : "text-[#4A5568] dark:text-[#98A4BE]"
             }`}
           >
             Mood &amp; Gratitude
@@ -138,8 +158,10 @@ export default function ZenBookModal({
           <button
             type="button"
             onClick={() => setMobileBookPage("right")}
-            className={`px-3 py-1.5 rounded-lg cursor-pointer ${
-              mobileBookPage === "right" ? "bg-[#24242A] text-[#FF5C4A]" : "text-[#71717A]"
+            className={`min-h-[44px] px-3.5 rounded-lg cursor-pointer transition-colors ${
+              mobileBookPage === "right"
+                ? "bg-[#C53024] dark:bg-[#F26457] text-white dark:text-[#0E121E]"
+                : "text-[#4A5568] dark:text-[#98A4BE]"
             }`}
           >
             Writing Page
@@ -156,145 +178,141 @@ export default function ZenBookModal({
               : { scale: 1 }
           }
           transition={{ duration: 0.4 }}
-          className={`relative flex-1 flex flex-col rounded-3xl border-4 border-[#1A1A20] bg-[#111114] folio-tome-spread p-2 transition-transform duration-300 ${
+          className={`relative flex-1 flex flex-col rounded-xl border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#121726] folio-tome-spread p-2 transition-transform duration-300 ${
             isFlipping ? "scale-[0.99]" : ""
           }`}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-2 flex-1 rounded-2xl overflow-hidden relative bg-[#141418] text-[#FAFAFA]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 flex-1 rounded-lg overflow-hidden relative bg-white dark:bg-[#161B2A] text-[#111524] dark:text-[#F3F6FA]">
             <div className="hidden lg:block folio-spine-gutter" />
 
             {/* Left Page */}
             <div
-              className={`p-6 sm:p-8 lg:pr-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#24242A] ${
+              className={`p-5 sm:p-8 lg:pr-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#111524]/15 dark:border-[#F3F6FA]/14 ${
                 mobileBookPage === "left" ? "flex" : "hidden lg:flex"
               }`}
             >
               <div className="space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-[#24242A] font-mono text-xs text-[#A1A1AA]">
-                  <span className="font-bold text-[#FF5C4A]">PAGE 1 • CONTEXT</span>
+                <div className="flex items-center justify-between pb-3 border-b border-[#111524]/12 dark:border-[#F3F6FA]/12 font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                  <span className="font-bold text-[#1E449E] dark:text-[#6B94FF]">
+                    PAGE 1 · CONTEXT
+                  </span>
                   <span>{formattedDateString}</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
                   {MOODS.map((m) => {
                     const active = normalizeMood(mood) === m.key;
+                    const MoodIcon = m.icon;
                     return (
                       <button
                         key={m.key}
                         type="button"
                         onClick={() => onSelectMood(m.key)}
-                        className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+                        className={`min-h-[52px] p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 ${
                           active
-                            ? "border-[#F5B942] bg-[#F5B942]/15 text-[#F5B942]"
-                            : "border-[#24242A] text-[#A1A1AA] hover:bg-[#1A1A20]"
+                            ? "bg-[#111524] dark:bg-[#F3F6FA] border-[#111524] dark:border-[#F3F6FA] text-white dark:text-[#0E121E]"
+                            : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 dark:border-[#F3F6FA]/14 text-[#4A5568] dark:text-[#98A4BE] hover:border-[#1E449E]"
                         }`}
                       >
-                        <div className="text-lg">{m.emoji}</div>
-                        <div className="text-[10px] font-bold mt-0.5">{m.label}</div>
+                        <MoodIcon className="w-4 h-4" />
+                        <div className="text-[11px] font-bold">{m.label}</div>
                       </button>
                     );
                   })}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#71717A]">
+                  <label className="text-xs font-display font-bold text-[#111524] dark:text-[#F3F6FA] block">
                     3 Gratitudes
-                  </span>
+                  </label>
                   <textarea
                     value={gratitude}
                     onChange={(e) => onChangeGratitude(e.target.value)}
                     rows={4}
                     placeholder={"1. ...\n2. ...\n3. ..."}
-                    className="w-full bg-transparent outline-none p-2 text-sm text-[#FAFAFA] font-serif italic paper-mode-ruled folio-recto-editor resize-none"
+                    className="w-full bg-transparent outline-none p-2 text-sm text-[#111524] dark:text-[#F3F6FA] placeholder:text-[#4A5568]/60 dark:placeholder:text-[#98A4BE]/60 font-serif paper-mode-ruled folio-recto-editor resize-none"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#24242A] flex items-center justify-between text-[11px] font-mono text-[#71717A] relative">
+              <div className="pt-3 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 flex items-center justify-between text-xs font-mono text-[#4A5568] dark:text-[#98A4BE] relative">
                 <button
                   type="button"
                   onClick={() => onFlipPage(-1)}
-                  className="hover:text-[#F5B942] flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-2 hover:text-[#1E449E] dark:hover:text-[#6B94FF] flex items-center gap-1 font-bold cursor-pointer"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" /> PREV DAY
+                  <ChevronLeft className="w-4 h-4" /> PREV DAY
                 </button>
                 <span>ENTRY #{String(entriesCount + 1).padStart(3, "0")}</span>
-                <div onClick={() => onFlipPage(-1)} className="page-corner-curl-left" />
+                <div
+                  onClick={() => onFlipPage(-1)}
+                  className="page-corner-curl-left"
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* Right Page */}
             <div
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                setCandlePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-              }}
-              className={`p-6 sm:p-8 lg:pl-10 flex flex-col relative overflow-hidden ${
+              className={`p-5 sm:p-8 lg:pl-10 flex flex-col relative overflow-hidden ${
                 mobileBookPage === "right" ? "flex" : "hidden lg:flex"
               }`}
             >
-              <div
-                className="absolute inset-0 pointer-events-none z-10"
-                style={{
-                  background: `radial-gradient(500px circle at ${candlePos.x}px ${candlePos.y}px, rgba(255, 92, 74, 0.06), transparent 70%)`,
-                }}
-              />
-
-              <div className="relative z-20 flex items-center justify-between pb-3 mb-2 border-b border-[#24242A] font-mono text-xs text-[#A1A1AA]">
-                <span className="font-bold text-[#FF5C4A]">PAGE 2 • FREE WRITE</span>
-                <span>
+              <div className="relative z-20 flex items-center justify-between pb-3 mb-2 border-b border-[#111524]/12 dark:border-[#F3F6FA]/12 font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
+                <span className="font-bold text-[#C53024] dark:text-[#F26457]">
+                  PAGE 2 · FREE WRITE
+                </span>
+                <span className="font-numeric">
                   {stats.words} / {DAILY_WORD_GOAL} words
                 </span>
               </div>
 
-              <div className="relative flex-1 flex flex-col border-l-2 border-[#FF5C4A]/30 pl-4 z-20">
+              <div className="relative flex-1 flex flex-col border-l border-[#C53024]/30 dark:border-[#F26457]/30 pl-4 z-20">
                 <textarea
                   ref={bookContentRef}
                   autoFocus
                   value={content}
                   onChange={(e) => onChangeContent(e.target.value)}
                   placeholder="Write without distractions..."
-                  className={`w-full flex-1 bg-transparent outline-none p-1 resize-none folio-recto-editor ${getPaperClass(
+                  className={`w-full flex-1 min-h-[280px] bg-transparent outline-none p-1 resize-none folio-recto-editor ${getPaperClass(
                     paperMode
-                  )} text-[#FAFAFA] ${
-                    fontMode === "serif"
-                      ? "font-serif text-lg italic"
-                      : fontMode === "typewriter"
-                      ? "font-typewriter text-base"
-                      : fontMode === "handwriting"
-                      ? "font-handwriting text-2xl"
-                      : "font-mono text-sm"
-                  }`}
+                  )} ${getFontClass(fontMode)} placeholder:text-[#4A5568]/60 dark:placeholder:text-[#98A4BE]/60`}
                 />
                 {isInkCuring && <div className="animate-ink-curing" />}
               </div>
 
-              <div className="relative z-20 pt-3 mt-2 border-t border-[#24242A] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
+              <div className="relative z-20 pt-3 mt-2 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 flex items-center justify-between text-xs font-mono text-[#4A5568] dark:text-[#98A4BE]">
                 <span>{stats.readTime} min read</span>
                 <button
                   type="button"
                   onClick={() => onFlipPage(1)}
-                  className="hover:text-[#F5B942] flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-2 hover:text-[#C53024] dark:hover:text-[#F26457] transition-colors flex items-center gap-1 font-bold cursor-pointer"
                 >
-                  NEXT DAY <ChevronRight className="w-3.5 h-3.5" />
+                  NEXT DAY <ChevronRight className="w-4 h-4" />
                 </button>
-                <div onClick={() => onFlipPage(1)} className="page-corner-curl-right" />
+                <div
+                  onClick={() => onFlipPage(1)}
+                  className="page-corner-curl-right"
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>
 
-          {/* 3-Second Crazy Stamp Overlay on Zen Book Spread */}
+          {/* 3-Second Risograph Seal Stamp Overlay on Zen Book Spread */}
           <CodexStampOverlay
             visible={showCodexStamp}
             pulseKey={stampPulseKey}
             date={selectedDate}
             wordCount={stats.words}
-            moodEmoji={activeMoodInfo?.emoji}
+            moodKey={activeMoodInfo?.key}
             moodLabel={activeMoodInfo?.label}
             onDismiss={onDismissStamp}
           />
         </motion.div>
       </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

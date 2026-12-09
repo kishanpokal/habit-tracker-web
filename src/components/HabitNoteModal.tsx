@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { X, Sparkles, FileText, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { X, FileText, Check } from "lucide-react";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
@@ -28,6 +29,14 @@ export default function HabitNoteModal({
   const [note, setNote] = useState(initialNote);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const handleSave = async () => {
     if (!user) return;
     try {
@@ -53,21 +62,44 @@ export default function HabitNoteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#111114] border border-[#E2DFD7] dark:border-[#24242A] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        <div className="bg-gradient-to-r from-[#E54837] via-[#C93A2B] to-[#D99B26] p-5 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111524]/50 dark:bg-[#06080F]/75 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick Check-In Note"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+        transition={{ duration: 0.18 }}
+        className="w-full max-w-md rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/22 dark:border-[#F3F6FA]/22 shadow-xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="bg-[#EEF3F8] dark:bg-[#121726] border-b border-[#111524]/15 dark:border-[#F3F6FA]/14 px-5 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-[#1E449E] text-white dark:bg-[#6B94FF] dark:text-[#0E121E] flex items-center justify-center flex-shrink-0">
+              <FileText className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-base font-black font-display leading-tight text-white">Quick Check-In Note</h3>
-              <p className="text-white/80 text-[11px] font-medium">{habitName} • {date}</p>
+            <div className="min-w-0">
+              <h3 className="text-base font-display font-extrabold text-[#111524] dark:text-[#F3F6FA] truncate">
+                Check-In Margin Note
+              </h3>
+              <p className="text-xs font-mono text-[#4A5568] dark:text-[#98A4BE] truncate">
+                {habitName} · {date}
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/30 flex items-center justify-center text-white transition-colors"
+            aria-label="Close note modal"
+            className="w-11 h-11 rounded-lg bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/15 flex items-center justify-center text-[#111524] dark:text-[#F3F6FA] flex-shrink-0 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -75,44 +107,47 @@ export default function HabitNoteModal({
 
         <div className="p-5 space-y-4">
           <div>
-            <label className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] block mb-1.5">
-              How did it go today?
+            <label
+              htmlFor="habit-margin-note"
+              className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA] block mb-1.5"
+            >
+              Session observation
             </label>
             <textarea
+              id="habit-margin-note"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g., Felt energized, finished 20 pages, kept it light today..."
+              placeholder="e.g. Finished 20 pages, kept focus clean for 25 minutes..."
               maxLength={240}
-              className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#24242A] bg-[#F5F4F0] dark:bg-[#09090B] p-3 text-xs sm:text-sm text-[#141416] dark:text-[#FAFAFA] outline-none focus:border-[#E54837] focus:ring-2 focus:ring-[#E54837]/20 transition-all resize-none"
+              className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] p-3 text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] resize-none"
             />
-            <div className="flex justify-between items-center mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#E54837] dark:text-[#FF5C4A]" />
-                Short notes help reinforce habits
-              </span>
+            <div className="flex justify-between items-center mt-1.5 text-xs font-mono text-[#4A5568] dark:text-[#98A4BE]">
+              <span>Saved to ledger entry</span>
               <span>{note.length}/240</span>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2DFD7] dark:border-[#24242A]">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12">
             <button
+              type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECEAE4] dark:hover:bg-[#1A1A20] transition-colors"
+              className="px-4 py-2 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 text-xs font-bold text-[#111524] dark:text-[#F3F6FA] min-h-[40px]"
             >
               Cancel
             </button>
             <button
+              type="button"
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold shadow-md hover:brightness-105 active:scale-95 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn disabled:opacity-50 min-h-[40px]"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{saving ? "Saving..." : "Save Note"}</span>
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

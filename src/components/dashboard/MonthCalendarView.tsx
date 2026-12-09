@@ -1,390 +1,268 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Check,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Flame,
-  Shield,
-  Sparkles,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Shield, Flame, Check, CheckCircle2 } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
-import { Habit, HabitLogMap, MAX_WEEKLY_SHIELDS, formatDate, getMonthMatrix } from "./types";
+import {
+  Habit,
+  HabitLogMap,
+  MAX_WEEKLY_SHIELDS,
+  countShieldsInWeek,
+  formatDate,
+} from "./types";
 
 interface MonthCalendarViewProps {
   habits: Habit[];
-  today: string;
   completedLogs: HabitLogMap;
   frozenLogs: HabitLogMap;
-  availableShields: number;
-  getStreak: (habitId: string, asOfDate: string) => number;
+  today: string;
   shieldMode: boolean;
-  onToggleShieldMode: (enabled: boolean) => void;
+  onToggleShieldMode: (active: boolean) => void;
   onToggleHabit: (habitId: string, date: string, checked: boolean) => void;
   onToggleStreakFreeze: (habitId: string, date: string) => void;
+  getStreak: (habitId: string, asOfDate: string) => number;
 }
 
 const WEEKDAY_HEADERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export default function MonthCalendarView({
   habits,
-  today,
   completedLogs,
   frozenLogs,
-  availableShields,
-  getStreak,
+  today,
   shieldMode,
   onToggleShieldMode,
   onToggleHabit,
   onToggleStreakFreeze,
+  getStreak,
 }: MonthCalendarViewProps) {
-  const [todayYear, todayMonth] = today.split("-").map(Number);
-  const [cursor, setCursor] = useState<{ year: number; monthIndex: number }>({
-    year: todayYear,
-    monthIndex: todayMonth - 1,
+  const [cursor, setCursor] = useState(() => {
+    const [y, m] = today.split("-").map(Number);
+    return { year: y, month: m - 1 };
   });
 
-  const isCurrentMonth = cursor.year === todayYear && cursor.monthIndex === todayMonth - 1;
+  const { year, month } = cursor;
 
-  const { label, cells, allDates } = useMemo(
-    () => getMonthMatrix(cursor.year, cursor.monthIndex),
-    [cursor.year, cursor.monthIndex]
-  );
+  const { label, cells, elapsedDates, isCurrentMonth } = useMemo(() => {
+    const first = new Date(year, month, 1);
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const startOffset = (first.getDay() + 6) % 7;
 
-  const elapsedDates = useMemo(() => allDates.filter((d) => d <= today), [allDates, today]);
-
-  const { totalDoneInMonth, totalFrozenInMonth, monthAdherence } = useMemo(() => {
-    let doneCount = 0;
-    let frozenCount = 0;
-    for (const h of habits) {
-      for (const d of elapsedDates) {
-        if (completedLogs[h.id]?.has(d)) doneCount++;
-        if (frozenLogs[h.id]?.has(d)) frozenCount++;
-      }
+    const list: (string | null)[] = Array(startOffset).fill(null);
+    const elapsed: string[] = [];
+    for (let d = 1; d <= totalDays; d++) {
+      const mm = String(month + 1).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+      const dateStr = `${year}-${mm}-${dd}`;
+      list.push(dateStr);
+      if (dateStr <= today) elapsed.push(dateStr);
     }
-    const possible = habits.length * elapsedDates.length;
+
+    const monthLabel = first.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
+
     return {
-      totalDoneInMonth: doneCount,
-      totalFrozenInMonth: frozenCount,
-      monthAdherence: possible === 0 ? 0 : Math.round((doneCount / possible) * 100),
+      label: monthLabel,
+      cells: list,
+      elapsedDates: elapsed,
+      isCurrentMonth: today.startsWith(`${year}-${String(month + 1).padStart(2, "0")}`),
     };
-  }, [habits, elapsedDates, completedLogs, frozenLogs]);
+  }, [year, month, today]);
 
   const shiftMonth = (delta: number) => {
     setCursor((prev) => {
-      const nextDate = new Date(prev.year, prev.monthIndex + delta, 1);
-      return { year: nextDate.getFullYear(), monthIndex: nextDate.getMonth() };
+      const next = new Date(prev.year, prev.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
     });
   };
 
-  const jumpCurrentMonth = () => {
-    setCursor({ year: todayYear, monthIndex: todayMonth - 1 });
-  };
+  const shieldsRemaining = Math.max(
+    0,
+    MAX_WEEKLY_SHIELDS - countShieldsInWeek(frozenLogs, today)
+  );
 
   return (
     <div className="space-y-4">
-      {/* Top Month Navigation & Shield Mode Control Bar */}
-      <SpotlightCard className="p-4 sm:p-5 space-y-3.5" spotlightOpacity={0.05}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#17171D] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242A]">
-              <button
-                onClick={() => shiftMonth(-1)}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-[#24242D] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
-                title="Previous month"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <span className="px-2.5 text-xs sm:text-sm font-bold text-[#141416] dark:text-[#FAFAFA] whitespace-nowrap min-w-[126px] text-center">
-                {label}
-              </span>
-              <button
-                onClick={() => shiftMonth(1)}
-                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-[#24242D] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#141416] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
-                title="Next month"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {!isCurrentMonth && (
-              <button
-                onClick={jumpCurrentMonth}
-                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-[#E54837]/10 dark:bg-[#FF5C4A]/15 text-[#E54837] dark:text-[#FF5C4A] border border-[#E54837]/20 hover:bg-[#E54837]/15 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>This Month</span>
-              </button>
-            )}
-
-            <div className="hidden md:flex items-center gap-2 text-[11px] font-bold font-numeric">
-              <span className="px-2.5 py-1 rounded-full bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7] dark:border-[#24242C] text-[#52525B] dark:text-[#A1A1AA]">
-                {monthAdherence}% consistency
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7] dark:border-[#24242C] text-[#52525B] dark:text-[#A1A1AA]">
-                {totalDoneInMonth} check-ins
-              </span>
-              {totalFrozenInMonth > 0 && (
-                <span className="px-2.5 py-1 rounded-full bg-[#F5B942]/15 border border-[#D99B26]/30 text-[#B45309] dark:text-[#F5B942]">
-                  {totalFrozenInMonth} shielded
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Click Mode Switcher: Check-in vs Use Shield */}
-          <div className="inline-flex items-center gap-1 bg-[#F5F4F0] dark:bg-[#16161C] p-1 rounded-xl border border-[#E2DFD7] dark:border-[#24242C] self-start sm:self-auto">
+      <SpotlightCard className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             <button
-              onClick={() => onToggleShieldMode(false)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                !shieldMode
-                  ? "bg-white dark:bg-[#23232C] text-[#141416] dark:text-[#FAFAFA] shadow-xs border border-[#E2DFD7]/80 dark:border-[#32323D]"
-                  : "text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA]"
-              }`}
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              aria-label="Previous month"
+              className="w-11 h-11 rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] flex items-center justify-center transition-colors hover:border-[#1E449E]"
             >
-              <CheckCircle2
-                className={`w-3.5 h-3.5 ${!shieldMode ? "text-[#E54837] dark:text-[#FF5C4A]" : ""}`}
-              />
-              <span>Check-in</span>
+              <ChevronLeft className="w-4 h-4" />
             </button>
-
             <button
-              onClick={() => onToggleShieldMode(true)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                shieldMode
-                  ? "bg-[#F5B942]/20 text-[#B45309] dark:text-[#F5B942] shadow-xs border border-[#D99B26]/45 dark:border-[#F5B942]/40"
-                  : "text-[#71717A] hover:text-[#B45309] dark:hover:text-[#F5B942]"
-              }`}
+              type="button"
+              onClick={() => shiftMonth(1)}
+              aria-label="Next month"
+              className="w-11 h-11 rounded-lg border border-[#111524]/15 dark:border-[#F3F6FA]/15 bg-[#F7FAFD] dark:bg-[#0E121E] flex items-center justify-center transition-colors hover:border-[#1E449E]"
             >
-              <Shield className={`w-3.5 h-3.5 ${shieldMode ? "fill-current" : ""}`} />
-              <span>Use Shield</span>
-              <span
-                className={`text-[10px] font-numeric px-1.5 py-0.5 rounded-full leading-none ${
-                  shieldMode
-                    ? "bg-[#D99B26]/20 dark:bg-[#F5B942]/25 text-[#92400E] dark:text-[#F5B942]"
-                    : "bg-[#ECEAE4] dark:bg-[#22222B] text-[#71717A]"
-                }`}
-              >
-                {availableShields}/{MAX_WEEKLY_SHIELDS}
-              </span>
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
+          <h2 className="text-lg font-display font-extrabold text-[#111524] dark:text-[#F3F6FA]">
+            {label}
+          </h2>
         </div>
 
-        {shieldMode && (
-          <div className="px-3.5 py-2.5 rounded-2xl bg-[#F5B942]/12 border border-[#D99B26]/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-[#92400E] dark:text-[#F5B942] font-semibold">
-              <Shield className="w-4 h-4 fill-current flex-shrink-0" />
-              <span>
-                Shield Mode: tap any missed or pending date up to today to protect your streak (2 shields per Mon–Sun week).
-              </span>
-            </div>
-            <button
-              onClick={() => onToggleShieldMode(false)}
-              className="text-[11px] font-bold underline text-[#92400E] dark:text-[#F5B942] cursor-pointer"
-            >
-              Done
-            </button>
-          </div>
-        )}
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EEF3F8] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/15 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => onToggleShieldMode(false)}
+            className={`px-3 py-2 rounded-md text-xs font-bold inline-flex items-center gap-1.5 min-h-[44px] transition-colors ${
+              !shieldMode
+                ? "bg-white dark:bg-[#161B2A] text-[#111524] dark:text-[#F3F6FA] border border-[#111524]/15"
+                : "text-[#4A5568] dark:text-[#98A4BE]"
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#C53024] dark:text-[#F26457]" />
+            <span>Check-in</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onToggleShieldMode(true)}
+            className={`px-3 py-2 rounded-md text-xs font-bold inline-flex items-center gap-1.5 min-h-[44px] transition-colors ${
+              shieldMode
+                ? "bg-[#B45309] text-white dark:bg-[#F5B942] dark:text-[#0E121E]"
+                : "text-[#4A5568] dark:text-[#98A4BE]"
+            }`}
+          >
+            <Shield className="w-3.5 h-3.5" />
+            <span>Shield ({shieldsRemaining}/{MAX_WEEKLY_SHIELDS})</span>
+          </button>
+        </div>
       </SpotlightCard>
 
-      {/* Per-Habit Calendar Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {habits.map((h) => {
-          const habitColor = h.color || "#E54837";
-          const currentStreak = getStreak(h.id, today);
+          const habitColor = h.color || "#C53024";
+          const streak = getStreak(h.id, today);
           const doneDays = elapsedDates.filter((d) => completedLogs[h.id]?.has(d)).length;
-          const frozenDays = elapsedDates.filter((d) => frozenLogs[h.id]?.has(d)).length;
           const rate =
             elapsedDates.length === 0 ? 0 : Math.round((doneDays / elapsedDates.length) * 100);
           const todayDone = !!completedLogs[h.id]?.has(today);
           const todayFrozen = !!frozenLogs[h.id]?.has(today);
 
           return (
-            <SpotlightCard
-              key={h.id}
-              hoverLift
-              accentColor={habitColor}
-              spotlightOpacity={0.07}
-              className="p-4 sm:p-5 flex flex-col justify-between gap-3.5"
-            >
-              {/* Card Header */}
+            <SpotlightCard key={h.id} hoverLift className="p-4 sm:p-5 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="w-3 h-3 rounded-full flex-shrink-0"
-                    style={{
-                      backgroundColor: habitColor,
-                      boxShadow: `0 0 10px ${habitColor}66`,
-                    }}
+                    className="w-3 h-3 rounded-sm flex-shrink-0"
+                    style={{ backgroundColor: habitColor }}
                   />
                   <div className="min-w-0">
-                    <h3 className="font-bold font-display text-sm sm:text-[15px] text-[#141416] dark:text-[#FAFAFA] truncate">
+                    <h3 className="font-display font-bold text-base text-[#111524] dark:text-[#F3F6FA] truncate">
                       {h.name}
                     </h3>
-                    <p className="text-[11px] font-medium text-[#71717A] font-numeric">
+                    <p className="font-mono text-xs text-[#4A5568] dark:text-[#98A4BE]">
                       {doneDays}/{elapsedDates.length} days ({rate}%)
                     </p>
                   </div>
                 </div>
 
-                {currentStreak > 0 && (
+                {streak > 0 && (
                   <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold font-numeric flex-shrink-0"
-                    style={{
-                      backgroundColor: `${habitColor}16`,
-                      color: habitColor,
-                    }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-xs font-bold"
+                    style={{ color: habitColor }}
                   >
-                    <Flame className="w-3 h-3 fill-current" />
-                    {currentStreak}d
+                    <Flame className="w-3.5 h-3.5 fill-current" />
+                    {streak}d
                   </span>
                 )}
               </div>
 
-              {/* Calendar Grid */}
               <div className="space-y-1.5">
-                <div className="grid grid-cols-7 gap-1.5 text-center">
+                <div className="grid grid-cols-7 gap-1 text-center">
                   {WEEKDAY_HEADERS.map((wd, idx) => (
                     <span
                       key={idx}
-                      className="text-[9px] font-bold uppercase tracking-wider text-[#71717A]"
+                      className="font-mono text-[11px] font-bold text-[#4A5568] dark:text-[#98A4BE]"
                     >
                       {wd}
                     </span>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-7 gap-1.5">
+                <div className="grid grid-cols-7 gap-1">
                   {cells.map((dayStr, idx) => {
-                    if (!dayStr) {
-                      return <div key={`empty-${idx}`} className="aspect-square" />;
-                    }
+                    if (!dayStr) return <div key={`e-${idx}`} className="aspect-square" />;
 
                     const dayNum = Number(dayStr.slice(8));
                     const isFuture = dayStr > today;
                     const isDayToday = dayStr === today;
                     const dDone = !!completedLogs[h.id]?.has(dayStr);
                     const dFrozen = !!frozenLogs[h.id]?.has(dayStr);
-                    const canShield = !isFuture && !dDone;
-
-                    const handleClick = () => {
-                      if (isFuture) return;
-                      if (shieldMode) {
-                        if (!dDone) onToggleStreakFreeze(h.id, dayStr);
-                        return;
-                      }
-                      onToggleHabit(h.id, dayStr, !dDone);
-                    };
 
                     return (
                       <button
                         key={dayStr}
-                        onClick={handleClick}
-                        onContextMenu={(e) => {
-                          if (canShield) {
-                            e.preventDefault();
-                            onToggleStreakFreeze(h.id, dayStr);
+                        type="button"
+                        disabled={isFuture || (shieldMode && dDone)}
+                        onClick={() => {
+                          if (isFuture) return;
+                          if (shieldMode) {
+                            if (!dDone) onToggleStreakFreeze(h.id, dayStr);
+                          } else {
+                            onToggleHabit(h.id, dayStr, !dDone);
                           }
                         }}
-                        disabled={isFuture || (shieldMode && dDone)}
-                        title={
+                        title={`${formatDate(dayStr)}`}
+                        className={`aspect-square rounded-md font-mono text-xs font-bold flex items-center justify-center transition-colors ${
                           isFuture
-                            ? `${formatDate(dayStr)} • Upcoming`
-                            : shieldMode
-                            ? dDone
-                              ? `${formatDate(dayStr)} • Completed`
-                              : dFrozen
-                              ? `${formatDate(dayStr)} • Click to remove shield`
-                              : `${formatDate(dayStr)} • Click to apply Streak Shield`
-                            : `${formatDate(dayStr)}${
-                                dDone
-                                  ? " • Completed"
-                                  : dFrozen
-                                  ? " • Shielded (right-click to remove)"
-                                  : " • Click to check, right-click to shield"
-                              }`
-                        }
-                        className={`relative aspect-square rounded-lg text-[11px] font-bold font-numeric flex items-center justify-center transition-all ${
-                          isFuture
-                            ? "bg-[#F5F4F0]/50 dark:bg-[#17171D]/45 text-[#A1A1AA] dark:text-[#52525E] opacity-35 cursor-not-allowed"
+                            ? "bg-[#F7FAFD] dark:bg-[#0E121E] text-[#4A5568]/40 dark:text-[#98A4BE]/35 cursor-not-allowed"
                             : dDone
-                            ? shieldMode
-                              ? "text-white opacity-75 cursor-not-allowed"
-                              : "text-white hover:scale-105 cursor-pointer"
+                            ? "text-white"
                             : dFrozen
-                            ? "bg-[#F5B942]/22 border border-[#D99B26] dark:border-[#F5B942] text-[#B45309] dark:text-[#F5B942] hover:scale-105 cursor-pointer"
+                            ? "bg-[#FEF3C7] border border-[#B45309] text-[#B45309] dark:bg-[#F5B942]/20 dark:text-[#F5B942]"
                             : shieldMode
-                            ? "bg-[#F5B942]/6 border border-dashed border-[#D99B26]/65 text-[#B45309] dark:text-[#F5B942] hover:bg-[#F5B942]/18 hover:scale-105 cursor-pointer"
-                            : "bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7]/80 dark:border-[#24242C] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#71717A] hover:scale-105 cursor-pointer"
+                            ? "border border-dashed border-[#B45309] bg-[#FEF3C7]/30 text-[#B45309]"
+                            : "bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E]"
                         } ${
                           isDayToday
-                            ? "ring-2 ring-offset-1 ring-[#141416] dark:ring-[#FAFAFA] dark:ring-offset-[#111114]"
+                            ? "ring-2 ring-offset-1 ring-[#111524] dark:ring-[#F3F6FA]"
                             : ""
                         }`}
-                        style={
-                          dDone && !isFuture
-                            ? {
-                                backgroundColor: habitColor,
-                                boxShadow: `0 2px 8px -2px ${habitColor}70`,
-                              }
-                            : {}
-                        }
+                        style={dDone && !isFuture ? { backgroundColor: habitColor } : undefined}
                       >
-                        {dFrozen ? (
-                          <span className="flex flex-col items-center leading-none">
-                            <Shield className="w-2.5 h-2.5 fill-current" />
-                            <span className="text-[8px] mt-0.5">{dayNum}</span>
-                          </span>
-                        ) : (
-                          <span>{dayNum}</span>
-                        )}
+                        {dFrozen ? <Shield className="w-3 h-3 fill-current" /> : dayNum}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Card Footer */}
-              <div className="pt-2.5 border-t border-[#E2DFD7]/60 dark:border-[#24242A] flex items-center justify-between gap-2 text-[11px]">
-                <div className="flex items-center gap-3 text-[#71717A] font-semibold font-numeric">
-                  <span>{doneDays} done</span>
-                  {frozenDays > 0 && (
-                    <span className="text-[#B45309] dark:text-[#F5B942]">
-                      {frozenDays} shielded
-                    </span>
-                  )}
+              {isCurrentMonth && !todayDone && (
+                <div className="pt-3 border-t border-[#111524]/12 dark:border-[#F3F6FA]/12 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onToggleStreakFreeze(h.id, today)}
+                    className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-bold border min-h-[44px] transition-colors ${
+                      todayFrozen
+                        ? "bg-[#B45309] border-[#B45309] text-white"
+                        : "bg-[#F7FAFD] dark:bg-[#0E121E] border-[#111524]/15 text-[#4A5568] dark:text-[#98A4BE]"
+                    }`}
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>{todayFrozen ? "Shielded" : "Shield"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleHabit(h.id, today, true)}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-bold text-white min-h-[44px] riso-stamp-btn"
+                    style={{ backgroundColor: habitColor }}
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <span>Stamp Today</span>
+                  </button>
                 </div>
-
-                {isCurrentMonth && !todayDone && (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => onToggleStreakFreeze(h.id, today)}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                        todayFrozen
-                          ? "bg-[#F5B942]/20 text-[#B45309] dark:text-[#F5B942]"
-                          : "bg-[#FAF9F6] dark:bg-[#17171E] border border-[#E2DFD7] dark:border-[#282832] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#B45309] dark:hover:text-[#F5B942]"
-                      }`}
-                      title={todayFrozen ? "Remove today's shield" : "Shield today"}
-                    >
-                      <Shield className={`w-3 h-3 ${todayFrozen ? "fill-current" : ""}`} />
-                      <span>{todayFrozen ? "Shielded" : "Shield"}</span>
-                    </button>
-
-                    <button
-                      onClick={() => onToggleHabit(h.id, today, true)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
-                      style={{ backgroundColor: habitColor }}
-                    >
-                      <Check className="w-3 h-3 stroke-[3]" />
-                      <span>Done</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              )}
             </SpotlightCard>
           );
         })}

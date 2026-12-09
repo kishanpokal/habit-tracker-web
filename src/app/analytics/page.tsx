@@ -1,16 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import TopNav from "@/components/TopNav";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import jsPDF from "jspdf";
 import AnalyticsHero from "@/components/analytics/AnalyticsHero";
-import OverviewGraphsTab from "@/components/analytics/OverviewGraphsTab";
-import HabitDeepDiveTab, { HabitBreakdownItem } from "@/components/analytics/HabitDeepDiveTab";
-import CoachForecastsTab, { CoachInsight } from "@/components/analytics/CoachForecastsTab";
+import type { HabitBreakdownItem } from "@/components/analytics/HabitDeepDiveTab";
+import type { CoachInsight } from "@/components/analytics/CoachForecastsTab";
 import {
   CHART_COLORS,
   Habit,
@@ -24,8 +23,99 @@ import {
   getLocalDateString,
 } from "@/components/analytics/types";
 
+function SkeletonPlate({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`rounded-xl bg-white dark:bg-[#161B2A] border border-[#111524]/15 dark:border-[#F3F6FA]/14 p-5 sm:p-6 min-h-[280px] flex flex-col justify-between ${className}`}
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-[#E3EAF2] dark:bg-[#1D2437]" />
+        <div className="space-y-1.5 flex-1 max-w-[220px]">
+          <div className="h-4 rounded bg-[#E3EAF2] dark:bg-[#1D2437]" />
+          <div className="h-3 w-3/4 rounded bg-[#EEF3F8] dark:bg-[#121726]" />
+        </div>
+      </div>
+      <div className="mt-4 flex-1 min-h-[200px] rounded-lg bg-[#F7FAFD] dark:bg-[#121726] border border-[#111524]/10 dark:border-[#F3F6FA]/10" />
+    </div>
+  );
+}
+
+function TabChartsSkeleton({ variant }: { variant: "overview" | "habits" | "insights" }) {
+  if (variant === "overview") {
+    return (
+      <div className="space-y-5" aria-busy="true" aria-label="Loading overview charts">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <SkeletonPlate className="lg:col-span-4 min-h-[360px]" />
+          <SkeletonPlate className="lg:col-span-8 min-h-[360px]" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
+          <SkeletonPlate className="xl:col-span-4 min-h-[300px]" />
+          <SkeletonPlate className="xl:col-span-5 min-h-[300px]" />
+          <SkeletonPlate className="xl:col-span-3 min-h-[300px]" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <SkeletonPlate className="lg:col-span-6 min-h-[300px]" />
+          <SkeletonPlate className="lg:col-span-6 min-h-[300px]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "habits") {
+    return (
+      <div className="space-y-5" aria-busy="true" aria-label="Loading habit charts">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <SkeletonPlate className="lg:col-span-3 min-h-[340px]" />
+          <SkeletonPlate className="lg:col-span-5 min-h-[340px]" />
+          <SkeletonPlate className="lg:col-span-4 min-h-[340px]" />
+        </div>
+        <SkeletonPlate className="min-h-[340px]" />
+        <SkeletonPlate className="min-h-[280px]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5" aria-busy="true" aria-label="Loading forecast charts">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <SkeletonPlate className="lg:col-span-8 min-h-[360px]" />
+        <SkeletonPlate className="lg:col-span-4 min-h-[360px]" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SkeletonPlate className="min-h-[280px]" />
+        <SkeletonPlate className="min-h-[280px]" />
+      </div>
+    </div>
+  );
+}
+
+const OverviewGraphsTab = dynamic(
+  () => import("@/components/analytics/OverviewGraphsTab"),
+  {
+    ssr: false,
+    loading: () => <TabChartsSkeleton variant="overview" />,
+  }
+);
+
+const HabitDeepDiveTab = dynamic(
+  () => import("@/components/analytics/HabitDeepDiveTab"),
+  {
+    ssr: false,
+    loading: () => <TabChartsSkeleton variant="habits" />,
+  }
+);
+
+const CoachForecastsTab = dynamic(
+  () => import("@/components/analytics/CoachForecastsTab"),
+  {
+    ssr: false,
+    loading: () => <TabChartsSkeleton variant="insights" />,
+  }
+);
+
 export default function AdvancedAnalyticsPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<HabitLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +124,12 @@ export default function AdvancedAnalyticsPage() {
   const [customEnd, setCustomEnd] = useState("");
   const [selectedHabitId, setSelectedHabitId] = useState("all");
   const [activeTab, setActiveTab] = useState<"overview" | "habits" | "insights">("overview");
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -86,7 +182,7 @@ export default function AdvancedAnalyticsPage() {
         month: "short",
         day: "numeric",
       });
-    return `${fmt(rangeDays[0])} – ${fmt(rangeDays[rangeDays.length - 1])} (${rangeDays.length}d)`;
+    return `${fmt(rangeDays[0])} - ${fmt(rangeDays[rangeDays.length - 1])} (${rangeDays.length}d)`;
   }, [rangeDays]);
 
   const filteredHabits = useMemo(
@@ -99,7 +195,7 @@ export default function AdvancedAnalyticsPage() {
     [logs, selectedHabitId]
   );
 
-  /* ─── Core KPI Stats + Prior-Period Delta ─── */
+  /* Core KPI Stats + Prior-Period Delta */
   const stats = useMemo(() => {
     const possible = filteredHabits.length * rangeDays.length;
     const completed = filteredLogs.filter((l) => l.completed && rangeSet.has(l.date)).length;
@@ -168,7 +264,7 @@ export default function AdvancedAnalyticsPage() {
     };
   }, [filteredHabits, filteredLogs, rangeDays, rangeSet, logs, habits, selectedHabitId]);
 
-  /* ─── Daily Trend + 7-Day Rolling Average + Cumulative Curve ─── */
+  /* Daily Trend + 7-Day Rolling Average + Cumulative Curve */
   const trendData = useMemo(() => {
     const raw = rangeDays.map((d) => {
       const dateObj = new Date(d + "T00:00:00");
@@ -193,7 +289,7 @@ export default function AdvancedAnalyticsPage() {
     });
   }, [filteredLogs, rangeDays, filteredHabits]);
 
-  /* ─── Weekday Rhythm (Mon - Sun) ─── */
+  /* Weekday Rhythm (Mon - Sun) */
   const weeklyRhythmData = useMemo(() => {
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const rhythm = days.map((day) => ({ day, count: 0, avg: 0 }));
@@ -209,7 +305,7 @@ export default function AdvancedAnalyticsPage() {
     return rhythm;
   }, [filteredLogs, rangeDays.length, rangeSet]);
 
-  /* ─── Weekly Cohort Trajectory ─── */
+  /* Weekly Cohort Trajectory */
   const weeklyCohortData = useMemo(() => {
     const cohorts: { week: string; completed: number; rate: number }[] = [];
     for (let i = 0; i < rangeDays.length; i += 7) {
@@ -231,7 +327,7 @@ export default function AdvancedAnalyticsPage() {
     return cohorts.slice(-12);
   }, [rangeDays, filteredLogs, filteredHabits.length]);
 
-  /* ─── 14-Day Routine Stack Flow ─── */
+  /* 14-Day Routine Stack Flow */
   const routineStack14Data = useMemo(() => {
     const last14 = generateDateRange(14);
     const habitTimeMap = new Map<string, string>();
@@ -256,7 +352,7 @@ export default function AdvancedAnalyticsPage() {
     });
   }, [filteredHabits, filteredLogs]);
 
-  /* ─── Category Distribution ─── */
+  /* Category Distribution */
   const categoryData = useMemo(() => {
     const map: Record<string, { name: string; completed: number; total: number; rate: number }> = {};
     habits.forEach((h) => {
@@ -273,7 +369,7 @@ export default function AdvancedAnalyticsPage() {
       .sort((a, b) => b.rate - a.rate);
   }, [habits, logs, rangeDays.length, rangeSet]);
 
-  /* ─── Week-over-Week Comparison ─── */
+  /* Week-over-Week Comparison */
   const weekOverWeekData = useMemo(() => {
     const todayStr = getLocalDateString(new Date());
     const thisWeek = Array.from({ length: 7 }).map((_, i) => addDays(todayStr, i - 6));
@@ -290,7 +386,7 @@ export default function AdvancedAnalyticsPage() {
     });
   }, [filteredLogs]);
 
-  /* ─── Habit Breakdown Leaderboard ─── */
+  /* Habit Breakdown Leaderboard */
   const habitBreakdown: HabitBreakdownItem[] = useMemo(() => {
     return habits
       .map((h, idx) => {
@@ -301,7 +397,7 @@ export default function AdvancedAnalyticsPage() {
           .map((l) => l.date);
         return {
           id: h.id,
-          name: h.name.length > 14 ? h.name.slice(0, 14) + "…" : h.name,
+          name: h.name.length > 14 ? h.name.slice(0, 14) + "..." : h.name,
           fullName: h.name,
           category: h.category || "General",
           timeOfDay: h.timeOfDay || "anytime",
@@ -315,7 +411,7 @@ export default function AdvancedAnalyticsPage() {
       .sort((a, b) => b.percent - a.percent);
   }, [habits, logs, rangeDays, rangeSet]);
 
-  /* ─── Forecast & Coaching Calculations ─── */
+  /* Forecast & Coaching Calculations */
   const forecastInfo = useMemo(() => {
     const totalAllTimeCompleted = filteredLogs.filter((l) => l.completed).length;
     const dailyPace = rangeDays.length > 0 ? stats.totalCompleted / rangeDays.length : 0;
@@ -378,16 +474,16 @@ export default function AdvancedAnalyticsPage() {
     const weAvg = Math.round((weSum / 2) * 10) / 10;
     const totalW = wdAvg + weAvg || 1;
     const weekdayVsWeekend = [
-      { group: "Weekdays (Mon–Fri)", avgPerDay: wdAvg, sharePct: Math.round((wdAvg / totalW) * 100) },
-      { group: "Weekends (Sat–Sun)", avgPerDay: weAvg, sharePct: Math.round((weAvg / totalW) * 100) },
+      { group: "Weekdays (Mon-Fri)", avgPerDay: wdAvg, sharePct: Math.round((wdAvg / totalW) * 100) },
+      { group: "Weekends (Sat-Sun)", avgPerDay: weAvg, sharePct: Math.round((weAvg / totalW) * 100) },
     ];
 
     // Time-block consistency efficiency
     const blockMeta = [
-      { key: "morning", label: "Morning", color: "#FF5C4A" },
-      { key: "afternoon", label: "Afternoon", color: "#F5B942" },
-      { key: "evening", label: "Evening", color: "#A855F7" },
-      { key: "anytime", label: "Anytime", color: "#71717A" },
+      { key: "morning", label: "Morning", color: "#C53024" },
+      { key: "afternoon", label: "Afternoon", color: "#B45309" },
+      { key: "evening", label: "Evening", color: "#1E449E" },
+      { key: "anytime", label: "Anytime", color: "#0F766E" },
     ];
     const routineEfficiency = blockMeta
       .map((b) => {
@@ -420,7 +516,7 @@ export default function AdvancedAnalyticsPage() {
     };
   }, [filteredLogs, filteredHabits, rangeDays.length, rangeSet, stats.totalCompleted, weeklyRhythmData]);
 
-  /* ─── Coaching Insights ─── */
+  /* Coaching Insights */
   const generatedInsights: CoachInsight[] = useMemo(() => {
     const insights: CoachInsight[] = [];
 
@@ -429,7 +525,7 @@ export default function AdvancedAnalyticsPage() {
     if (bestDay && bestDay.count > 0) {
       insights.push({
         title: `Strongest Day: ${bestDay.day}`,
-        desc: `You average ${bestDay.avg} habit check-ins on ${bestDay.day}s—your highest-energy rhythm day.`,
+        desc: `You average ${bestDay.avg} habit check-ins on ${bestDay.day}s, your highest-energy rhythm day.`,
         type: "positive",
       });
     }
@@ -454,7 +550,7 @@ export default function AdvancedAnalyticsPage() {
       if (lowestHabit && lowestHabit.percent < 45) {
         insights.push({
           title: `Shrink Target: "${lowestHabit.fullName}"`,
-          desc: `Currently at ${lowestHabit.percent}%. Lowering friction to a tiny daily threshold makes rebuilding the streak effortless.`,
+          desc: `Currently at ${lowestHabit.percent}%. Lowering friction to a smaller daily threshold makes rebuilding the streak sustainable.`,
           type: "tip",
         });
       }
@@ -469,7 +565,7 @@ export default function AdvancedAnalyticsPage() {
     } else {
       insights.push({
         title: "1-Win-A-Day Strategy",
-        desc: "Focus on checking off at least 1 morning habit before noon—morning momentum pulls the rest of your day forward.",
+        desc: "Focus on checking off at least 1 morning habit before noon: morning momentum pulls the rest of your day forward.",
         type: "tip",
       });
     }
@@ -477,7 +573,7 @@ export default function AdvancedAnalyticsPage() {
     return insights;
   }, [weeklyRhythmData, habitBreakdown, stats.consistencyScore]);
 
-  /* ─── Exports ─── */
+  /* Exports */
   const exportCSV = useCallback(() => {
     const headers = ["Habit", "Date", "Completed", "Shielded"];
     const rows = logs.map((l) => {
@@ -494,7 +590,8 @@ export default function AdvancedAnalyticsPage() {
     URL.revokeObjectURL(url);
   }, [logs, habits]);
 
-  const exportPDF = useCallback(() => {
+  const exportPDF = useCallback(async () => {
+    const { default: jsPDF } = await import("jspdf");
     const pdf = new jsPDF("p", "mm", "a4");
     const w = pdf.internal.pageSize.getWidth();
     let y = 20;
@@ -529,7 +626,7 @@ export default function AdvancedAnalyticsPage() {
       `Total Check-ins: ${stats.totalCompleted}`,
       `Perfect Days: ${stats.perfectDays}`,
     ].forEach((line) => {
-      pdf.text(`• ${line}`, 16, y);
+      pdf.text(`- ${line}`, 16, y);
       y += 6;
     });
 
@@ -547,7 +644,7 @@ export default function AdvancedAnalyticsPage() {
         y = 20;
       }
       pdf.text(
-        `${i + 1}. ${h.fullName} — ${h.percent}% (${h.completed}d, streak ${h.streak}d)`,
+        `${i + 1}. ${h.fullName}: ${h.percent}% (${h.completed}d, streak ${h.streak}d)`,
         16,
         y
       );
@@ -557,25 +654,19 @@ export default function AdvancedAnalyticsPage() {
     pdf.save(`ritualis-report-${new Date().toISOString().split("T")[0]}.pdf`);
   }, [stats, habitBreakdown]);
 
-  if (!user || loading) {
+  if (authLoading || (!user && typeof window !== "undefined") || loading) {
     return (
-      <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] flex items-center justify-center">
-        <div className="w-9 h-9 border-3 border-[#E54837]/20 border-t-[#E54837] dark:border-[#FF5C4A]/20 dark:border-t-[#FF5C4A] rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] flex items-center justify-center p-6">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1E449E] dark:border-[#6B94FF] border-t-transparent animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#09090B] text-[#141416] dark:text-[#FAFAFA] lg:pl-64 transition-colors relative overflow-x-hidden">
-      {/* Ambient Canvas Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] opacity-40 dark:opacity-25 bg-[radial-gradient(ellipse_75%_50%_at_55%_-15%,rgba(229,72,55,0.15),rgba(217,155,38,0.08)_45%,transparent_75%)]"
-      />
-
+    <div className="min-h-screen bg-[#EEF3F8] dark:bg-[#0E121E] text-[#111524] dark:text-[#F3F6FA] lg:pl-64">
       <TopNav />
 
-      <main className="relative z-10 pt-18 lg:pt-8 pb-32 lg:pb-14 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto space-y-5">
+      <main className="pt-20 lg:pt-8 pb-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 overflow-x-hidden">
         <AnalyticsHero
           habits={habits}
           selectedHabitId={selectedHabitId}
@@ -594,66 +685,40 @@ export default function AdvancedAnalyticsPage() {
           onExportPDF={exportPDF}
         />
 
-        <AnimatePresence mode="wait">
-          {activeTab === "overview" && (
-            <motion.div
-              key="overview"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <OverviewGraphsTab
-                habits={filteredHabits}
-                logs={filteredLogs}
-                stats={stats}
-                trendData={trendData}
-                weeklyRhythmData={weeklyRhythmData}
-                weeklyCohortData={weeklyCohortData}
-                weekOverWeekData={weekOverWeekData}
-                routineStack14Data={routineStack14Data}
-              />
-            </motion.div>
-          )}
+        {activeTab === "overview" && (
+          <OverviewGraphsTab
+            habits={filteredHabits}
+            logs={filteredLogs}
+            stats={stats}
+            trendData={trendData}
+            weeklyRhythmData={weeklyRhythmData}
+            weeklyCohortData={weeklyCohortData}
+            weekOverWeekData={weekOverWeekData}
+            routineStack14Data={routineStack14Data}
+          />
+        )}
 
-          {activeTab === "habits" && (
-            <motion.div
-              key="habits"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <HabitDeepDiveTab
-                habitBreakdown={habitBreakdown}
-                categoryData={categoryData}
-                rangeLength={rangeDays.length}
-                selectedHabitId={selectedHabitId}
-                onSelectHabit={setSelectedHabitId}
-              />
-            </motion.div>
-          )}
+        {activeTab === "habits" && (
+          <HabitDeepDiveTab
+            habitBreakdown={habitBreakdown}
+            categoryData={categoryData}
+            rangeLength={rangeDays.length}
+            selectedHabitId={selectedHabitId}
+            onSelectHabit={setSelectedHabitId}
+          />
+        )}
 
-          {activeTab === "insights" && (
-            <motion.div
-              key="insights"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <CoachForecastsTab
-                forecastData={forecastInfo.forecastData}
-                nextMilestone={forecastInfo.nextMilestone}
-                projectedTotal30d={forecastInfo.projectedTotal30d}
-                dailyPace={forecastInfo.dailyPace}
-                weekdayVsWeekend={forecastInfo.weekdayVsWeekend}
-                routineEfficiency={forecastInfo.routineEfficiency}
-                insights={generatedInsights}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {activeTab === "insights" && (
+          <CoachForecastsTab
+            forecastData={forecastInfo.forecastData}
+            nextMilestone={forecastInfo.nextMilestone}
+            projectedTotal30d={forecastInfo.projectedTotal30d}
+            dailyPace={forecastInfo.dailyPace}
+            weekdayVsWeekend={forecastInfo.weekdayVsWeekend}
+            routineEfficiency={forecastInfo.routineEfficiency}
+            insights={generatedInsights}
+          />
+        )}
       </main>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, PenTool, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowRight, Calendar, PenTool, Plus, RotateCcw, Sparkles, Trash2, X } from "lucide-react";
 import SpotlightCard from "@/components/dashboard/SpotlightCard";
 import { SCRIPTING_PROMPTS, ScriptEntry } from "./types";
 
@@ -48,32 +48,34 @@ export default function ScriptingTab({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <SpotlightCard className="p-4 sm:p-5" spotlightOpacity={0.05}>
+      <SpotlightCard className="p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+            <h2 className="text-base sm:text-lg font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
               Future Scripting: Diary From Tomorrow
             </h2>
-            <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] mt-0.5">
               Write in the present tense as if your milestone already happened today.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
+              type="button"
               onClick={onOpenGuide}
-              className="text-[11px] font-bold text-[#71717A] hover:text-[#E54837] dark:hover:text-[#FF5C4A] px-2 py-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E449E] dark:text-[#6B94FF] hover:underline px-3 py-2 min-h-[44px] transition-colors cursor-pointer"
             >
-              Why this works →
+              <span>Why this works</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
+            <button
+              type="button"
               onClick={() => setShowAdd(!showAdd)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold shadow-sm hover:brightness-105 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Plus className="w-4 h-4" />
               <span>New Script</span>
-            </motion.button>
+            </button>
           </div>
         </div>
       </SpotlightCard>
@@ -82,37 +84,44 @@ export default function ScriptingTab({
       <AnimatePresence>
         {showAdd && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
           >
-            <SpotlightCard className="p-5 space-y-4" accentColor="#D99B26" spotlightOpacity={0.08}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold font-display">Write Your Future Story</h3>
+            <SpotlightCard className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
+                  Write Your Future Story
+                </h3>
                 <button
+                  type="button"
                   onClick={() => setShowAdd(false)}
-                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] cursor-pointer"
+                  aria-label="Close new script form"
+                  className="min-w-[44px] min-h-[44px] rounded-lg text-[#4A5568] hover:text-[#111524] dark:text-[#98A4BE] dark:hover:text-[#F3F6FA] flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-[#16161C] border border-[#E2DFD7] dark:border-[#26262F] flex items-start justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/15 dark:border-[#F3F6FA]/14 flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-[#D99B26] dark:text-[#F5B942] uppercase tracking-[0.12em] flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> Story Prompt
+                  <span className="font-mono text-xs font-bold text-[#1E449E] dark:text-[#6B94FF] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Story Prompt</span>
                   </span>
-                  <p className="text-xs font-serif italic text-[#141416] dark:text-[#EAEAEF]">
+                  <p className="text-xs sm:text-sm font-serif italic text-[#111524] dark:text-[#F3F6FA]">
                     &ldquo;{SCRIPTING_PROMPTS[promptIdx]}&rdquo;
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPromptIdx((p) => (p + 1) % SCRIPTING_PROMPTS.length)}
-                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#141416] dark:hover:text-[#FAFAFA] cursor-pointer flex-shrink-0"
+                  className="min-w-[44px] min-h-[44px] rounded-lg text-[#4A5568] hover:text-[#111524] dark:text-[#98A4BE] dark:hover:text-[#F3F6FA] hover:bg-white dark:hover:bg-[#161B2A] flex items-center justify-center cursor-pointer flex-shrink-0"
                   title="Next prompt"
+                  aria-label="Next story prompt"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                 </button>
               </div>
 
@@ -121,13 +130,13 @@ export default function ScriptingTab({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Title (e.g., Reaching My Peak Milestone)"
-                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] px-3.5 py-2.5 text-xs sm:text-sm font-bold outline-none focus:border-[#E54837]"
+                  className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-bold text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF]"
                 />
                 <input
                   value={dateAnchor}
                   onChange={(e) => setDateAnchor(e.target.value)}
                   placeholder="Future Date Anchor (e.g., Dec 31, 2026)"
-                  className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-[#E54837]"
+                  className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF]"
                 />
               </div>
 
@@ -135,7 +144,7 @@ export default function ScriptingTab({
                 value={sensoryAnchor}
                 onChange={(e) => setSensoryAnchor(e.target.value)}
                 placeholder="How do you feel? (e.g., Calm, Proud, Unshakeable)"
-                className="w-full rounded-xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-[#E54837]"
+                className="w-full rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF]"
               />
 
               <textarea
@@ -143,19 +152,21 @@ export default function ScriptingTab({
                 onChange={(e) => setContent(e.target.value)}
                 rows={6}
                 placeholder="I am sitting here feeling so grateful that it is finally done..."
-                className="w-full rounded-2xl border border-[#E2DFD7] dark:border-[#26262F] bg-[#FAF9F6] dark:bg-[#0B0B0E] p-4 text-sm font-serif italic outline-none focus:border-[#E54837] paper-mode-ruled folio-recto-editor resize-none"
+                className="w-full rounded-xl border border-[#111524]/20 dark:border-[#F3F6FA]/18 bg-[#F7FAFD] dark:bg-[#0E121E] px-4 py-3 text-sm sm:text-base font-serif text-[#111524] dark:text-[#F3F6FA] outline-none focus:border-[#1E449E] dark:focus:border-[#6B94FF] paper-mode-ruled folio-recto-editor resize-none"
               />
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <button
+                  type="button"
                   onClick={handleSubmit}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold hover:brightness-105 cursor-pointer"
+                  className="flex-1 py-2.5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] dark:hover:bg-[#FF786B] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
                 >
                   Seal Future Memory
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-4 py-2.5 border border-[#E2DFD7] dark:border-[#26262F] rounded-xl text-xs font-bold hover:bg-[#F5F4F0] dark:hover:bg-[#1B1B22] cursor-pointer"
+                  className="px-4 py-2.5 border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#0E121E] rounded-lg text-xs font-bold text-[#111524] dark:text-[#F3F6FA] hover:border-[#1E449E] min-h-[44px] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -169,56 +180,57 @@ export default function ScriptingTab({
       {scripts.length > 0 ? (
         <div className="space-y-4">
           {scripts.map((sc) => (
-            <SpotlightCard key={sc.id} hoverLift accentColor="#D99B26" className="p-5 sm:p-6 space-y-3">
-              <div
-                aria-hidden="true"
-                className="absolute left-0 top-5 bottom-5 w-1 rounded-r-full bg-gradient-to-b from-[#E54837] to-[#D99B26]"
-              />
-
-              <div className="pl-2.5 flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-extrabold font-display text-[#141416] dark:text-[#FAFAFA]">
+            <SpotlightCard key={sc.id} hoverLift className="p-5 sm:p-6 space-y-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="text-base sm:text-lg font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
                       {sc.title}
                     </h3>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#D99B26]/14 text-[#B45309] dark:text-[#F5B942] border border-[#D99B26]/25">
-                      <Calendar className="w-2.5 h-2.5" />
-                      {sc.dateAnchor}
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#E9EFFC] dark:bg-[#6B94FF]/15 text-[#1E449E] dark:text-[#6B94FF] border border-[#1E449E]/30 dark:border-[#6B94FF]/35">
+                      <Calendar className="w-3 h-3" />
+                      <span>{sc.dateAnchor}</span>
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium text-[#71717A]">
+                  <p className="text-xs font-medium text-[#4A5568] dark:text-[#98A4BE]">
                     Emotional Anchor:{" "}
-                    <span className="text-[#141416] dark:text-[#D4D4D8] font-bold">
+                    <span className="text-[#111524] dark:text-[#F3F6FA] font-bold">
                       {sc.sensoryAnchor}
                     </span>
                   </p>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => onDelete(sc.id)}
-                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#E54837] hover:bg-[#F5F4F0] dark:hover:bg-[#1B1B22] transition-colors cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] rounded-lg text-[#4A5568] dark:text-[#98A4BE] hover:text-[#C53024] dark:hover:text-[#F26457] hover:bg-[#FDECEB] dark:hover:bg-[#F26457]/15 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
                   aria-label="Delete script"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="ml-2.5 p-4 rounded-2xl bg-[#FAF9F6] dark:bg-[#15151B] border border-[#E2DFD7]/80 dark:border-[#24242C] text-sm font-serif italic text-[#141416] dark:text-[#E4E4E7] whitespace-pre-line leading-relaxed">
+              <div className="p-4 sm:p-5 rounded-xl bg-[#F7FAFD] dark:bg-[#0E121E] border border-[#111524]/12 dark:border-[#F3F6FA]/12 text-sm sm:text-[15px] font-serif text-[#111524] dark:text-[#F3F6FA] whitespace-pre-line leading-relaxed">
                 {sc.content}
               </div>
             </SpotlightCard>
           ))}
         </div>
       ) : (
-        <SpotlightCard className="p-10 text-center">
-          <PenTool className="w-9 h-9 mx-auto text-[#D99B26] dark:text-[#F5B942] mb-3" />
-          <h3 className="text-base font-extrabold font-display">No future memories scripted yet</h3>
-          <p className="text-xs text-[#71717A] max-w-sm mx-auto mt-1 mb-4">
+        <SpotlightCard className="p-8 sm:p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-xl bg-[#E9EFFC] dark:bg-[#6B94FF]/15 border border-[#1E449E]/30 text-[#1E449E] dark:text-[#6B94FF] flex items-center justify-center mx-auto">
+            <PenTool className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-extrabold font-display text-[#111524] dark:text-[#F3F6FA]">
+            No future memories scripted yet
+          </h3>
+          <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#98A4BE] max-w-sm mx-auto">
             Scripting turns distant ambitions into vivid mental dress rehearsals.
           </p>
           <button
+            type="button"
             onClick={() => setShowAdd(true)}
-            className="px-5 py-2.5 bg-gradient-to-r from-[#E54837] to-[#D99B26] text-white rounded-xl text-xs font-bold cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 bg-[#C53024] hover:bg-[#A9271C] dark:bg-[#F26457] text-white dark:text-[#0E121E] rounded-lg text-xs font-bold shadow-[2px_2px_0px_#111524] riso-stamp-btn min-h-[44px] cursor-pointer"
           >
             Write Your First Script
           </button>

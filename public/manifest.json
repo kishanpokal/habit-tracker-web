@@ -1,36 +1,36 @@
 {
-    "name": "Ritualis — Daily Habit Studio",
-    "short_name": "Ritualis",
-    "description": "Build habits you actually look forward to coming back to. Track streaks, stack daily routines, and grow consistently.",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#09090B",
-    "theme_color": "#E54837",
-    "orientation": "any",
-    "icons": [
-        {
-            "src": "/icon.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
-            "purpose": "any maskable"
-        },
-        {
-            "src": "/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "any maskable"
-        },
-        {
-            "src": "/icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "any maskable"
-        }
-    ],
-    "screenshots": [],
-    "categories": [
-        "productivity",
-        "lifestyle",
-        "health"
-    ]
+  "name": "Ritualis: Daily Habit Studio",
+  "short_name": "Ritualis",
+  "description": "Tactile daily habit studio with boolean, numeric, and abstinence tracking, two weekly Streak Shields, Pomodoro focus timer, and reflection journal.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#EEF3F8",
+  "theme_color": "#1E449E",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

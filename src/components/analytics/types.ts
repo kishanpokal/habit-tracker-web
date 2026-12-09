@@ -21,15 +21,29 @@ export type HabitLog = {
 export type TimeRange = "7d" | "30d" | "90d" | "year" | "custom";
 
 export const CHART_COLORS = [
-  "#FF5C4A",
-  "#F5B942",
-  "#FB7185",
-  "#F97316",
-  "#A855F7",
-  "#38BDF8",
-  "#6366F1",
-  "#71717A",
+  "#C53024",
+  "#1E449E",
+  "#B45309",
+  "#0F766E",
+  "#D97706",
+  "#3B5BDB",
+  "#991B1B",
+  "#4A5568",
 ];
+
+export function getRisoChartPalette(isDark: boolean) {
+  return {
+    vermilion: isDark ? "#F26457" : "#C53024",
+    cobalt: isDark ? "#6B94FF" : "#1E449E",
+    amber: isDark ? "#F5B942" : "#B45309",
+    teal: isDark ? "#2DD4BF" : "#0F766E",
+    mutedBar: isDark ? "#4A5568" : "#94A3B8",
+    grid: isDark ? "rgba(243, 246, 250, 0.12)" : "rgba(17, 21, 36, 0.12)",
+    tick: isDark ? "#98A4BE" : "#4A5568",
+    cursorFill: isDark ? "rgba(107, 148, 255, 0.08)" : "rgba(30, 68, 158, 0.06)",
+    cursorStroke: isDark ? "#6B94FF" : "#1E449E",
+  };
+}
 
 export function getLocalDateString(date: Date) {
   const year = date.getFullYear();

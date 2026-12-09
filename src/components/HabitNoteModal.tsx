@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { X, FileText, Check } from "lucide-react";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { reportFirestoreError } from "@/lib/firestoreError";
 import { useAuth } from "@/context/AuthContext";
 import { soundFX } from "@/lib/soundEffects";
 
@@ -55,7 +56,7 @@ export default function HabitNoteModal({
       onSaved(note.trim());
       onClose();
     } catch (err) {
-      console.error("Failed to save habit note:", err);
+      reportFirestoreError("save habit note", err);
     } finally {
       setSaving(false);
     }

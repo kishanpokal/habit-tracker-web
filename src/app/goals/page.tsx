@@ -35,6 +35,7 @@ import TopNav from "@/components/TopNav";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import { soundFX } from "@/lib/soundEffects";
 
 type GoalMilestone = {
@@ -116,11 +117,12 @@ export default function GoalsPage() {
     const unsub = onSnapshot(
       q,
       (snap) => {
+        clearFirestorePermissionError();
         setGoals(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Goal)));
         setLoading(false);
       },
       (err) => {
-        console.error("Failed to load goals:", err);
+        reportFirestoreError("goals listener", err);
         setLoading(false);
       }
     );

@@ -13,6 +13,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import { useAuth } from "@/context/AuthContext";
 import { useHabits } from "@/hooks/useHabits";
 import { useToast } from "@/components/Toast";
@@ -147,41 +148,48 @@ export default function DashboardPage() {
     const qLogs = query(collection(db, "users", user.uid, "habitLogs"));
     const currentWeekSet = new Set(getWeekDates(today));
 
-    const unsubscribe = onSnapshot(qLogs, (snap) => {
-      const cMap: HabitLogMap = {};
-      const fMap: HabitLogMap = {};
-      const dMap: HabitLogDetailMap = {};
-      let usedFreezesThisWeek = 0;
+    const unsubscribe = onSnapshot(
+      qLogs,
+      (snap) => {
+        clearFirestorePermissionError();
+        const cMap: HabitLogMap = {};
+        const fMap: HabitLogMap = {};
+        const dMap: HabitLogDetailMap = {};
+        let usedFreezesThisWeek = 0;
 
-      snap.docs.forEach((d) => {
-        const data = d.data();
-        const key = `${data.habitId}_${data.date}`;
-        dMap[key] = {
-          completed: !!data.completed,
-          value: data.value,
-          note: data.note,
-          isFrozen: !!data.isFrozen,
-        };
+        snap.docs.forEach((d) => {
+          const data = d.data();
+          const key = `${data.habitId}_${data.date}`;
+          dMap[key] = {
+            completed: !!data.completed,
+            value: data.value,
+            note: data.note,
+            isFrozen: !!data.isFrozen,
+          };
 
-        if (data.completed) {
-          if (!cMap[data.habitId]) cMap[data.habitId] = new Set();
-          cMap[data.habitId].add(data.date);
-        }
-
-        if (data.isFrozen) {
-          if (!fMap[data.habitId]) fMap[data.habitId] = new Set();
-          fMap[data.habitId].add(data.date);
-          if (currentWeekSet.has(data.date)) {
-            usedFreezesThisWeek++;
+          if (data.completed) {
+            if (!cMap[data.habitId]) cMap[data.habitId] = new Set();
+            cMap[data.habitId].add(data.date);
           }
-        }
-      });
 
-      setCompletedLogs(cMap);
-      setFrozenLogs(fMap);
-      setLogDetails(dMap);
-      setAvailableShields(Math.max(0, MAX_WEEKLY_SHIELDS - usedFreezesThisWeek));
-    });
+          if (data.isFrozen) {
+            if (!fMap[data.habitId]) fMap[data.habitId] = new Set();
+            fMap[data.habitId].add(data.date);
+            if (currentWeekSet.has(data.date)) {
+              usedFreezesThisWeek++;
+            }
+          }
+        });
+
+        setCompletedLogs(cMap);
+        setFrozenLogs(fMap);
+        setLogDetails(dMap);
+        setAvailableShields(Math.max(0, MAX_WEEKLY_SHIELDS - usedFreezesThisWeek));
+      },
+      (err) => {
+        reportFirestoreError("dashboard habitLogs listener", err);
+      }
+    );
 
     return () => unsubscribe();
   }, [user, today]);

@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import { useAuth } from "@/context/AuthContext";
 import { useHabits } from "@/hooks/useHabits";
 import { soundFX } from "@/lib/soundEffects";
@@ -91,6 +92,7 @@ export default function ProfilePage() {
     const unsubscribe = onSnapshot(
       collection(db, "users", user.uid, "habitLogs"),
       (snap) => {
+        clearFirestorePermissionError();
         let totalCheckins = 0;
         const distinctDays = new Set<string>();
         const habitDates = new Map<string, Set<string>>();
@@ -137,8 +139,8 @@ export default function ProfilePage() {
           bestStreak,
         });
       },
-      () => {
-        // Ignore read error safely so profile identity remains interactive
+      (err) => {
+        reportFirestoreError("profile habitLogs listener", err);
       }
     );
 

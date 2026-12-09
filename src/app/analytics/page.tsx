@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import TopNav from "@/components/TopNav";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import AnalyticsHero from "@/components/analytics/AnalyticsHero";
 import type { HabitBreakdownItem } from "@/components/analytics/HabitDeepDiveTab";
@@ -133,26 +134,42 @@ export default function AdvancedAnalyticsPage() {
 
   useEffect(() => {
     if (!user) return;
-    const unH = onSnapshot(collection(db, "users", user.uid, "habits"), (s) => {
-      const items = s.docs
-        .map((d) => ({
-          id: d.id,
-          name: d.data().name || "",
-          color: d.data().color,
-          category: d.data().category,
-          timeOfDay: d.data().timeOfDay,
-          habitType: d.data().habitType,
-          costPerDay: d.data().costPerDay,
-          isArchived: !!d.data().isArchived,
-          createdAt: d.data().createdAt,
-        }))
-        .filter((h) => !h.isArchived);
-      setHabits(items);
-    });
-    const unL = onSnapshot(collection(db, "users", user.uid, "habitLogs"), (s) => {
-      setLogs(s.docs.map((d) => d.data() as HabitLog));
-      setLoading(false);
-    });
+    const unH = onSnapshot(
+      collection(db, "users", user.uid, "habits"),
+      (s) => {
+        clearFirestorePermissionError();
+        const items = s.docs
+          .map((d) => ({
+            id: d.id,
+            name: d.data().name || "",
+            color: d.data().color,
+            category: d.data().category,
+            timeOfDay: d.data().timeOfDay,
+            habitType: d.data().habitType,
+            costPerDay: d.data().costPerDay,
+            isArchived: !!d.data().isArchived,
+            createdAt: d.data().createdAt,
+          }))
+          .filter((h) => !h.isArchived);
+        setHabits(items);
+      },
+      (err) => {
+        reportFirestoreError("analytics habits listener", err);
+        setLoading(false);
+      }
+    );
+    const unL = onSnapshot(
+      collection(db, "users", user.uid, "habitLogs"),
+      (s) => {
+        clearFirestorePermissionError();
+        setLogs(s.docs.map((d) => d.data() as HabitLog));
+        setLoading(false);
+      },
+      (err) => {
+        reportFirestoreError("analytics habitLogs listener", err);
+        setLoading(false);
+      }
+    );
     return () => {
       unH();
       unL();

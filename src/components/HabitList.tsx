@@ -6,6 +6,7 @@ import { AnimatePresence } from "framer-motion";
 import { useHabits, Habit, HabitType, TimeOfDay } from "@/hooks/useHabits";
 import { useAuth } from "@/context/AuthContext";
 import { deleteHabitWithLogs } from "@/lib/deleteHabitWithLogs";
+import { reportFirestoreError } from "@/lib/firestoreError";
 import { soundFX } from "@/lib/soundEffects";
 import { useToast } from "@/components/Toast";
 import TopNav from "@/components/TopNav";
@@ -143,7 +144,7 @@ export default function HabitList() {
       soundFX.playHabitUndo();
       addToast("info", `Removed "${habit.name}" and its check-in logs.`);
     } catch (err) {
-      console.error(err);
+      reportFirestoreError("delete habit", err);
       setError("Failed to delete habit. Check permissions and try again.");
       addToast("error", "Failed to delete habit.");
     } finally {

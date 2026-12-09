@@ -33,6 +33,7 @@ import {
 import TopNav from "@/components/TopNav";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 
 /* ─── Badge Data Types ─── */
 type BadgeData = {
@@ -1007,20 +1008,22 @@ export default function BadgesPage() {
     const unH = onSnapshot(
       collection(db, "users", user.uid, "habits"),
       (s) => {
+        clearFirestorePermissionError();
         setHabits(s.docs.map((d) => ({ id: d.id, ...d.data() })));
       },
       (err) => {
-        console.error("Failed to load habits for badges:", err);
+        reportFirestoreError("badges habits listener", err);
       }
     );
     const unL = onSnapshot(
       collection(db, "users", user.uid, "habitLogs"),
       (s) => {
+        clearFirestorePermissionError();
         setLogs(s.docs.map((d) => d.data()));
         setLoading(false);
       },
       (err) => {
-        console.error("Failed to load logs for badges:", err);
+        reportFirestoreError("badges habitLogs listener", err);
         setLoading(false);
       }
     );

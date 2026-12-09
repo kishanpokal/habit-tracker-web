@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import RitualisLogo from "./RitualisLogo";
 import CommandPalette from "./CommandPalette";
+import { FIRESTORE_RULES_SNIPPET } from "@/lib/firestoreError";
 import { NAV_GROUPS, NAV_ITEMS, MOBILE_PRIMARY_HREFS } from "@/content/navigation";
 import {
   LayoutDashboard,
@@ -28,6 +29,10 @@ import {
   MoreHorizontal,
   Search,
   X,
+  ShieldAlert,
+  Copy,
+  Check,
+  ExternalLink,
 } from "lucide-react";
 
 const ROUTE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -82,7 +87,7 @@ function isTextEditable(el: HTMLElement | null): boolean {
 export default function TopNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, permissionError, dismissPermissionError } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
 
   const [mounted, setMounted] = useState(false);
@@ -90,6 +95,7 @@ export default function TopNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [rulesCopied, setRulesCopied] = useState(false);
   const chordArmedRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -172,8 +178,18 @@ export default function TopNav() {
   };
 
   const handleLogout = async () => {
+    router.replace("/login");
     await signOut(auth);
-    router.push("/login");
+  };
+
+  const handleCopyRules = async () => {
+    try {
+      await navigator.clipboard.writeText(FIRESTORE_RULES_SNIPPET);
+      setRulesCopied(true);
+      setTimeout(() => setRulesCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
   };
 
   const userName = user?.displayName || user?.email?.split("@")[0] || "Practitioner";
@@ -468,6 +484,56 @@ export default function TopNav() {
             </button>
           </div>
         </nav>
+      )}
+
+      {user && permissionError && (
+        <div
+          role="alert"
+          className="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-40 max-w-md rounded-xl border-2 border-[#B45309]/50 dark:border-[#F5B942]/50 bg-white dark:bg-[#161B2A] p-4 shadow-[4px_4px_0px_#111524]"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-[#FEF3C7] dark:bg-[#F5B942]/15 text-[#B45309] dark:text-[#F5B942] border border-[#B45309]/30 flex items-center justify-center flex-shrink-0">
+              <ShieldAlert className="w-4 h-4" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-bold text-[#111524] dark:text-[#F3F6FA]">
+                  Firestore Permission Blocked
+                </p>
+                <button
+                  type="button"
+                  onClick={dismissPermissionError}
+                  aria-label="Dismiss Firestore alert"
+                  className="min-w-[44px] min-h-[44px] -mt-2 -mr-2 rounded-lg flex items-center justify-center text-[#4A5568] dark:text-[#98A4BE] hover:text-[#111524] dark:hover:text-[#F3F6FA]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-[#4A5568] dark:text-[#98A4BE] leading-relaxed">
+                Publish <code className="font-mono text-[11px]">firestore.rules</code> in Firebase Console so authenticated reads and writes succeed.
+              </p>
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                <button
+                  type="button"
+                  onClick={handleCopyRules}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#111524]/20 dark:border-[#F3F6FA]/20 bg-[#F7FAFD] dark:bg-[#121726] text-xs font-bold text-[#111524] dark:text-[#F3F6FA] min-h-[44px]"
+                >
+                  {rulesCopied ? <Check className="w-3.5 h-3.5 text-[#1E449E] dark:text-[#6B94FF]" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{rulesCopied ? "Copied Rules" : "Copy Rules"}</span>
+                </button>
+                <a
+                  href={`https://console.firebase.google.com/project/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "habit-tracker-71c95"}/firestore/rules`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#C53024] dark:bg-[#F26457] text-white dark:text-[#0E121E] text-xs font-bold min-h-[44px]"
+                >
+                  <span>Open Console</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 
 export type HabitType = "boolean" | "numeric" | "negative";
 export type TimeOfDay = "anytime" | "morning" | "afternoon" | "evening";
@@ -43,27 +44,35 @@ export function useHabits() {
       orderBy("createdAt", "desc")
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        name: doc.data().name || "",
-        color: doc.data().color || "#EA580C",
-        targetDays: doc.data().targetDays || 7,
-        reminderTime: doc.data().reminderTime || null,
-        notes: doc.data().notes || "",
-        category: doc.data().category || "Other",
-        isArchived: doc.data().isArchived || false,
-        timezone: doc.data().timezone || "",
-        createdAt: doc.data().createdAt,
-        habitType: doc.data().habitType || "boolean",
-        targetValue: doc.data().targetValue || 1,
-        unit: doc.data().unit || "",
-        costPerDay: doc.data().costPerDay || 0,
-        timeOfDay: doc.data().timeOfDay || "anytime",
-      }));
-      setHabits(data.filter((h) => !h.isArchived));
-      setLoading(false);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        clearFirestorePermissionError();
+        const data = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name || "",
+          color: doc.data().color || "#EA580C",
+          targetDays: doc.data().targetDays || 7,
+          reminderTime: doc.data().reminderTime || null,
+          notes: doc.data().notes || "",
+          category: doc.data().category || "Other",
+          isArchived: doc.data().isArchived || false,
+          timezone: doc.data().timezone || "",
+          createdAt: doc.data().createdAt,
+          habitType: doc.data().habitType || "boolean",
+          targetValue: doc.data().targetValue || 1,
+          unit: doc.data().unit || "",
+          costPerDay: doc.data().costPerDay || 0,
+          timeOfDay: doc.data().timeOfDay || "anytime",
+        }));
+        setHabits(data.filter((h) => !h.isArchived));
+        setLoading(false);
+      },
+      (err) => {
+        reportFirestoreError("useHabits listener", err);
+        setLoading(false);
+      }
+    );
 
     return () => unsubscribe();
   }, [user]);

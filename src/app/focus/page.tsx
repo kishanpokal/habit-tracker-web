@@ -14,6 +14,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import TopNav from "@/components/TopNav";
 import { useAuth } from "@/context/AuthContext";
 import { useHabits, Habit } from "@/hooks/useHabits";
@@ -635,6 +636,7 @@ export default function FocusTimerPage() {
     const unsub = onSnapshot(
       qLogs,
       (snap) => {
+        clearFirestorePermissionError();
         const map: Record<string, TodayHabitLog> = {};
         snap.docs.forEach((d) => {
           const data = d.data();
@@ -650,7 +652,7 @@ export default function FocusTimerPage() {
         setTodayLogs(map);
       },
       (err) => {
-        console.error("Failed to listen to today habitLogs:", err);
+        reportFirestoreError("focus habitLogs listener", err);
       }
     );
     return () => unsub();
@@ -666,6 +668,7 @@ export default function FocusTimerPage() {
     const unsub = onSnapshot(
       qSessions,
       (snap) => {
+        clearFirestorePermissionError();
         const docsList: FocusSessionItem[] = snap.docs.map((d) => {
           const data = d.data();
           const tsMs =
@@ -695,7 +698,7 @@ export default function FocusTimerPage() {
         });
       },
       (err) => {
-        console.error("Failed to listen to focusSessions:", err);
+        reportFirestoreError("focus focusSessions listener", err);
       }
     );
     return () => unsub();
@@ -846,7 +849,7 @@ export default function FocusTimerPage() {
             }
           }
         } catch (err) {
-          console.error("Failed to auto-log habit from focus session:", err);
+          reportFirestoreError("focus auto-log habit check-in", err);
           addToast("error", "Focus block finished, but habit check-in could not be saved.");
         }
       } else {
@@ -885,7 +888,7 @@ export default function FocusTimerPage() {
             createdAt: serverTimestamp(),
           });
         } catch (err) {
-          console.error("Failed to persist focus session:", err);
+          reportFirestoreError("focus persist session", err);
         }
       }
 

@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TopNav from "@/components/TopNav";
+import { clearFirestorePermissionError, reportFirestoreError } from "@/lib/firestoreError";
 import JournalHero from "@/components/journal/JournalHero";
 import JournalWorkspace from "@/components/journal/JournalWorkspace";
 import JournalSidebar from "@/components/journal/JournalSidebar";
@@ -140,10 +141,18 @@ export default function JournalPage() {
   useEffect(() => {
     if (!user) return;
     const q = query(collection(db, "users", user.uid, "journal"), orderBy("date", "desc"));
-    const unsub = onSnapshot(q, (snap) => {
-      setEntries(snap.docs.map((d) => ({ id: d.id, ...d.data() } as JournalEntry)));
-      setLoading(false);
-    });
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        clearFirestorePermissionError();
+        setEntries(snap.docs.map((d) => ({ id: d.id, ...d.data() } as JournalEntry)));
+        setLoading(false);
+      },
+      (err) => {
+        reportFirestoreError("journal entries listener", err);
+        setLoading(false);
+      }
+    );
     return unsub;
   }, [user]);
 
@@ -211,7 +220,7 @@ export default function JournalPage() {
         setSaveStatus("idle");
       }, 3400);
     } catch (err) {
-      console.error(err);
+      reportFirestoreError("save journal entry", err);
       setSaveStatus("error");
       setIsInkCuring(false);
     } finally {
@@ -245,7 +254,7 @@ export default function JournalPage() {
         setIsBookmarked(false);
       }
     } catch (err) {
-      console.error(err);
+      reportFirestoreError("delete journal entry", err);
     }
   };
 

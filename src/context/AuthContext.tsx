@@ -4,10 +4,17 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  clearFirestorePermissionError,
+  reportFirestoreError,
+  subscribeFirestorePermissionError,
+} from "@/lib/firestoreError";
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
+  permissionError: boolean;
+  dismissPermissionError: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -15,6 +22,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [permissionError, setPermissionError] = useState(false);
+
+  useEffect(() => {
+    return subscribeFirestorePermissionError((hasError) => {
+      setPermissionError(hasError);
+    });
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -24,30 +38,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // ✅ STOP LOADING IMMEDIATELY
       setLoading(false);
 
-      // 🔹 Firestore side-effect (NON-BLOCKING for routing)
-      if (firebaseUser) {
-        try {
-          const userRef = doc(db, "users", firebaseUser.uid);
-          const userSnap = await getDoc(userRef);
+      if (!firebaseUser) {
+        clearFirestorePermissionError();
+        return;
+      }
 
-          if (!userSnap.exists()) {
-            await setDoc(userRef, {
-              email: firebaseUser.email,
-              provider: firebaseUser.providerData[0]?.providerId ?? "unknown",
-              createdAt: serverTimestamp(),
-            });
-          }
-        } catch (error) {
-          console.error("Failed to create user document:", error);
+      // 🔹 Firestore side-effect (NON-BLOCKING for routing)
+      try {
+        const userRef = doc(db, "users", firebaseUser.uid);
+        const userSnap = await getDoc(userRef);
+        clearFirestorePermissionError();
+
+        if (!userSnap.exists()) {
+          await setDoc(userRef, {
+            email: firebaseUser.email,
+            provider: firebaseUser.providerData[0]?.providerId ?? "unknown",
+            createdAt: serverTimestamp(),
+          });
         }
+      } catch (error) {
+        reportFirestoreError("AuthContext user document sync", error);
       }
     });
 
     return () => unsubscribe();
   }, []);
 
+  const dismissPermissionError = () => {
+    clearFirestorePermissionError();
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, loading, permissionError, dismissPermissionError }}>
       {children}
     </AuthContext.Provider>
   );

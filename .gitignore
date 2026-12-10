@@ -42,3 +42,12 @@ next-env.d.ts
 
 # bunshin orchestration artifacts
 .bunshin/
+
+# agent skills, instructions, and design tooling
+.agent/
+.agents/
+.impeccable/
+AGENTS.md
+CLAUDE.md
+PRODUCT.md
+DESIGN.md
